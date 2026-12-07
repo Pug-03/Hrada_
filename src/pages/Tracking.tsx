@@ -411,42 +411,42 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
           <table className="w-full min-w-180 text-left text-small">
             <thead>
               <tr className="text-micro text-haze">
-                <th className="pb-2 font-normal">{t('tracking.col.name')}</th>
-                <th className="pb-2 font-normal">{t('term.readiness')}</th>
-                <th className="pb-2 font-normal">{t('tracking.col.growth')}</th>
-                <th className="pb-2 font-normal">{t('tracking.col.completion')}</th>
-                <th className="pb-2 font-normal">{t('tracking.col.engagement')}</th>
-                <th className="pb-2 font-normal">{t('tracking.col.workload')}</th>
-                <th className="pb-2 font-normal">{t('tracking.col.lowOutcome')}</th>
+                <th scope="col" className="pb-3 font-semibold">{t('tracking.col.name')}</th>
+                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('term.readiness')}</th>
+                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.growth')}</th>
+                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.completion')}</th>
+                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.engagement')}</th>
+                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.workload')}</th>
+                <th scope="col" className="pb-3 pl-3 font-semibold">{t('tracking.col.lowOutcome')}</th>
               </tr>
             </thead>
             <tbody>
               {rollup.rows.map((row) => (
-                <tr key={row.employee.id} className="border-t border-line/60">
-                  <td className="py-2 pr-3">
+                <tr key={row.employee.id} className="border-t border-line/60 hover:bg-panel-raised/60">
+                  <td className="py-3 pr-3 font-semibold">
                     {name(row.employee)}
-                    <span className="block text-micro text-haze">{row.employee.title}</span>
+                    <span className="block text-micro font-normal text-haze">{row.employee.title}</span>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="py-3 pl-3 text-right">
                     <span className="num text-sky">{(row.readiness.score * 100).toFixed(0)}%</span>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="py-3 pl-3 text-right">
                     <span className={`num ${row.growth >= GROWTH_TREND_PER_MONTH ? 'text-sky' : 'text-haze'}`}>
                       +{row.growth.toFixed(2)}
                     </span>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="py-3 pl-3 text-right">
                     <span className="num">{(row.completion.rate * 100).toFixed(0)}%</span>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="py-3 pl-3 text-right">
                     <span className="num">{(row.engagement.rate * 100).toFixed(0)}%</span>
                   </td>
-                  <td className="py-2 pr-3">
+                  <td className="py-3 pl-3 text-right">
                     <span className={`num ${row.employee.workload > 85 ? 'text-warn' : ''}`}>
                       {row.employee.workload}%
                     </span>
                   </td>
-                  <td className="py-2">
+                  <td className="py-3 pl-3">
                     {row.lowOutcomeCount > 0 ? (
                       <Badge tone="warn">
                         <NumericText>{t('tracking.lowOutcomeCount', { count: row.lowOutcomeCount })}</NumericText>

@@ -11,7 +11,7 @@ import { Num } from '@/components/ui/Num'
 import { useI18n, useName } from '@/lib/i18n'
 import { visibleEmployees, type Session } from '@/lib/permissions'
 import { classifyTalent, calcPromotionReadiness } from '@/lib/scoring'
-import { talentColor } from '@/lib/theme'
+import { departmentColor, talentColor } from '@/lib/theme'
 import { useSession } from '@/store/session'
 
 /** §11 Screen 3 — pick a person. Scope follows §8, so the list itself differs per role. */
@@ -58,6 +58,15 @@ export default function EmployeeList() {
 
       {departments.length > 1 ? (
         <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setDepartment(null)}
+            aria-pressed={department === null}
+            className={`min-h-11 rounded-full px-4 text-small font-semibold transition-colors duration-150 ${
+              department === null ? 'bg-brand text-on-brand' : 'bg-panel hover:bg-panel-raised'
+            }`}
+          >
+            {t('employees.all')}
+          </button>
           {departments.map((option) => (
             <button
               key={option}
@@ -89,16 +98,23 @@ export default function EmployeeList() {
             const readiness = calcPromotionReadiness(employee)
             return (
               <Link key={employee.id} to={`/employees/${employee.id}`}>
-                <Card tone="flat" interactive className="h-full p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
+                <Card tone="flat" interactive className="h-full p-5">
+                  <div className="flex items-start gap-3">
+                    <span
+                      aria-hidden
+                      className="grid size-11 shrink-0 place-items-center rounded-full text-body font-bold text-panel"
+                      style={{ backgroundColor: departmentColor(employee.department) }}
+                    >
+                      {name(employee).slice(0, 1)}
+                    </span>
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-body font-semibold">{name(employee)}</p>
                       <p className="truncate text-small text-haze">{employee.title}</p>
                     </div>
                     <Badge tone="muted">{employee.department}</Badge>
                   </div>
                   <p
-                    className="mt-3 text-micro"
+                    className="mt-3 text-micro font-semibold"
                     style={{ color: talent.qualified ? talentColor[talent.type] : undefined }}
                   >
                     {talent.qualified ? t(`talent.type.${talent.type}`) : t('employees.unclassified')}

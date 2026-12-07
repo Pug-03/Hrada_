@@ -196,6 +196,7 @@ export const en = {
   'employees.search': 'Search by name, title or department',
   'employees.empty.title': 'Nobody matches “{query}”',
   'employees.empty.action': 'Try a department name such as Marketing or Data',
+  'employees.all': 'All',
   'employees.pick': 'Choose an employee',
   'role.showMore': '+{count} more',
   'role.noMatches': 'No one matches “{query}”',

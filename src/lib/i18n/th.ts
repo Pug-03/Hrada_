@@ -193,6 +193,7 @@ export const th: Record<TranslationKey, string> = {
   'employees.search': 'ค้นหาชื่อ ตำแหน่ง หรือแผนก',
   'employees.empty.title': 'ไม่พบใครที่ตรงกับ “{query}”',
   'employees.empty.action': 'ลองพิมพ์ชื่อแผนก เช่น Marketing หรือ Data',
+  'employees.all': 'ทั้งหมด',
   'employees.pick': 'เลือกพนักงาน',
   'role.showMore': 'อีก {count} คน',
   'role.noMatches': 'ไม่พบใครที่ตรงกับ “{query}”',
