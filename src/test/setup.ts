@@ -44,3 +44,6 @@ if (typeof globalThis.localStorage === 'undefined' && typeof window !== 'undefin
   Object.defineProperty(window, 'localStorage', { value: storage, configurable: true })
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true })
 }
+
+// jsdom has no layout, and logs an error for every scroll.
+if (typeof window !== 'undefined') window.scrollTo = () => {}

@@ -216,7 +216,7 @@ rule for a static SPA's clean routes.
 npm test
 ```
 
-305 tests across 19 files, covering:
+377 tests across 25 files, covering:
 
 - **Every scoring function** in `src/lib/scoring.ts` — one describe block per spec section,
   each asserting the actual formula, not just "it runs."

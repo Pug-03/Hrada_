@@ -15,6 +15,18 @@ interface ResumeState {
   reset: () => void
 }
 
+/** The fields scoring reads. A stored entry without them would break the screen. */
+const isCandidate = (value: unknown): value is Candidate => {
+  const c = value as Partial<Candidate> | null
+  return (
+    typeof c?.id === 'string' &&
+    typeof c.appliedJobId === 'string' &&
+    Array.isArray(c.skills) &&
+    Array.isArray(c.projects) &&
+    Array.isArray(c.certifications)
+  )
+}
+
 export const useResumes = create<ResumeState>()(
   persist(
     (set) => ({
@@ -25,7 +37,10 @@ export const useResumes = create<ResumeState>()(
     {
       name: 'hrada-resumes',
       storage: persistedStorage<ResumeState>(),
-      merge: restoreWhenValid<ResumeState>({ candidates: Array.isArray }),
+      merge: (saved, current) => {
+        const next = restoreWhenValid<ResumeState>({ candidates: Array.isArray })(saved, current)
+        return { ...next, candidates: next.candidates.filter(isCandidate) }
+      },
     },
   ),
 )

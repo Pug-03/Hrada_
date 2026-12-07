@@ -1,10 +1,10 @@
 import { Compass, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useT } from '@/lib/i18n'
 import { resetDemo } from '@/store/demo'
-import { useGuide } from '@/store/guide'
+import { GUIDE_STEPS, useGuide } from '@/store/guide'
 import { useSession } from '@/store/session'
 
 import { Button } from './ui/Button'
@@ -15,15 +15,30 @@ const control =
 /** For the booth: replay the tour, or clear the screen for the next visitor. */
 export function DemoControls() {
   const [asking, setAsking] = useState(false)
-  const isGuest = useSession((s) => s.isGuest)
+  // The tour visits screens only HR can open.
+  const canTour = useSession((s) => s.isGuest && s.role === 'HR')
   const start = useGuide((s) => s.start)
   const navigate = useNavigate()
   const t = useT()
 
+  useEffect(() => {
+    if (!asking) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setAsking(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [asking])
+
   return (
     <div className="relative flex gap-2">
-      {isGuest ? (
-        <button className={control} onClick={start} aria-label={t('guide.show')}>
+      {canTour ? (
+        <button
+          className={control}
+          onClick={() => {
+            start()
+            navigate(GUIDE_STEPS[0])
+          }}
+          aria-label={t('guide.show')}
+        >
           <Compass size={16} aria-hidden />
           <span className="max-md:sr-only">{t('guide.show')}</span>
         </button>
@@ -45,7 +60,7 @@ export function DemoControls() {
         >
           <p className="text-small leading-relaxed">{t('reset.ask')}</p>
           <div className="mt-3 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setAsking(false)}>
+            <Button autoFocus variant="ghost" onClick={() => setAsking(false)}>
               {t('reset.cancel')}
             </Button>
             <Button

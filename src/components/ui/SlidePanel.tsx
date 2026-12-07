@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import { useT } from '@/lib/i18n'
 import { motion as motionTokens } from '@/lib/theme'
@@ -25,6 +25,32 @@ export function SlidePanel({
 }) {
   const reduced = useReducedMotion()
   const t = useT()
+
+  const panel = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const opener = document.activeElement as HTMLElement | null
+    panel.current?.focus()
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || !panel.current) return
+      const items = panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select')
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first?.focus()
+      }
+    }
+    window.addEventListener('keydown', trap)
+    return () => {
+      window.removeEventListener('keydown', trap)
+      opener?.focus()
+    }
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -54,6 +80,9 @@ export function SlidePanel({
             transition={reduced ? { duration: 0.12 } : motionTokens.panel}
             className="fixed top-0 right-0 z-50 flex h-full w-full max-w-120 flex-col border-l border-line bg-panel"
             role="dialog"
+            aria-modal="true"
+            ref={panel}
+            tabIndex={-1}
             aria-label={title}
           >
             <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
@@ -64,7 +93,7 @@ export function SlidePanel({
               <button
                 onClick={onClose}
                 aria-label={t('common.closePanel')}
-                className="rounded-md p-1.5 text-haze transition-colors hover:bg-panel-raised hover:text-text"
+                className="grid size-11 shrink-0 place-items-center rounded-md text-haze transition-colors hover:bg-panel-raised hover:text-text"
               >
                 <X size={16} />
               </button>

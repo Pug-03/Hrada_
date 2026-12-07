@@ -41,6 +41,17 @@ export const en = {
   'level.of': '{level} of 5',
   'level.target': 'target {level}',
   'dashboard.summary': 'What to act on first, and the health of the workforce at a glance',
+  'app.skip': 'Skip to content',
+  'app.hello': 'Hello, {name}',
+  'notFound.title': 'Page not found',
+  'notFound.body': 'There is no screen at this address. It may be mistyped.',
+  'dashboard.insights.act': 'See what to do',
+  'dashboard.kpi.critical.explainTeam': 'Skills the company’s work needs where nobody in your team is at the level yet',
+  'dashboard.kpi.atRisk.explainTeam': 'Skills only one person in your team holds at level {bar}',
+  'recruit.simulatedBadge': 'Simulated sample',
+  'team.gapsHandOff': 'Develop someone in the team, or tell HR if a role needs opening',
+  'profile.summary.gap': 'Strongest in {best} · for {role}, still needs {gap} · {percent}% ready',
+  'profile.summary.ready': 'Strongest in {best} · meets every skill for {role} · {percent}% ready',
   'chart.loadError': 'Could not load the chart. Reload the page to try again.',
   'app.openMenu': 'Open menu',
   'app.closeMenu': 'Close menu',
@@ -160,8 +171,8 @@ export const en = {
     'One person = one dot · a line wherever two people share a skill at 3.0 or above · click a dot to open the profile',
   'dashboard.coverage.title': 'Skills each department can do',
   'dashboard.coverage.hint': 'Share of the skills the work needs where this department has at least 1 person at the level',
-  'dashboard.insights.title': 'AI Insights',
-  'dashboard.insights.hint': 'Built from real data — every one can be opened to show its source',
+  'dashboard.insights.title': 'What to act on first',
+  'dashboard.insights.hint': 'Most urgent first. Each one leads to where it can be handled',
   'dashboard.insights.empty': 'Nothing to flag within this scope',
 
   // ── constellation ────────────────────────────────────────────────────────
@@ -238,8 +249,7 @@ export const en = {
   'recruit.dropzone.analysing': 'Analysing resume',
   'recruit.dropzone.added': 'Added {name} to the candidate list for {job}',
   'recruit.panel.extractedFrom': 'Extracted from the resume',
-  'recruit.criticalWarning':
-    'A high total, but short of a critical skill by more than {threshold} levels: {gaps}. This is shown apart from the score on purpose, because an average hides it.',
+  'recruit.criticalWarning': 'Short of a key skill by more than {threshold} levels: {gaps}. Kept apart from the score on purpose, because an average can hide it',
   'recruit.criticalGapItem': '{skill} {current} against {required} required',
   'recruit.gapBadge': '{skill} short by {gap}',
   'recruit.why': 'Why this match?',
@@ -264,8 +274,7 @@ export const en = {
     'This score is information for HR only. Whether to hire is a human decision.',
 
   // ── team matching ────────────────────────────────────────────────────────
-  'team.hint':
-    'Assembled by greedy coverage — whoever closes the most open skills goes first, never a ranking by score',
+  'team.hint': 'People who close the most missing skills are picked first, not the top scorers',
   'team.projectMeta': 'Needs {size} people · {months} months',
   'team.requiredSkills': 'Required skills',
   'team.covered': 'Covered',
@@ -389,7 +398,7 @@ export const en = {
     'Workload above 85% and a strong performer — the group most likely to burn out',
   'insights.group.opportunity': 'Opportunities',
   'insights.group.opportunity.hint': 'People growing fast, and people ready for the next role',
-  'insights.expandHint': 'Tap to see what it was computed from',
+  'insights.expandHint': 'Press for the formula',
   'insights.computedFrom': 'Computed from',
   'insights.formula': 'Rule used',
 

@@ -11,7 +11,7 @@ import { NumericText } from '@/components/ui/NumericText'
 import { Num } from '@/components/ui/Num'
 import { useI18n } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
-import { insightScope, visibleEmployees, type Session } from '@/lib/permissions'
+import { canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
 import {
   calcWorkforceHealth,
   generateInsights,
@@ -61,7 +61,7 @@ export default function Dashboard() {
       value: health.criticalSkillGaps.length,
       decimals: 0,
       tone: health.criticalSkillGaps.length > 0 ? 'critical' : undefined,
-      explain: t('dashboard.kpi.critical.explain'),
+      explain: t(scope === 'team' ? 'dashboard.kpi.critical.explainTeam' : 'dashboard.kpi.critical.explain'),
     },
     {
       label: t('dashboard.kpi.highPotential'),
@@ -74,7 +74,7 @@ export default function Dashboard() {
       value: health.atRiskSkills.length,
       decimals: 0,
       tone: health.atRiskSkills.length > 0 ? 'warn' : undefined,
-      explain: t('dashboard.kpi.atRisk.explain', { bar: OWNERSHIP_BAR.toFixed(1) }),
+      explain: t(scope === 'team' ? 'dashboard.kpi.atRisk.explainTeam' : 'dashboard.kpi.atRisk.explain', { bar: OWNERSHIP_BAR.toFixed(1) }),
       note: t('dashboard.kpi.atRisk.urgent', {
         count: health.atRiskSkills.filter((s) => s.urgent).length,
       }),
@@ -141,6 +141,12 @@ export default function Dashboard() {
                   <p className="mt-1 text-micro leading-relaxed text-haze">
                     <NumericText>{rendered.computedFrom}</NumericText>
                   </p>
+                  <Link
+                    to={canOpenPath(session, insight.to) ? insight.to : '/insights'}
+                    className="inline-flex min-h-11 items-center text-small text-sky underline underline-offset-2"
+                  >
+                    {t('dashboard.insights.act')}
+                  </Link>
                 </li>
               )
             })}
@@ -207,7 +213,7 @@ export default function Dashboard() {
         <ul className="grid grid-cols-2 gap-2 px-5 pb-4 sm:hidden">
           {coverage.map((row) => (
             <li key={row.department}>
-              <Link to="/employees" className="block rounded-lg border border-line px-3 py-3 text-body">
+              <Link to={`/employees?department=${row.department}`} className="block rounded-lg border border-line px-3 py-3 text-body">
                 {row.department}
                 <span className="block text-micro text-haze">
                   <NumericText>{t('common.people', { count: row.headcount })}</NumericText>

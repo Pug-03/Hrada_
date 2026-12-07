@@ -120,7 +120,7 @@ export default function TeamMatching() {
                     aria-label={t('team.sizeDown')}
                     onClick={() => setTeamSize((n) => Math.max(2, n - 1))}
                     disabled={teamSize <= 2}
-                    className="px-2 py-1"
+                    className="min-h-11 min-w-11 px-2"
                   >
                     <Minus size={13} />
                   </Button>
@@ -130,7 +130,7 @@ export default function TeamMatching() {
                     aria-label={t('team.sizeUp')}
                     onClick={() => setTeamSize((n) => Math.min(6, n + 1))}
                     disabled={teamSize >= 6}
-                    className="px-2 py-1"
+                    className="min-h-11 min-w-11 px-2"
                   >
                     <Plus size={13} />
                   </Button>
@@ -142,7 +142,10 @@ export default function TeamMatching() {
             </div>
 
             <div className="mt-5 border-t border-line/70 pt-4">
-              <p className="text-micro text-haze">{t('team.steps')}</p>
+              <details>
+              <summary className="flex min-h-11 cursor-pointer items-center text-small text-sky">
+                {t('team.steps')}
+              </summary>
               <ol className="mt-1.5 space-y-1.5 text-micro leading-relaxed text-haze">
                 {team.steps.map((step, i) => (
                   <li key={i} className="flex gap-2">
@@ -153,6 +156,7 @@ export default function TeamMatching() {
                   </li>
                 ))}
               </ol>
+              </details>
             </div>
           </div>
         </Card>
@@ -307,7 +311,9 @@ export default function TeamMatching() {
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-2 text-micro leading-relaxed text-haze">{t('team.gapsChoice')}</p>
+                      <p className="mt-2 text-micro leading-relaxed text-haze">
+                        {t(canOpenPath(session, '/recruit') ? 'team.gapsChoice' : 'team.gapsHandOff')}
+                      </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {canOpenPath(session, '/recruit') ? (
                           <Link to="/recruit">

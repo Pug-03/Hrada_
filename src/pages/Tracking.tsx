@@ -389,6 +389,16 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
                 <dd className="num text-right text-sky">{(row.readiness.score * 100).toFixed(0)}%</dd>
                 <dt className="text-haze">{t('tracking.col.completion')}</dt>
                 <dd className="num text-right">{(row.completion.rate * 100).toFixed(0)}%</dd>
+                <dt className="text-haze">{t('tracking.col.growth')}</dt>
+                <dd className="num text-right">+{row.growth.toFixed(2)}</dd>
+                <dt className="text-haze">{t('tracking.col.engagement')}</dt>
+                <dd className="num text-right">{(row.engagement.rate * 100).toFixed(0)}%</dd>
+                <dt className="text-haze">{t('tracking.col.lowOutcome')}</dt>
+                <dd className="text-right">
+                  <NumericText>
+                    {row.lowOutcomeCount > 0 ? t('tracking.lowOutcomeCount', { count: row.lowOutcomeCount }) : '—'}
+                  </NumericText>
+                </dd>
                 <dt className="text-haze">{t('tracking.col.workload')}</dt>
                 <dd className={`num text-right ${row.employee.workload > 85 ? 'text-warn' : ''}`}>
                   {row.employee.workload}%

@@ -1,3 +1,7 @@
+import { useResumes } from '@/store/resumes'
+import { useDecisions } from '@/store/decisions'
+import { Button } from '@/components/ui/Button'
+import { useState } from 'react'
 import { ArrowRight, GraduationCap, LineChart, UserPlus, UsersRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -20,6 +24,14 @@ const STEPS: { icon: typeof UserPlus; title: TranslationKey; body: TranslationKe
 export default function Entry() {
   const navigate = useNavigate()
   const t = useT()
+  const [asking, setAsking] = useState(false)
+  const hasWork = useDecisions((s) => Object.keys(s.decisions).length > 0)
+  const hasResumes = useResumes((s) => s.candidates.length > 0)
+
+  const go = () => {
+    enterAsGuest()
+    navigate('/dashboard')
+  }
 
   return (
     <div className="relative isolate mx-auto max-w-4xl py-4 text-center sm:py-10">
@@ -32,15 +44,25 @@ export default function Entry() {
 
       <div className="mt-7 flex flex-col items-center gap-3">
         <button
-          onClick={() => {
-            enterAsGuest()
-            navigate('/dashboard')
-          }}
+          onClick={() => (hasWork || hasResumes ? setAsking(true) : go())}
           className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-signal px-8 text-section font-semibold text-on-signal transition-[filter,transform] duration-150 hover:brightness-110 active:translate-y-px"
         >
           {t('entry.try')}
           <ArrowRight size={20} aria-hidden />
         </button>
+        {asking ? (
+          <div role="alertdialog" aria-label={t('reset.button')} className="rounded-xl border border-line bg-panel p-4">
+            <p className="text-small">{t('reset.ask')}</p>
+            <div className="mt-3 flex justify-center gap-2">
+              <Button autoFocus variant="ghost" onClick={() => setAsking(false)}>
+                {t('reset.cancel')}
+              </Button>
+              <Button variant="danger" onClick={go}>
+                {t('reset.confirm')}
+              </Button>
+            </div>
+          </div>
+        ) : null}
         <p className="text-small text-haze">
           <NumericText>{t('entry.tryNote')}</NumericText>
         </p>

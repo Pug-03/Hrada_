@@ -195,6 +195,20 @@ function InsightCard({ insight }: { insight: Insight }) {
           </span>
         </button>
 
+        <div className="space-y-2 px-4 pb-3.5">
+                <div>
+                  <p className="text-micro text-haze">{t('insights.computedFrom')}</p>
+                  <p className="mt-1 text-small leading-relaxed">
+                    <NumericText>{rendered.computedFrom}</NumericText>
+                  </p>
+                </div>
+                {canOpenPath(session, insight.to) ? (
+                  <Link to={insight.to}>
+                    <Button variant="primary">{rendered.actionLabel}</Button>
+                  </Link>
+                ) : null}
+        </div>
+
         <AnimatePresence initial={false}>
           {open ? (
             <motion.div
@@ -206,22 +220,11 @@ function InsightCard({ insight }: { insight: Insight }) {
             >
               <div className="space-y-3 border-t border-line/70 px-4 py-3.5">
                 <div>
-                  <p className="text-micro text-haze">{t('insights.computedFrom')}</p>
-                  <p className="mt-1 text-small leading-relaxed">
-                    <NumericText>{rendered.computedFrom}</NumericText>
-                  </p>
-                </div>
-                <div>
                   <p className="text-micro text-haze">{t('insights.formula')}</p>
                   <p className="mt-1 text-small leading-relaxed text-haze">
                     <NumericText>{rendered.formula}</NumericText>
                   </p>
                 </div>
-                {canOpenPath(session, insight.to) ? (
-                  <Link to={insight.to}>
-                    <Button variant="primary">{rendered.actionLabel}</Button>
-                  </Link>
-                ) : null}
               </div>
             </motion.div>
           ) : null}

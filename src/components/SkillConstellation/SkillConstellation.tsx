@@ -347,7 +347,7 @@ export function SkillConstellation({
             ref={svgRef}
             viewBox={`0 0 ${layout.width} ${layout.height}`}
             className="w-full"
-            role="img"
+            role="group"
             aria-label={t('constellation.label', { count: employees.length })}
             onClick={dismiss}
           >
@@ -754,7 +754,10 @@ const Node = memo(function Node({
         if (!coarse) onHover(null)
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') onActivate(node)
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        // Space would otherwise scroll the page.
+        e.preventDefault()
+        onActivate(node)
       }}
     >
       {/* Invisible, ≥44px-on-screen hit target — the visible dot below is

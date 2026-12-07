@@ -129,7 +129,7 @@ describe('constellation hover', () => {
     fireEvent.mouseEnter(nodeFor(container, HOVERED))
     expect(screen.getByText('Data Lead')).toBeTruthy()
 
-    const svg = container.querySelector('svg[role="img"]')!
+    const svg = container.querySelector('svg[role="group"]')!
     fireEvent.pointerLeave(svg)
     expect(screen.queryByText('Data Lead')).toBeNull()
   })
@@ -182,7 +182,7 @@ describe('constellation resting state', () => {
 
   it('draws the starfield behind the node layer in paint order', () => {
     const { container } = renderDashboard()
-    const svg = container.querySelector('svg[role="img"]')!
+    const svg = container.querySelector('svg[role="group"]')!
     const children = [...svg.children]
     const starfieldIndex = children.findIndex((c) => c.hasAttribute('data-constellation-starfield'))
     const firstNodeGroup = children.findIndex((c) => c.matches('[data-node-id]'))
@@ -192,7 +192,7 @@ describe('constellation resting state', () => {
 
   it('draws connections as curved paths, not straight lines', () => {
     const { container } = renderDashboard()
-    const svg = container.querySelector('svg[role="img"]')!
+    const svg = container.querySelector('svg[role="group"]')!
     expect(svg.querySelectorAll('line').length).toBe(0)
     const edgePaths = [...svg.querySelectorAll('path')].filter((p) => p.getAttribute('stroke'))
     expect(edgePaths.length).toBeGreaterThan(0)
@@ -267,7 +267,7 @@ describe('constellation on a coarse (touch) pointer', () => {
     fireEvent.click(nodeFor(container, HOVERED))
     expect(screen.getByText('Data Lead')).toBeTruthy()
 
-    fireEvent.click(container.querySelector('svg[role="img"]')!)
+    fireEvent.click(container.querySelector('svg[role="group"]')!)
     expect(screen.queryByText('Data Lead')).toBeNull()
   })
 })

@@ -162,6 +162,19 @@ export default function EmployeeProfile() {
         </div>
       </div>
 
+      {readiness ? (
+        <p className="rounded-xl border border-line bg-panel px-4 py-3 text-body leading-relaxed">
+          <NumericText>
+            {t(readiness.missingSkills.length > 0 ? 'profile.summary.gap' : 'profile.summary.ready', {
+              best: skillName([...employee.skills].sort((a, b) => b.level - a.level)[0].skillId),
+              role: role.title,
+              gap: readiness.missingSkills[0]?.skillName ?? '',
+              percent: Math.round(readiness.score * 100),
+            })}
+          </NumericText>
+        </p>
+      ) : null}
+
       <div className="grid gap-4 lg:grid-cols-5">
         <Card tone="flat" className="lg:col-span-3">
           <CardHeader
@@ -312,6 +325,14 @@ export default function EmployeeProfile() {
         <CardHeader title={t('profile.growth.title')} hint={t('profile.growth.hint')} />
         <div className="px-3 pb-4">
           <SkillHistoryLineChart data={historySeries.data} series={historySeries.series} />
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-2 text-micro text-haze">
+            {historySeries.series.map((s) => (
+              <li key={s.key} className="flex items-center gap-1.5">
+                <span className="h-0.5 w-4" style={{ backgroundColor: s.color }} aria-hidden />
+                {s.name}
+              </li>
+            ))}
+          </ul>
         </div>
       </Card>
 

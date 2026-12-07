@@ -46,7 +46,8 @@ export default function Register() {
   }, [query])
 
   const enter = (fn: () => void) => {
-    resetDemo()
+    // Changing role keeps what was decided; only the trial's example data goes.
+    if (useSession.getState().isGuest) resetDemo()
     fn()
     useSession.getState().register(nickname)
     navigate(homeFor(useSession.getState()))
@@ -117,7 +118,8 @@ export default function Register() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('employees.search')}
+              aria-label={t('employees.search')}
+                    placeholder={t('employees.search')}
               className="w-full bg-transparent text-small outline-none placeholder:text-haze/70"
             />
           </label>

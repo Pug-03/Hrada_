@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { EMPLOYEES, ORG } from '@/data/employees'
@@ -57,6 +57,13 @@ export function RoleSwitcher() {
         ? `Employee · ${name(EMPLOYEES.find((e) => e.id === session.employeeId) ?? EMPLOYEES[0])}`
         : (session.role ?? t('role.choose'))
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   const go = (fn: () => void) => {
     fn()
     setOpen(false)
@@ -72,7 +79,7 @@ export function RoleSwitcher() {
         aria-expanded={open}
       >
         <span className="text-haze max-sm:sr-only">{t('role.switch')}</span>
-        <span className="max-w-28 truncate sm:max-w-56">{label}</span>
+        <span className="max-w-16 truncate min-[400px]:max-w-24 sm:max-w-56">{label}</span>
         <ChevronDown size={14} className="text-haze" />
       </button>
 
@@ -107,6 +114,7 @@ export function RoleSwitcher() {
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
+                    aria-label={t('employees.search')}
                     placeholder={t('employees.search')}
                     className="w-full bg-transparent text-micro outline-none placeholder:text-haze/70"
                   />

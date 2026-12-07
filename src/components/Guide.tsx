@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useT, type TranslationKey } from '@/lib/i18n'
@@ -22,19 +22,30 @@ export function Guide() {
   const { step, next, close } = useGuide()
   const navigate = useNavigate()
   const t = useT()
+  const nextButton = useRef<HTMLButtonElement>(null)
 
+  // Each screen remounts this card; keep a keyboard user on it.
   useEffect(() => {
-    if (step !== null) navigate(GUIDE_STEPS[step])
-    // Only a step change moves the visitor; they may wander and come back.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (step !== null && document.activeElement === document.body) {
+      nextButton.current?.focus({ preventScroll: true })
+    }
   }, [step])
 
   useEffect(() => {
     if (step === null) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    // Escape belongs to an open panel first.
+    const onKey = (e: KeyboardEvent) =>
+      e.key === 'Escape' && !document.querySelector('[role="dialog"]') && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [step, close])
+
+  // Navigating only from the button leaves the visitor free to wander.
+  const advance = () => {
+    const following = GUIDE_STEPS[(step ?? 0) + 1]
+    next()
+    if (following) navigate(following)
+  }
 
   if (step === null) return null
   const last = step === GUIDE_STEPS.length - 1
@@ -42,7 +53,7 @@ export function Guide() {
   return (
     <section
       aria-label={t('guide.label')}
-      className="fixed inset-x-3 bottom-20 z-30 rounded-xl border-2 border-signal bg-panel p-4 shadow-xl shadow-black/20 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-96"
+      className="fixed inset-x-3 bottom-20 z-30 rounded-xl border-2 border-signal bg-panel p-4 shadow-xl shadow-black/20 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-96 lg:right-auto lg:bottom-3 lg:left-2 lg:w-56 lg:p-3"
     >
       <p className="num text-micro text-haze">
         {step + 1} / {GUIDE_STEPS.length}
@@ -55,7 +66,7 @@ export function Guide() {
         <Button variant="ghost" onClick={close}>
           {t('guide.skip')}
         </Button>
-        <Button variant="primary" onClick={next}>
+        <Button ref={nextButton} variant="primary" onClick={advance}>
           {t(last ? 'guide.finish' : 'guide.next')}
         </Button>
       </div>

@@ -28,3 +28,10 @@ export const useLocaleStore = create<LocaleState>()(
     },
   ),
 )
+
+/** Screen readers and hyphenation need to know which language the page is in. */
+function applyLanguage(locale: Locale) {
+  if (typeof document !== 'undefined') document.documentElement.lang = locale
+}
+applyLanguage(useLocaleStore.getState().locale)
+useLocaleStore.subscribe((state) => applyLanguage(state.locale))

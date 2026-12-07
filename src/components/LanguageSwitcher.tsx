@@ -30,7 +30,10 @@ export function LanguageSwitcher() {
             locale === option ? 'bg-signal/20 text-text' : 'text-haze hover:text-text',
           )}
         >
-          {t(`locale.${option}`)}
+          <span className="max-sm:sr-only">{t(`locale.${option}`)}</span>
+          <span className="uppercase sm:hidden" aria-hidden>
+            {option}
+          </span>
         </button>
       ))}
     </div>

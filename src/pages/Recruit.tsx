@@ -187,6 +187,11 @@ export default function Recruit() {
                             <p className="text-body font-semibold">
                               <span className="num mr-2 text-haze">#{index + 1}</span>
                               {name(candidate)}
+                              {candidate.id.startsWith('cand-resume-') ? (
+                                <Badge tone="warn" className="ml-2">
+                                  {t('recruit.simulatedBadge')}
+                                </Badge>
+                              ) : null}
                             </p>
                             <p className="mt-0.5 text-micro text-haze">
                               <NumericText>

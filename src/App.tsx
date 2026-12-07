@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 
 import { Layout } from '@/components/Layout'
 import { RequireAccess } from '@/components/RequireAccess'
@@ -10,6 +10,7 @@ import Entry from '@/pages/Entry'
 import Insights from '@/pages/Insights'
 import Learning from '@/pages/Learning'
 import NotAuthorized from '@/pages/NotAuthorized'
+import NotFound from '@/pages/NotFound'
 import Recruit from '@/pages/Recruit'
 import Register from '@/pages/Register'
 import TeamMatching from '@/pages/TeamMatching'
@@ -95,7 +96,7 @@ export default function App() {
             }
           />
 
-          <Route path="*" element={<Navigate to="/not-authorized" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </AnimatePresence>

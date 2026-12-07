@@ -19,6 +19,10 @@ interface LearningState {
 const toggle = (list: string[] = [], id: string) =>
   list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
 
+/** Each person's entry must be a list; anything else is dropped. */
+const onlyLists = (record: Record<string, string[]>) =>
+  Object.fromEntries(Object.entries(record).filter(([, ids]) => Array.isArray(ids)))
+
 export const useLearning = create<LearningState>()(
   persist(
     (set) => ({
@@ -46,7 +50,10 @@ export const useLearning = create<LearningState>()(
     {
       name: 'hrada-learning',
       storage: persistedStorage<LearningState>(),
-      merge: restoreWhenValid<LearningState>({ started: isRecord, completed: isRecord }),
+      merge: (saved, current) => {
+        const next = restoreWhenValid<LearningState>({ started: isRecord, completed: isRecord })(saved, current)
+        return { ...next, started: onlyLists(next.started), completed: onlyLists(next.completed) }
+      },
     },
   ),
 )

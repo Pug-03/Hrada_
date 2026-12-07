@@ -44,6 +44,17 @@ export const th: Record<TranslationKey, string> = {
   'level.of': '{level} จาก 5',
   'level.target': 'เป้า {level}',
   'dashboard.summary': 'เรื่องที่ควรทำก่อน และสุขภาพกำลังคนในภาพเดียว',
+  'app.skip': 'ข้ามไปเนื้อหา',
+  'app.hello': 'สวัสดี {name}',
+  'notFound.title': 'ไม่พบหน้านี้',
+  'notFound.body': 'ที่อยู่นี้ไม่มีในระบบ อาจพิมพ์ผิด',
+  'dashboard.insights.act': 'ดูว่าทำอะไรต่อ',
+  'dashboard.kpi.critical.explainTeam': 'ทักษะที่งานของบริษัทต้องใช้ แต่ในทีมของคุณยังไม่มีใครถึงระดับนั้น',
+  'dashboard.kpi.atRisk.explainTeam': 'ทักษะที่ในทีมของคุณมีคนเดียวที่ถึงระดับ {bar}',
+  'recruit.simulatedBadge': 'ตัวอย่างจำลอง',
+  'team.gapsHandOff': 'พัฒนาคนในทีมตามแผนพัฒนา หรือแจ้ง HR ถ้าต้องเปิดรับคนใหม่',
+  'profile.summary.gap': 'เก่งที่สุดด้าน {best} · สำหรับ {role} ยังต้องพัฒนา {gap} · พร้อมเลื่อนตำแหน่ง {percent}%',
+  'profile.summary.ready': 'เก่งที่สุดด้าน {best} · ผ่านเกณฑ์ทักษะของ {role} ครบแล้ว · พร้อมเลื่อนตำแหน่ง {percent}%',
   'chart.loadError': 'โหลดกราฟไม่สำเร็จ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง',
   'app.openMenu': 'เปิดเมนู',
   'app.closeMenu': 'ปิดเมนู',
@@ -136,7 +147,7 @@ export const th: Record<TranslationKey, string> = {
   'entry.manager.title': 'เข้าใช้งานแบบหัวหน้าทีม',
   'entry.manager.hint': 'เห็นเฉพาะทีมที่ดูแล',
   'entry.employee.title': 'เข้าใช้งานแบบพนักงาน',
-  'entry.employee.hint': 'เห็นเฉพาะทักษะของตัวเองทักษะที่ยังขาด ของตัวเอง และ แผนพัฒนา ของตัวเอง',
+  'entry.employee.hint': 'เห็นเฉพาะทักษะ ทักษะที่ยังขาด และแผนพัฒนาของตัวเอง',
 
   'dashboard.liveBadge': 'ทุกตัวเลขคำนวณสดจาก scoring.ts',
   'dashboard.kpi.employees': 'พนักงาน',
@@ -149,11 +160,10 @@ export const th: Record<TranslationKey, string> = {
   'dashboard.kpi.critical.explain':
     'ทักษะที่มีงานรออยู่จริง แต่ไม่มีใครในองค์กรทำได้ถึงระดับที่งานนั้นต้องการ',
   'dashboard.kpi.highPotential': 'พร้อมเลื่อนตำแหน่ง',
-  'dashboard.kpi.highPotential.explain': 'คนที่ ความพร้อมเลื่อนตำแหน่ง ตั้งแต่ 75% ขึ้นไป',
+  'dashboard.kpi.highPotential.explain': 'คนที่มีความพร้อมเลื่อนตำแหน่งตั้งแต่ 75% ขึ้นไป',
   'dashboard.kpi.atRisk.urgent': 'ด่วน {count}',
   'dashboard.kpi.atRisk': 'ทักษะที่พึ่งคนเดียว',
-  'dashboard.kpi.atRisk.explain':
-    'ทักษะที่มีคนเดียวในองค์กรทำได้ถึงระดับ {bar} — ถ้าคนนั้นไม่อยู่ งานจะสะดุดทันที',
+  'dashboard.kpi.atRisk.explain': 'ทักษะที่มีคนเดียวในองค์กรทำได้ถึงระดับ {bar} ถ้าคนนั้นไม่อยู่จะไม่มีคนแทน',
   'dashboard.kpi.mobility': 'ผ่านเกณฑ์ตำแหน่งอื่น',
   'dashboard.kpi.mobility.explain': 'สัดส่วนคนที่ผ่านเกณฑ์อย่างน้อย 70% ของอีกตำแหน่งหนึ่งในองค์กรอยู่แล้ว',
   'dashboard.constellation.hint':
@@ -161,7 +171,7 @@ export const th: Record<TranslationKey, string> = {
   'dashboard.coverage.title': 'ทักษะที่แต่ละแผนกทำได้',
   'dashboard.coverage.hint': 'สัดส่วนทักษะที่งานต้องการ ซึ่งแผนกนั้นมีคนถึงระดับอย่างน้อย 1 คน',
   'dashboard.insights.title': 'เรื่องที่ควรทำก่อน',
-  'dashboard.insights.hint': 'เรียงตามความเร่งด่วน กดดูที่มาได้ทุกข้อ',
+  'dashboard.insights.hint': 'เรียงตามความเร่งด่วน กดต่อไปจัดการได้ทุกข้อ',
   'dashboard.insights.empty': 'ยังไม่มีข้อสังเกตในขอบเขตข้อมูลนี้',
 
   'constellation.label': 'แผนที่ทักษะของพนักงาน {count} คน',
@@ -231,8 +241,7 @@ export const th: Record<TranslationKey, string> = {
   'recruit.dropzone.analysing': 'กำลังวิเคราะห์ resume',
   'recruit.dropzone.added': 'เพิ่ม {name} เข้ารายชื่อผู้สมัครของ {job} แล้ว',
   'recruit.panel.extractedFrom': 'ดึงข้อมูลจาก resume',
-  'recruit.criticalWarning':
-    'คะแนนรวมสูง แต่ยังขาดทักษะสำคัญเกิน {threshold} ระดับ: {gaps} ข้อนี้แยกจากคะแนนโดยตั้งใจ เพราะคะแนนเฉลี่ยกลบเรื่องนี้ได้',
+  'recruit.criticalWarning': 'ยังขาดทักษะสำคัญเกิน {threshold} ระดับ: {gaps} ข้อนี้แยกจากคะแนนโดยตั้งใจ เพราะคะแนนเฉลี่ยกลบเรื่องนี้ได้',
   'recruit.criticalGapItem': '{skill} {current} จากที่ต้องการ {required}',
   'recruit.gapBadge': '{skill} ขาด {gap}',
   'recruit.why': 'ทำไมได้คะแนนนี้',
@@ -248,16 +257,15 @@ export const th: Record<TranslationKey, string> = {
   'recruit.panel.criticalGap': 'ขาดทักษะสำคัญ',
   'recruit.panel.criticalDetail': '{skill}: มี {current} ตำแหน่งต้องการ {required} (ห่าง {gap} ระดับ)',
   'recruit.panel.strengths': 'จุดแข็งที่ตรงกับตำแหน่ง',
-  'recruit.panel.noStrengths': 'ยังไม่มีทักษะที่ต้องมี ข้อไหนที่ถึงเกณฑ์',
+  'recruit.panel.noStrengths': 'ยังไม่มีทักษะที่ต้องมีข้อใดถึงเกณฑ์',
   'recruit.panel.gaps': 'ทักษะที่ยังขาด',
-  'recruit.panel.noGaps': 'ผ่านเกณฑ์ทักษะที่ต้องมี ครบทุกข้อ',
+  'recruit.panel.noGaps': 'ผ่านเกณฑ์ครบทุกทักษะที่ต้องมี',
   'recruit.panel.background': 'ข้อมูลประกอบ',
   'recruit.panel.projects': 'โครงการ',
   'recruit.panel.caveat':
     'คะแนนนี้เป็นข้อมูลประกอบการตัดสินใจของ HR เท่านั้น การตัดสินใจรับหรือไม่รับเป็นของคน',
 
-  'team.hint':
-    'จัดทีมด้วยวิธี เลือกคนที่เติมส่วนที่ขาด — เลือกคนที่ปิดทักษะที่ยังขาดได้มากที่สุดก่อน ไม่ใช่เรียงจากคะแนนสูงสุด',
+  'team.hint': 'จัดทีมโดยเลือกคนที่ปิดทักษะที่ยังขาดได้มากที่สุดก่อน ไม่ได้เรียงจากคะแนนสูงสุด',
   'team.projectMeta': 'ต้องการ {size} คน · {months} เดือน',
   'team.requiredSkills': 'ทักษะที่ต้องมี',
   'team.covered': 'มีคนรับผิดชอบ',
@@ -265,10 +273,9 @@ export const th: Record<TranslationKey, string> = {
   'team.size': 'ขนาดทีม',
   'team.sizeDown': 'ลดขนาดทีม',
   'team.sizeUp': 'เพิ่มขนาดทีม',
-  'team.sizeNote':
-    'เปลี่ยนขนาดทีมแล้วระบบคำนวณใหม่ทันที — ทีมตั้งแต่ 4 คนขึ้นไปต้องมี กลุ่มกำลังเติบโต อย่างน้อย 1 คน เพื่อให้โครงการสร้างคนไปด้วย',
-  'team.steps': 'ขั้นตอนที่ระบบใช้เลือก',
-  'team.analysing': 'กำลังวิเคราะห์ ข้อมูลทักษะของพนักงาน {count} คน เทียบกับ {skills} ทักษะที่ต้องมี',
+  'team.sizeNote': 'เปลี่ยนขนาดทีมแล้วระบบคำนวณใหม่ทันที ทีมตั้งแต่ 4 คนขึ้นไปจะพยายามมีคนที่กำลังเติบโตอย่างน้อย 1 คน',
+  'team.steps': 'ดูวิธีคิดที่ระบบใช้เลือก',
+  'team.analysing': 'กำลังวิเคราะห์ข้อมูลทักษะของพนักงาน {count} คน เทียบกับ {skills} ทักษะที่ต้องมี',
   'team.unclassified': 'ยังไม่จัดกลุ่ม',
   'team.workloadRisk': 'งานล้นมือ — {name} รับงานอยู่ {workload}% แล้ว',
   'team.workloadBackup': ' ถ้าต้องกระจายงาน คนที่เหมาะรับแทนคือ {name}',
@@ -276,16 +283,16 @@ export const th: Record<TranslationKey, string> = {
   'team.why': 'ทำไมถึงเลือกคนนี้?',
   'team.gapsTitle': 'ทีมนี้ยังปิดไม่ครบ',
   'team.gapItem': '{skill}: คนที่เก่งที่สุดในทีมอยู่ที่ {current} โครงการต้องการ {required}',
-  'team.gapsChoice': 'เลือกได้สองทาง — พัฒนาคนในทีมผ่าน แผนพัฒนา หรือเปิดรับคนใหม่',
+  'team.gapsChoice': 'เลือกได้สองทาง พัฒนาคนในทีมตามแผนพัฒนา หรือเปิดรับคนใหม่',
   'team.openRole': 'เปิดรับตำแหน่งสำหรับทักษะที่ขาด',
-  'team.viewLearning': 'ดู แผนพัฒนา ของคนในทีม',
-  'team.complete': 'ทีมนี้ครอบคลุมทักษะที่ต้องมี ครบทุกข้อจากคนที่มีอยู่แล้ว ไม่ต้องเปิดรับเพิ่ม',
+  'team.viewLearning': 'ดูแผนพัฒนาของคนในทีม',
+  'team.complete': 'คนที่มีอยู่ครอบคลุมครบทุกทักษะที่ต้องมีแล้ว ไม่ต้องเปิดรับเพิ่ม',
   'team.panel.order': 'เหตุผลที่ถูกเลือกในลำดับนี้',
   'team.panel.talent': 'การจัดกลุ่มบุคลากร',
   'team.panel.caveat':
     'รายชื่อนี้เป็นข้อเสนอ ไม่ใช่การมอบหมายงาน — หัวหน้าโครงการเป็นผู้ตัดสินใจว่าจะจัดทีมแบบใด',
 
-  'learning.hint': 'เส้นทางพัฒนาสร้างจากทักษะที่ยังขาด จริงของแต่ละคน ไม่ใช่คอร์สแนะนำทั่วไป',
+  'learning.hint': 'แผนสร้างจากทักษะที่แต่ละคนยังขาดจริง ไม่ใช่คอร์สแนะนำทั่วไป',
   'learning.noEmployees': 'ไม่มีข้อมูลพนักงานในขอบเขตของบทบาทนี้',
   'learning.currentSkills': 'ทักษะตอนนี้',
   'learning.highest': 'สูงสุด {level}',
@@ -307,7 +314,7 @@ export const th: Record<TranslationKey, string> = {
   'learning.noHistory': 'ยังไม่มีประวัติการเรียนที่บันทึกไว้',
   'learning.completedOn': '{skill} · จบเมื่อ {date}',
 
-  'tracking.hint': 'ติดตามการเติบโตของทักษะผลของการเรียน ผลงาน และเส้นทางอาชีพ',
+  'tracking.hint': 'ติดตามการเติบโตของทักษะ ผลของการเรียน ผลงาน และเส้นทางอาชีพ',
   'tracking.noData': 'ไม่มีข้อมูลในขอบเขตของบทบาทนี้',
   'tracking.individual': 'รายบุคคล',
   'tracking.team': 'ทั้งทีม',
@@ -347,7 +354,7 @@ export const th: Record<TranslationKey, string> = {
   'tracking.avgReadiness': 'ความพร้อมเลื่อนตำแหน่ง เฉลี่ย',
   'tracking.highPotentialNote': 'พร้อมเลื่อนตำแหน่ง {count} คน',
   'tracking.avgCompletion': 'อัตราทำแผนพัฒนาเสร็จ เฉลี่ย',
-  'tracking.avgCompletionNote': 'เฉลี่ยจาก แผนพัฒนา ของทุกคนในขอบเขตนี้',
+  'tracking.avgCompletionNote': 'เฉลี่ยจากแผนพัฒนาของทุกคนในขอบเขตนี้',
   'tracking.mobilityRate': 'สัดส่วนคนที่ผ่านเกณฑ์ตำแหน่งอื่น',
   'tracking.mobilityNote': '{count} คนผ่านเกณฑ์ 70% ของอีกตำแหน่ง',
   'tracking.perPerson': 'รายคน',
@@ -373,7 +380,7 @@ export const th: Record<TranslationKey, string> = {
   'insights.group.workload.hint': 'ภาระงาน เกิน 85% และเป็นคนที่ผลงานสูง — กลุ่มที่เสี่ยงจะหมดไฟที่สุด',
   'insights.group.opportunity': 'โอกาส',
   'insights.group.opportunity.hint': 'คนที่กำลังโตเร็ว และคนที่พร้อมสำหรับตำแหน่งถัดไป',
-  'insights.expandHint': 'แตะเพื่อดูว่าคำนวณจากอะไร',
+  'insights.expandHint': 'กดดูสูตรที่ใช้',
   'insights.computedFrom': 'คำนวณจาก',
   'insights.formula': 'สูตรที่ใช้',
 
@@ -401,22 +408,19 @@ export const th: Record<TranslationKey, string> = {
   'talent.coreExpert': '{skill} อยู่ที่ {level} มีหลักฐานรองรับ {evidence} แหล่ง และผลงาน {performance}/5.0',
   'talent.bridgeMember':
     'มีทักษะระดับ 3.2 ขึ้นไปใน {categories} หมวด และเคยทำโครงการข้ามแผนก {projects} โครงการ',
-  'talent.developing':
-    'ยังมี ส่วนที่ขาด ไปสู่ {role} ({skill} ขาด {gap}) และโตเฉลี่ย {growth} ระดับต่อเดือนใน 6 เดือนล่าสุด',
+  'talent.developing': 'ยังมีส่วนที่ขาดสำหรับตำแหน่ง {role} ({skill} ขาด {gap}) และโตเฉลี่ย {growth} ระดับต่อเดือนใน 6 เดือนล่าสุด',
   'talent.unqualified':
     'ยังไม่เข้าเกณฑ์ Core Expert หรือ Bridge Member และอัตราการเติบโตเฉลี่ย {growth} ต่อเดือน ยังต่ำกว่าเกณฑ์ {threshold}',
 
   'team.step.start': 'เริ่มจากทักษะที่ต้องมี ที่ยังไม่มีคนรับผิดชอบ {count} รายการ: {list}',
   'team.step.pick': 'เลือก {employee} เพราะปิดได้ {count} ทักษะ: {list}',
-  'team.step.exhausted': 'ไม่มีใครในองค์กรครอบคลุมทักษะที่เหลือได้อีก จึงหยุดขั้นตอน การเติมทักษะ',
+  'team.step.exhausted': 'ไม่มีใครครอบคลุมทักษะที่เหลือได้อีก จึงหยุดเติมทักษะ',
   'team.step.fill': 'เติม {employee} จาก Fit {fit}% และยังมีกำลังเหลือ',
   'team.step.gaps': 'ทีมนี้ยังไม่ถึงเกณฑ์ใน {list} — ต้องตัดสินใจว่าจะพัฒนาคนในทีมหรือเปิดรับสมัคร',
   'team.reason.cover': 'ครอบคลุม {count} ทักษะที่ยังขาด ({list}) และมี Fit {fit}%',
   'team.reason.fill': 'เติมทีมด้วยคนที่ Fit สูงสุดในกลุ่มที่ยังมีกำลังเหลือมากกว่า 20% (Fit {fit}%)',
-  'team.reason.swap':
-    'ทีมขนาด {size} คนต้องมี กลุ่มกำลังเติบโต อย่างน้อย 1 คน จึงสลับเข้ามาแทนคนที่ Fit ต่ำสุดและไม่ได้ถือทักษะสำคัญไว้คนเดียว',
-  'team.swap.reason':
-    'ทีมตั้งแต่ 4 คนขึ้นไปต้องมี กลุ่มกำลังเติบโต เพื่อให้โครงการสร้างคนไปด้วย จึงสลับ {swappedOut} (Fit {fit}%) ออก และให้ {swappedIn} เข้ามาแทน',
+  'team.reason.swap': 'ทีมขนาด {size} คนควรมีคนที่กำลังเติบโต จึงสลับเข้ามาแทนคนที่ Fit ต่ำสุดซึ่งไม่ได้ถือทักษะสำคัญไว้คนเดียว',
+  'team.swap.reason': 'ทีมตั้งแต่ 4 คนขึ้นไปควรมีคนที่กำลังเติบโต จึงสลับ {swappedOut} (Fit {fit}%) ออก และให้ {swappedIn} เข้ามาแทน',
 
   'path.method':
     'เรียงจากง่ายไปยาก แล้วปิดท้ายด้วยงานจริงและการประเมินจากหัวหน้าเสมอ เพราะทักษะจะขยับจริงตอนได้ใช้กับงานจริง ไม่ใช่ตอนเรียนจบ',
@@ -428,37 +432,34 @@ export const th: Record<TranslationKey, string> = {
   'outcome.low':
     'ขยับขึ้นเพียง {delta} ระดับ — การเรียนนี้ยังไม่เห็นผลที่วัดได้ ลองจับคู่กับงานจริงหรือ mentorship',
   'outcome.ok': 'ขยับขึ้น {delta} ระดับ — การเรียนนี้เห็นผลที่วัดได้',
-  'manager.satisfaction.basis':
-    'ใช้ผลงาน {performance}/5.0 และ Manager Review {reviews} รายการ เป็นตัวแทนของ ความพอใจของหัวหน้า',
+  'manager.satisfaction.basis': 'ใช้ผลงาน {performance}/5.0 และบันทึกประเมินจากหัวหน้า {reviews} รายการ เป็นตัวแทน ไม่ใช่แบบสำรวจความพอใจ',
 
   'insight.critical.title': 'ไม่มีใครทำ {skill} ได้ถึงระดับที่งานที่รับปากไว้ต้องการ',
   'insight.critical.computed':
     '{sources} ต้องการถึงระดับ {level} แต่ในองค์กร {headcount} คน ไม่มีใครถึงเกณฑ์นี้',
-  'insight.critical.formula':
-    'ทักษะวิกฤต (Critical ทักษะที่ยังขาด) = ทักษะที่มีงานเปิดรับหรือโครงการต้องการ และมีคนถึงเกณฑ์ 0 คน',
+  'insight.critical.formula': 'ทักษะวิกฤต (Critical Skill Gap) = ทักษะที่มีงานเปิดรับหรือโครงการต้องการ และมีคนถึงเกณฑ์ 0 คน',
   'insight.critical.action': 'ดูตำแหน่งที่เปิดรับ',
   'insight.atRisk.title': '{skill} มีคนเดียวที่ถึงระดับ {bar}',
   'insight.atRisk.computed': '{owner} อยู่ที่ {level} คนถัดไปคือ {second} ที่ {secondLevel}',
   'insight.atRisk.computedAlone': '{owner} อยู่ที่ {level} และไม่มีคนอื่นในองค์กรที่ทำทักษะนี้ได้เลย',
   'insight.atRisk.formula': 'ทักษะที่พึ่งคนเดียว (At-Risk Skill) = ทักษะที่มีคนถึงระดับ {bar} เพียง 1 คน ถือว่าด่วนเมื่อมีงานต้องใช้ และมีคนถึงระดับที่งานต้องการไม่เกิน 1 คน',
-  'insight.atRisk.action': 'สร้าง แผนพัฒนา ให้คนสำรอง',
+  'insight.atRisk.action': 'สร้างแผนพัฒนาให้คนสำรอง',
   'insight.workload.title': '{employee} รับงานอยู่ {workload}% และเป็นคนที่ผลงานสูง',
   'insight.workload.computed':
     'ภาระงาน {workload}% (เกิน 85%) และผลงาน {performance}/5.0 (ตั้งแต่ 4.0 ขึ้นไป)',
   'insight.workload.formula': 'งานล้นมือ = ภาระงาน มากกว่า 85% และ ผลงาน ตั้งแต่ 4.0',
-  'insight.workload.action': 'กระจายงานผ่าน หน้าจัดทีม',
+  'insight.workload.action': 'กระจายงานผ่านหน้าจัดทีม',
   'insight.growth.title': '{employee} กำลังโตเร็วกว่าค่าเฉลี่ยขององค์กร',
   'insight.growth.computed':
     'ประวัติทักษะ 6 เดือน (Mar–Aug 2026) โตเฉลี่ย {growth} ระดับต่อเดือน สูงกว่าเกณฑ์ {threshold}',
-  'insight.growth.formula':
-    'Growth Opportunity = กลุ่มกำลังเติบโต ที่มีอัตราโตเฉลี่ยตั้งแต่ +0.15 ระดับต่อเดือน',
-  'insight.growth.action': 'ดู แผนพัฒนา',
-  'insight.promotion.title': '{employee} มี ความพร้อมเลื่อนตำแหน่ง {percent}% สำหรับ {role}',
+  'insight.growth.formula': 'โอกาส = คนที่กำลังเติบโตและโตเฉลี่ยตั้งแต่ +0.15 ระดับต่อเดือน',
+  'insight.growth.action': 'ดูแผนพัฒนา',
+  'insight.promotion.title': '{employee} มีความพร้อมเลื่อนตำแหน่ง {percent}% สำหรับ {role}',
   'insight.promotion.formula':
     'ความพร้อมเลื่อนตำแหน่ง = (ทักษะที่ผ่านเกณฑ์ × 0.7) + (ผลงาน/5 × 0.2) + (min(ปีในตำแหน่ง/3, 1) × 0.1)',
   'insight.promotion.action': 'ดูโปรไฟล์',
 
-  'team.step.noDeveloping': 'ทีมนี้ยังไม่มีคนที่กำลังเติบโต (กลุ่มกำลังเติบโต) เพราะสลับไม่ได้โดยไม่ทำให้ทักษะที่ต้องใช้หายไป',
+  'team.step.noDeveloping': 'ทีมนี้ยังไม่มีคนที่กำลังเติบโต เพราะไม่มีการสลับที่ทำได้โดยยังครบทักษะที่ต้องใช้',
   'insight.critical.titleTeam': 'ในทีมของคุณยังไม่มีใครทำ {skill} ได้ถึงระดับที่งานต้องการ',
   'insight.critical.computedTeam': '{sources} ต้องการถึงระดับ {level} แต่ในทีม {headcount} คน ยังไม่มีใครถึง',
   'insight.atRisk.computedAloneTeam': '{owner} อยู่ที่ {level} และไม่มีคนอื่นในทีมที่ทำทักษะนี้ได้เลย',

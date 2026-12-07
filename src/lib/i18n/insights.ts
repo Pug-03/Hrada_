@@ -32,7 +32,7 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
           skill: payload.skillName,
         }),
         computedFrom: t(payload.team ? 'insight.critical.computedTeam' : 'insight.critical.computed', {
-          sources: new Intl.ListFormat(locale).format(payload.sources.map((s) => sourceLabel(t, s))),
+          sources: payload.sources.map((s) => sourceLabel(t, s)).join(' · '),
           level: payload.requiredLevel.toFixed(1),
           headcount: payload.headcount,
         }),

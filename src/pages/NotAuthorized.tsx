@@ -43,7 +43,7 @@ export default function NotAuthorized() {
           <Link to={homeFor(session)}>
             <Button variant="primary">{t('denied.home')}</Button>
           </Link>
-          <Link to="/">
+          <Link to="/register">
             <Button variant="secondary">{t('denied.pick')}</Button>
           </Link>
         </div>

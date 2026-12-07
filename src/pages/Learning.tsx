@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/components/PageHeader'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Check, TriangleAlert } from 'lucide-react'
@@ -40,7 +41,8 @@ export default function Learning() {
   const renderMsg = useMessage()
   const renderTitle = (title: string | Msg) => (typeof title === 'string' ? title : renderMsg(title))
   const employees = useMemo(() => visibleEmployees(session), [session])
-  const [selectedId, setSelectedId] = useState(employees[0]?.id ?? '')
+  const [params] = useSearchParams()
+  const [selectedId, setSelectedId] = useState(params.get('person') ?? employees[0]?.id ?? '')
 
   const employee = employees.find((e) => e.id === selectedId) ?? employees[0]
 
@@ -168,8 +170,8 @@ export default function Learning() {
                             onClick={() => toggleCompleted(employee.id, step.id)}
                             aria-pressed={isDone}
                             aria-label={t('learning.markDone', { title })}
-                            className={`pointer-coarse:size-9 mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition-colors duration-150 ${
-                              isDone ? 'border-sky bg-sky text-ink' : 'border-line hover:border-haze'
+                            className={`pointer-coarse:size-11 mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border transition-colors duration-150 ${
+                              isDone ? 'border-sky bg-sky text-ink' : 'border-haze hover:border-text'
                             }`}
                           >
                             <motion.span
@@ -204,7 +206,7 @@ export default function Learning() {
                             {!isDone ? (
                               <button
                                 onClick={() => toggleStarted(employee.id, step.id)}
-                                className="mt-2 text-micro text-haze underline-offset-2 hover:text-sky hover:underline"
+                                className="pointer-coarse:min-h-11 mt-1 flex min-h-9 items-center text-micro text-sky underline underline-offset-2"
                               >
                                 {isStarted ? t('learning.unmarkStarted') : t('learning.markStarted')}
                               </button>
@@ -228,9 +230,13 @@ export default function Learning() {
                 <li key={item.skillId}>
                   <div className="flex items-baseline justify-between gap-3 text-small">
                     <span className={item.gap > 0 ? '' : 'text-haze'}>{item.skillName}</span>
-                    <span className="num">
-                      <span className={item.gap > 0 ? 'text-warn' : 'text-sky'}>{item.current.toFixed(1)}</span>
-                      <span className="text-haze"> / {item.required.toFixed(1)}</span>
+                    <span className="shrink-0">
+                      <span className={item.gap > 0 ? 'text-warn' : 'text-sky'}>
+                        <NumericText>{t('level.of', { level: item.current.toFixed(1) })}</NumericText>
+                      </span>
+                      <span className="text-haze">
+                        {' '}· <NumericText>{t('level.target', { level: item.required.toFixed(1) })}</NumericText>
+                      </span>
                     </span>
                   </div>
                   <LevelBar level={item.current} required={item.required} className="mt-1.5" />
@@ -287,7 +293,9 @@ export default function Learning() {
                     {outcome.lowOutcomeFlag ? (
                       <p className="mt-2 flex items-start gap-1.5 text-micro leading-relaxed text-warn">
                         <TriangleAlert size={12} className="mt-0.5 shrink-0" />
-                        <NumericText>{renderMsg(outcome.message)}</NumericText>
+                        <span>
+                          <NumericText>{renderMsg(outcome.message)}</NumericText>
+                        </span>
                       </p>
                     ) : (
                       <p className="mt-2 text-micro text-haze">

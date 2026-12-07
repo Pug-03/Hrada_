@@ -1,3 +1,5 @@
+import { useT } from '@/lib/i18n'
+import { useEffect } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
@@ -20,15 +22,39 @@ import { ToastHost } from './ui/Toast'
  * 1023px, a sidebar from 1024px. CSS decides which shows. The header's
  * switches are the same at every width.
  */
+/** The shell remounts per route, so the last path is remembered outside it. */
+let lastPath: string | null = null
+
 export function Layout() {
   const session = useSession() as unknown as Session
   const groups = navGroupsFor(session)
   const location = useLocation()
   const reduced = useReducedMotion()
   useDocumentTitle()
+  const t = useT()
+  const nickname = useSession((s) => s.nickname)
+
+  useEffect(() => {
+    if (lastPath !== null && lastPath !== location.pathname) {
+      window.scrollTo(0, 0)
+      document.getElementById('content')?.focus({ preventScroll: true })
+    }
+    lastPath = location.pathname
+  }, [location.pathname])
 
   return (
     <div className="flex min-h-screen">
+      <a
+        href="#content"
+        onClick={(e) => {
+          // The router owns the hash, so move focus without changing it.
+          e.preventDefault()
+          document.getElementById('content')?.focus()
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2"
+      >
+        {t('app.skip')}
+      </a>
       {/* No role, no nav — the entry screen is its own thing. */}
       {session.role ? (
         <>
@@ -38,11 +64,11 @@ export function Layout() {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-4 py-2.5 sm:px-6">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-panel px-4 py-2.5 sm:px-6">
           <Link to="/" className={`flex min-h-9 items-center text-body font-semibold ${session.role ? 'lg:invisible' : ''}`}>
             HRADA
           </Link>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
             {session.role ? <DemoControls /> : null}
             <ThemeSwitcher />
             <LanguageSwitcher />
@@ -51,14 +77,19 @@ export function Layout() {
         </header>
 
         <motion.main
+          id="content"
+          tabIndex={-1}
           key={location.pathname}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduced ? 0.12 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className={`mx-auto w-full max-w-320 flex-1 px-4 py-6 sm:px-6 ${session.role ? 'pb-24 sm:pb-8' : ''}`}
+          className={`mx-auto w-full max-w-320 flex-1 px-4 py-6 sm:px-6 ${session.role ? 'pb-44 sm:pb-40 lg:pb-8' : ''}`}
         >
           {/* Inside <main>, which is keyed by path, so moving on clears the error. */}
           <SubNav groups={groups} />
+          {session.role && nickname ? (
+            <p className="mb-3 text-small text-haze">{t('app.hello', { name: nickname })}</p>
+          ) : null}
           <ErrorBoundary fallback={<PageError />}>
             <Outlet />
           </ErrorBoundary>

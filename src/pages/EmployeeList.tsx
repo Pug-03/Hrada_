@@ -1,6 +1,7 @@
+import { NumericText } from '@/components/ui/NumericText'
 import { PageHeader } from '@/components/PageHeader'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Search, Users } from 'lucide-react'
 
 import { Badge } from '@/components/ui/Badge'
@@ -19,10 +20,15 @@ export default function EmployeeList() {
   const { t } = useI18n()
   const name = useName()
   const [query, setQuery] = useState('')
+  const [params] = useSearchParams()
+  const [department, setDepartment] = useState(params.get('department'))
   const employees = useMemo(() => visibleEmployees(session), [session])
 
-  const filtered = employees.filter((e) =>
-    `${e.name} ${e.nameLatin} ${e.title} ${e.department}`.toLowerCase().includes(query.toLowerCase()),
+  const departments = [...new Set(employees.map((e) => e.department))]
+  const filtered = employees.filter(
+    (e) =>
+      (!department || e.department === department) &&
+      `${e.name} ${e.nameLatin} ${e.title} ${e.department}`.toLowerCase().includes(query.toLowerCase()),
   )
 
   return (
@@ -44,10 +50,31 @@ export default function EmployeeList() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label={t('employees.search')}
           placeholder={t('employees.search')}
           className="w-full bg-transparent text-small outline-none placeholder:text-haze/70"
         />
       </label>
+
+      {departments.length > 1 ? (
+        <div className="flex flex-wrap gap-2">
+          {departments.map((option) => (
+            <button
+              key={option}
+              onClick={() => setDepartment(department === option ? null : option)}
+              aria-pressed={department === option}
+              className={`min-h-11 rounded-lg border px-4 text-small transition-colors duration-150 ${
+                department === option ? 'border-signal bg-signal/12 font-semibold' : 'border-line bg-panel'
+              }`}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <p className="text-small text-haze" aria-live="polite">
+        <NumericText>{t('common.people', { count: filtered.length })}</NumericText>
+      </p>
 
       {filtered.length === 0 ? (
         <EmptyState

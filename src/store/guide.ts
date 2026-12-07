@@ -3,7 +3,14 @@ import { create } from 'zustand'
 import { useSession } from './session'
 
 /** The tour's position. Not persisted: a reload should not resume half way. */
-export const GUIDE_STEPS = ['/dashboard', '/employees/emp-01', '/recruit', '/team-matching', '/learning'] as const
+export const GUIDE_STEPS = [
+  '/dashboard',
+  '/employees/emp-01',
+  '/recruit',
+  '/team-matching',
+  // The person whose courses barely moved their level.
+  '/learning?person=emp-08',
+]
 
 interface GuideState {
   step: number | null
