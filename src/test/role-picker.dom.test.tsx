@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import App from '@/App'
 import { EMPLOYEES } from '@/data/employees'
+import { useLocaleStore } from '@/lib/i18n'
 import { useSession } from '@/store/session'
 
 /**
@@ -17,7 +18,10 @@ import { useSession } from '@/store/session'
  * sample, not its whole roster, and a search reaches anyone by either name
  * form regardless of which language mode is active.
  */
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  useLocaleStore.getState().setLocale('th')
+})
 
 function renderEntry() {
   return render(
@@ -38,6 +42,19 @@ function departmentRow(container: HTMLElement, department: string): HTMLElement 
   }
   return candidates[0]
 }
+
+describe('Entry screen header line', () => {
+  beforeEach(() => useSession.getState().signOut())
+
+  it.each(['th', 'en'] as const)('wraps the sample size in one pair of parentheses (%s)', (locale) => {
+    useLocaleStore.getState().setLocale(locale)
+    const { container } = renderEntry()
+    const line = container.querySelector('h1')!.previousElementSibling!.textContent!
+
+    expect(line.match(/\(/g)).toHaveLength(1)
+    expect(line.match(/\)/g)).toHaveLength(1)
+  })
+})
 
 describe('Entry screen employee picker at scale', () => {
   beforeEach(() => useSession.getState().signOut())

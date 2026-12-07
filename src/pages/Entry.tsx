@@ -68,7 +68,7 @@ export default function Entry() {
         <NumericText>{t('app.headcount', { count: ORG.totalHeadcount })}</NumericText>
         <span className="text-haze/70">
           {' '}
-          (<NumericText>{t('entry.sample', { count: EMPLOYEES.length })}</NumericText>)
+          <NumericText>{t('entry.sample', { count: EMPLOYEES.length })}</NumericText>
         </span>
       </p>
       <h1 className="mt-2 text-display leading-[1.1] font-semibold tracking-tight">HRADA</h1>
