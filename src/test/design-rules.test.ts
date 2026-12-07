@@ -109,6 +109,7 @@ describe('focus is always visible', () => {
   it('defines a token-coloured focus ring', () => {
     expect(css).toContain(':focus-visible')
     expect(css).toContain('outline: 2px solid var(--color-sky)')
+    expect(css).toContain(":root[data-theme='dark']")
   })
 
   it('never clears an outline without restoring a ring in the same file', () => {

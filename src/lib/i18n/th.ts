@@ -18,6 +18,8 @@ export const th: Record<TranslationKey, string> = {
   'error.page.title': 'แสดงหน้านี้ไม่ได้',
   'error.page.body': 'เกิดข้อผิดพลาดระหว่างแสดงหน้า ลองโหลดใหม่ หรือกลับไปหน้าหลักของบทบาทนี้',
   'error.page.reload': 'โหลดใหม่',
+  'theme.toDark': 'เปลี่ยนเป็นธีมมืด',
+  'theme.toLight': 'เปลี่ยนเป็นธีมสว่าง',
   'chart.loadError': 'โหลดกราฟไม่สำเร็จ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง',
   'app.openMenu': 'เปิดเมนู',
   'app.closeMenu': 'ปิดเมนู',

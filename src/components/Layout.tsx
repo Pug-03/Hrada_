@@ -15,6 +15,7 @@ import { NavDrawer } from './NavDrawer'
 import { NavRail } from './NavRail'
 import { PageError } from './PageError'
 import { RoleSwitcher } from './RoleSwitcher'
+import { ThemeSwitcher } from './ThemeSwitcher'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { NumericText } from './ui/NumericText'
 import { ToastHost } from './ui/Toast'
@@ -100,6 +101,7 @@ export function Layout() {
           </div>
           <div className="hidden text-small text-haze lg:block">{t('app.tagline')}</div>
           <div className="hidden items-center gap-2 sm:flex">
+            <ThemeSwitcher />
             <LanguageSwitcher />
             <RoleSwitcher />
           </div>

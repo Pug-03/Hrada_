@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Set before first paint so a dark-theme visitor never sees a white flash.
+      try {
+        document.documentElement.dataset.theme =
+          JSON.parse(localStorage.getItem('hrada-theme')).state.theme === 'dark' ? 'dark' : 'light'
+      } catch {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
     <meta
       name="description"
       content="HRADA — AI Workforce Intelligence สำหรับ SME ไทย: เห็นว่าคนที่มีอยู่เก่งอะไร เหมาะกับงานไหน และควรโตทางไหน"

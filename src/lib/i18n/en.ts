@@ -15,6 +15,8 @@ export const en = {
   'error.page.title': 'This screen could not be shown',
   'error.page.body': 'Something went wrong while drawing it. Reload to try again, or go back to your home screen.',
   'error.page.reload': 'Reload',
+  'theme.toDark': 'Switch to dark theme',
+  'theme.toLight': 'Switch to light theme',
   'chart.loadError': 'Could not load the chart. Reload the page to try again.',
   'app.openMenu': 'Open menu',
   'app.closeMenu': 'Close menu',

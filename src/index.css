@@ -20,16 +20,17 @@
  * that says "a scoring function produced this number". See src/lib/theme.ts.
  */
 @theme {
-  --color-ink: #070b12;
-  --color-panel: #0f1826;
-  --color-panel-raised: #141f30;
-  --color-line: #1c2c42;
-  --color-signal: #2563eb;
-  --color-sky: #38bdf8;
-  --color-haze: #8aa2c0;
-  --color-text: #e6eef9;
-  --color-warn: #f59e0b;
-  --color-critical: #f87171;
+  --color-ink: #F7F9FC;
+  --color-panel: #FFFFFF;
+  --color-panel-raised: #EEF2F8;
+  --color-line: #D5DEEA;
+  --color-signal: #1D4ED8;
+  --color-on-signal: #FFFFFF;
+  --color-sky: #0369A1;
+  --color-haze: #465B78;
+  --color-text: #0F1826;
+  --color-warn: #92400E;
+  --color-critical: #B91C1C;
 
   --font-sans: 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -38,9 +39,9 @@
   --text-display: 2.5rem;   /* 40px */
   --text-title: 1.75rem;    /* 28px */
   --text-section: 1.25rem;  /* 20px */
-  --text-body: 0.9375rem;   /* 15px */
-  --text-small: 0.8125rem;  /* 13px */
-  --text-micro: 0.6875rem;  /* 11px */
+  --text-body: 1rem;        /* 16px */
+  --text-small: 0.875rem;   /* 14px */
+  --text-micro: 0.8125rem;  /* 13px */
 }
 
 /*
@@ -62,7 +63,29 @@
 
   html {
     background-color: var(--color-ink);
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    --color-ink: #070B12;
+    --color-panel: #0F1826;
+    --color-panel-raised: #141F30;
+    --color-line: #1C2C42;
+    --color-signal: #2563EB;
+    --color-on-signal: #FFFFFF;
+    --color-sky: #38BDF8;
+    --color-haze: #8AA2C0;
+    --color-text: #E6EEF9;
+    --color-warn: #F59E0B;
+    --color-critical: #F87171;
     color-scheme: dark;
+  }
+
+  /* A television at a booth is read from further away. */
+  @media (min-width: 1800px) {
+    html {
+      font-size: 112.5%;
+    }
   }
 
   body {
@@ -107,7 +130,7 @@
    * which the thinnest pair (critical on panel-raised) still clears at
    * 5.80:1 worst-case. Even at 10x this opacity every pair still passes AA.
    */
-  body::after {
+  [data-theme='dark'] body::after {
     content: '';
     position: fixed;
     inset: 0;
