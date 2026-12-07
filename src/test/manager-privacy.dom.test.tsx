@@ -1,0 +1,57 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import App from '@/App'
+import { getEmployee } from '@/data/employees'
+import { useLocaleStore } from '@/lib/i18n'
+import { useSession } from '@/store/session'
+
+/**
+ * §8 — a Manager sees performance and workload for their own team only. Team
+ * Matching proposes people from the whole company, so it has to hold that line
+ * itself.
+ */
+beforeEach(() => useLocaleStore.getState().setLocale('en'))
+afterEach(cleanup)
+
+async function proposeSixForProductAnalytics() {
+  const view = render(
+    <MemoryRouter initialEntries={['/team-matching']}>
+      <App />
+    </MemoryRouter>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: /Product Analytics Revamp/ }))
+  for (let i = 0; i < 3; i++) {
+    fireEvent.click(screen.getByRole('button', { name: /larger|increase|add/i }))
+  }
+  await waitFor(() => expect(screen.getByText('Piya S.')).toBeTruthy(), { timeout: 5000 })
+  return view
+}
+
+describe('Team Matching for a Manager of another department', () => {
+  it('names the proposed person but shows none of their workload or work items', async () => {
+    useSession.getState().signInAsManager('Sales')
+    const { container } = await proposeSixForProductAnalytics()
+    const piya = getEmployee('emp-02')
+    const card = screen.getByText('Piya S.').closest('li')!
+
+    expect(card.textContent).not.toContain(`${piya.workload}%`)
+    for (const item of piya.activeWork ?? []) {
+      expect(container.textContent).not.toContain(item.project)
+    }
+    expect(card.querySelector('button')).toBeNull()
+  })
+
+  it('still shows HR the same details', async () => {
+    useSession.getState().signInAsHR()
+    await proposeSixForProductAnalytics()
+    const card = screen.getByText('Piya S.').closest('li')!
+
+    expect(card.textContent).toContain(`${getEmployee('emp-02').workload}%`)
+    expect(card.querySelector('button')).not.toBeNull()
+  })
+})

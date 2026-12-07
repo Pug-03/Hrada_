@@ -224,6 +224,7 @@ export const en = {
   'team.unclassified': 'Unclassified',
   'team.workloadRisk': 'Workload Risk — {name} is already committed at {workload}%',
   'team.workloadBackup': ' If the load has to move, {name} is the best fit to take it',
+  'team.private': 'Performance and workload are visible to HR and to their own manager',
   'team.why': 'Why this person?',
   'team.gapsTitle': 'This team cannot cover everything',
   'team.gapItem': '{skill}: the strongest person on the team is at {current}, the project needs {required}',

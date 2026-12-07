@@ -16,7 +16,7 @@ import { getProject, PROJECTS } from '@/data/projects'
 import { skillName } from '@/data/skills'
 import { useAnalysis } from '@/hooks/useAnalysis'
 import { useI18n, useMessage, useName, useNameResolver, useText } from '@/lib/i18n'
-import { canViewEmployee, type Session } from '@/lib/permissions'
+import { canViewEmployee, canViewPerformance, type Session } from '@/lib/permissions'
 import { requirementCovered, selectTeam, type TeamMember } from '@/lib/scoring'
 import { motion as motionTokens, talentColor } from '@/lib/theme'
 import { useSession } from '@/store/session'
@@ -227,12 +227,14 @@ export default function TeamMatching() {
                               {s.skillName} <span className="num">{s.current.toFixed(1)}</span>
                             </Badge>
                           ))}
-                          <Badge tone={member.employee.workload > 85 ? 'warn' : 'muted'}>
-                            {t('tracking.col.workload')} <span className="num">{member.employee.workload}%</span>
-                          </Badge>
+                          {canViewPerformance(session, member.employee.id) ? (
+                            <Badge tone={member.employee.workload > 85 ? 'warn' : 'muted'}>
+                              {t('tracking.col.workload')} <span className="num">{member.employee.workload}%</span>
+                            </Badge>
+                          ) : null}
                         </div>
 
-                        {member.workloadRisk ? (
+                        {member.workloadRisk && canViewPerformance(session, member.employee.id) ? (
                           <div className="mt-3 flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2">
                             <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
                             <div className="text-micro leading-relaxed text-warn">
@@ -267,9 +269,14 @@ export default function TeamMatching() {
                         ) : null}
 
                         <div className="mt-3">
-                          <Button variant="ghost" onClick={() => setExplaining(member)}>
-                            {t('team.why')}
-                          </Button>
+                          {/* §8 — the breakdown carries performance and workload. */}
+                          {canViewPerformance(session, member.employee.id) ? (
+                            <Button variant="ghost" onClick={() => setExplaining(member)}>
+                              {t('team.why')}
+                            </Button>
+                          ) : (
+                            <p className="text-micro text-haze">{t('team.private')}</p>
+                          )}
                         </div>
                       </Card>
                     </motion.li>

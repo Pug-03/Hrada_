@@ -216,6 +216,7 @@ export const th: Record<TranslationKey, string> = {
   'team.unclassified': 'ยังไม่จัดกลุ่ม',
   'team.workloadRisk': 'Workload Risk — {name} รับงานอยู่ {workload}% แล้ว',
   'team.workloadBackup': ' ถ้าต้องกระจายงาน คนที่เหมาะรับแทนคือ {name}',
+  'team.private': 'ผลงานและภาระงานดูได้เฉพาะ HR และหัวหน้าของคนนั้น',
   'team.why': 'ทำไมถึงเลือกคนนี้?',
   'team.gapsTitle': 'ทีมนี้ยังปิดไม่ครบ',
   'team.gapItem': '{skill}: คนที่เก่งที่สุดในทีมอยู่ที่ {current} โครงการต้องการ {required}',
