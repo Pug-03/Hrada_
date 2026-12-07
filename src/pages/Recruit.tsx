@@ -186,7 +186,7 @@ export default function Recruit() {
                       exit={{ opacity: 0 }}
                     >
                       <Card tone="flat" className="p-4">
-                        <div className="flex items-start justify-between gap-3 max-[420px]:flex-wrap">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                           <div className="min-w-0 flex-1">
                             <p className="text-body font-semibold">
                               <span className="num mr-2 text-haze">#{index + 1}</span>
@@ -207,9 +207,13 @@ export default function Recruit() {
                               </NumericText>
                             </p>
                           </div>
-                          <div className="shrink-0 text-right">
+                          <div className="flex shrink-0 items-baseline gap-2 sm:block sm:text-right">
                             <p className="text-micro text-haze">{t('term.matchScore')}</p>
-                            <Num value={match.total} decimals={1} className="text-title leading-none text-sky" />
+                            <Num
+                              value={match.total}
+                              decimals={1}
+                              className={`text-title leading-none ${match.total < 60 ? 'text-haze' : 'text-sky'}`}
+                            />
                           </div>
                         </div>
 

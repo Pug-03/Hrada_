@@ -77,7 +77,7 @@ export function CoverageBarChart({
 }) {
   const reduced = useReducedMotion()
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={280}>
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid {...gridProps} />
         <XAxis
@@ -85,14 +85,15 @@ export function CoverageBarChart({
           {...axis}
           tick={categoricalTick}
           interval={0}
-          angle={-30}
+          angle={-20}
           textAnchor="end"
-          height={56}
+          height={48}
         />
         <YAxis
           {...axis}
           tick={numericTick}
           domain={[0, 100]}
+          ticks={[0, 25, 50, 75, 100]}
           tickFormatter={(v: number) => `${v}%`}
           width={44}
         />
@@ -159,12 +160,12 @@ export function SkillRadarChart({
   const hasTarget = data.some((d) => d.required !== undefined)
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <RadarChart data={data} outerRadius="62%">
+      <RadarChart data={data} outerRadius="56%">
         <PolarGrid stroke={colors.line} />
-        <PolarAngleAxis dataKey="skill" tick={{ ...categoricalTick, fontSize: 12 }} />
+        <PolarAngleAxis dataKey="skill" tick={{ ...categoricalTick, fontSize: 14 }} />
         <PolarRadiusAxis
           domain={[0, 5]}
-          tick={{ ...numericTick, fontSize: 11 }}
+          tick={{ ...numericTick, fontSize: 12 }}
           axisLine={false}
         />
         <ChartTooltip cursor={false} />

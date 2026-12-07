@@ -44,7 +44,7 @@ export const palettes = {
     text: '#E8F1EC',
     warn: '#F2B053',
     critical: '#FF8F86',
-    brand: '#12302A',
+    brand: '#1C4A3C',
     'on-brand': '#FFFFFF',
     'brand-muted': '#CFE3D9',
     lime: '#D7F25A',
@@ -77,8 +77,8 @@ export const typeScale = {
   title: 36,
   section: 22,
   body: 17,
-  small: 15,
-  micro: 14,
+  small: 16,
+  micro: 15,
 } as const
 
 /**

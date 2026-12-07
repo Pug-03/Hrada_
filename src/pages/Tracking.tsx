@@ -347,6 +347,9 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
   const completed = useLearning((s) => s.completed)
   const started = useLearning((s) => s.started)
   const rollup = summariseTeam(employees, { completed, started })
+  // A column that is zero for everyone says nothing yet; it appears once learning starts.
+  const showCompletion = rollup.rows.some((row) => row.completion.rate > 0)
+  const showEngagement = rollup.rows.some((row) => row.engagement.rate > 0)
 
   return (
     <>
@@ -384,15 +387,23 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
             <li key={row.employee.id} className="rounded-2xl bg-panel-raised p-3">
               <p className="text-body">{name(row.employee)}</p>
               <p className="text-micro text-haze">{row.employee.title}</p>
-              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-small">
+              <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-small">
                 <dt className="text-haze">{t('term.readiness')}</dt>
                 <dd className="num text-right text-sky">{(row.readiness.score * 100).toFixed(0)}%</dd>
-                <dt className="text-haze">{t('tracking.col.completion')}</dt>
-                <dd className="num text-right">{(row.completion.rate * 100).toFixed(0)}%</dd>
+                {showCompletion ? (
+                  <>
+                    <dt className="text-haze">{t('tracking.col.completion')}</dt>
+                    <dd className="num text-right">{(row.completion.rate * 100).toFixed(0)}%</dd>
+                  </>
+                ) : null}
                 <dt className="text-haze">{t('tracking.col.growth')}</dt>
                 <dd className="num text-right">+{row.growth.toFixed(2)}</dd>
-                <dt className="text-haze">{t('tracking.col.engagement')}</dt>
-                <dd className="num text-right">{(row.engagement.rate * 100).toFixed(0)}%</dd>
+                {showEngagement ? (
+                  <>
+                    <dt className="text-haze">{t('tracking.col.engagement')}</dt>
+                    <dd className="num text-right">{(row.engagement.rate * 100).toFixed(0)}%</dd>
+                  </>
+                ) : null}
                 <dt className="text-haze">{t('tracking.col.lowOutcome')}</dt>
                 <dd className="text-right">
                   <NumericText>
@@ -408,14 +419,18 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
           ))}
         </ul>
         <div className="hidden overflow-x-auto px-5 pb-4 lg:block">
-          <table className="w-full min-w-180 text-left text-small">
+          <table className="w-full min-w-180 text-left text-body">
             <thead>
               <tr className="text-micro text-haze">
                 <th scope="col" className="pb-3 font-semibold">{t('tracking.col.name')}</th>
                 <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('term.readiness')}</th>
                 <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.growth')}</th>
-                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.completion')}</th>
-                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.engagement')}</th>
+                {showCompletion ? (
+                  <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.completion')}</th>
+                ) : null}
+                {showEngagement ? (
+                  <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.engagement')}</th>
+                ) : null}
                 <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.workload')}</th>
                 <th scope="col" className="pb-3 pl-3 font-semibold">{t('tracking.col.lowOutcome')}</th>
               </tr>
@@ -435,12 +450,16 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
                       +{row.growth.toFixed(2)}
                     </span>
                   </td>
-                  <td className="py-3 pl-3 text-right">
-                    <span className="num">{(row.completion.rate * 100).toFixed(0)}%</span>
-                  </td>
-                  <td className="py-3 pl-3 text-right">
-                    <span className="num">{(row.engagement.rate * 100).toFixed(0)}%</span>
-                  </td>
+                  {showCompletion ? (
+                    <td className="py-3 pl-3 text-right">
+                      <span className="num">{(row.completion.rate * 100).toFixed(0)}%</span>
+                    </td>
+                  ) : null}
+                  {showEngagement ? (
+                    <td className="py-3 pl-3 text-right">
+                      <span className="num">{(row.engagement.rate * 100).toFixed(0)}%</span>
+                    </td>
+                  ) : null}
                   <td className="py-3 pl-3 text-right">
                     <span className={`num ${row.employee.workload > 85 ? 'text-warn' : ''}`}>
                       {row.employee.workload}%

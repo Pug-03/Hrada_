@@ -168,7 +168,7 @@ function InsightCard({ insight }: { insight: Insight }) {
         tone="flat"
         className={
           insight.severity === 'critical'
-            ? 'ring-2 ring-critical/40 ring-inset'
+            ? 'bg-critical/10'
             : ''
         }
       >
@@ -181,7 +181,6 @@ function InsightCard({ insight }: { insight: Insight }) {
             <p className="text-body leading-snug font-semibold">
               <NumericText>{rendered.title}</NumericText>
             </p>
-            <p className="mt-1 text-micro text-haze">{t('insights.expandHint')}</p>
           </div>
           <span className="flex shrink-0 items-center gap-2">
             <Badge tone={tone}>{t(`kind.${insight.kind}`)}</Badge>

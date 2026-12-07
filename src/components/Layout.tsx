@@ -68,7 +68,7 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between max-[359px]:flex-wrap gap-2 border-b border-line/70 bg-ink/90 px-4 py-3 backdrop-blur-md sm:px-8">
-          <Link to="/" className={`flex min-h-9 items-center text-section font-bold ${session.role ? 'max-sm:sr-only lg:invisible' : ''}`}>
+          <Link to="/" className={`flex min-h-9 items-center text-section font-bold ${session.role ? 'lg:invisible' : ''}`}>
             HRADA
           </Link>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-1 max-[359px]:flex-wrap sm:gap-2">

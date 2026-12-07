@@ -44,7 +44,7 @@ export default function NotAuthorized() {
           </p>
         ) : null}
         <p className="mt-4 text-small leading-relaxed text-haze">{t('denied.explain')}</p>
-        <div className="mt-6 flex justify-center gap-2">
+        <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
           <Link to={homeFor(session)} className="max-sm:w-full [&>button]:max-sm:w-full">
             <Button variant="primary">{t('denied.home')}</Button>
           </Link>

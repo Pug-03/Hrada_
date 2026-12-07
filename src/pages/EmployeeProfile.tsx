@@ -31,7 +31,7 @@ import {
   classifyTalent,
   radarAxes, targetRoleOf,
 } from '@/lib/scoring'
-import { seriesPalette, talentColor } from '@/lib/theme'
+import { departmentSwatch, seriesPalette, talentColor } from '@/lib/theme'
 import { useSession } from '@/store/session'
 
 /**
@@ -123,20 +123,25 @@ export default function EmployeeProfile() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-4">
-          <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden className="shrink-0">
-            <defs>
-              <radialGradient id="profile-core" cx="50%" cy="50%">
-                <stop offset="0%" stopColor="var(--color-sky)" stopOpacity="0.65" />
-                <stop offset="100%" stopColor="var(--color-sky)" />
-              </radialGradient>
-            </defs>
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden className="shrink-0">
             <motion.circle
               layoutId={`employee-node-${employee.id}`}
-              cx="28"
-              cy="28"
-              r="20"
-              fill="url(#profile-core)"
+              cx="32"
+              cy="32"
+              r="30"
+              fill={departmentSwatch(employee.department)}
             />
+            <text
+              x="32"
+              y="33"
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="var(--color-panel)"
+              fontSize="26"
+              fontWeight="700"
+            >
+              {name(employee).slice(0, 1)}
+            </text>
           </svg>
           <div>
             <h1 className="text-title leading-snug font-semibold">{name(employee)}</h1>

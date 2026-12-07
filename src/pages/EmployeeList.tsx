@@ -109,7 +109,7 @@ export default function EmployeeList() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-body font-semibold">{name(employee)}</p>
-                      <p className="truncate text-small text-haze">{employee.title}</p>
+                      <p className="line-clamp-2 text-small text-haze">{employee.title}</p>
                     </div>
                     <Badge tone="muted">{employee.department}</Badge>
                   </div>
@@ -123,7 +123,7 @@ export default function EmployeeList() {
                     <span>{t('term.readiness')}</span>
                     <Num value={readiness.score * 100} decimals={0} suffix="%" className="text-sky" />
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full rounded-full bg-line/70">
+                  <div className="mt-1.5 h-2 w-full rounded-full bg-panel-raised">
                     <div
                       className="h-full rounded-full bg-sky"
                       style={{ width: `${readiness.score * 100}%` }}

@@ -90,7 +90,7 @@ export default function TeamMatching() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <Card tone="flat" className="lg:col-span-2">
+        <Card tone="flat" className="lg:sticky lg:top-20 lg:col-span-2 lg:self-start">
           <CardHeader title={project.name} hint={text(project.description)} />
           <div className="px-5 pb-4">
             <p className="text-micro text-haze">{t('team.requiredSkills')}</p>
@@ -293,7 +293,7 @@ export default function TeamMatching() {
               </ul>
 
               {team.teamGaps.length > 0 ? (
-                <Card tone="flat" className="border-warn/40 p-4">
+                <Card tone="flat" className="bg-warn/10 p-4">
                   <div className="flex items-start gap-2">
                     <Users size={15} className="mt-0.5 shrink-0 text-warn" />
                     <div>
