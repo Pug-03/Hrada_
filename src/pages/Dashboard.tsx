@@ -203,7 +203,12 @@ export default function Dashboard() {
       <Card tone="flat" className="overflow-hidden">
         <CardHeader
           title={t('term.skillMap')}
-          hint={t('dashboard.constellation.hint')}
+          hint={
+            <>
+              <span className="max-sm:hidden"><NumericText>{t('dashboard.constellation.hint')}</NumericText></span>
+              <span className="sm:hidden">{t('dashboard.constellation.phone')}</span>
+            </>
+          }
           right={
             <Badge tone="muted">
               <span className="num">{employees.length}</span> {t('common.peopleUnit')}

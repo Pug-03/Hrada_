@@ -17,7 +17,7 @@ import { ScoreBreakdown } from '@/components/ui/Explain'
 import { WorkloadBreakdown } from '@/components/ui/WorkloadBreakdown'
 import { EMPLOYEES, HISTORY_MONTHS } from '@/data/employees'
 import { bandFor, skillName } from '@/data/skills'
-import type { SkillId } from '@/data/types'
+import type { Employee, SkillId } from '@/data/types'
 import { secondaryName, useI18n, useMessage, useName, useText } from '@/lib/i18n'
 import {
   canViewPerformance,
@@ -39,6 +39,17 @@ import { useSession } from '@/store/session'
  * layoutId through to the avatar here, so the person does not disappear and
  * reappear — the same dot expands into the profile.
  */
+const strongest = (employee: Employee) =>
+  [...employee.skills].sort((a, b) => b.level - a.level)[0].skillId
+
+/** Someone's best skill can still be the one their next role needs more of. */
+function summaryKey(employee: Employee, missing: { skillId: SkillId }[]) {
+  if (missing.length === 0) return 'profile.summary.ready' as const
+  return missing[0].skillId === strongest(employee)
+    ? ('profile.summary.gapInBest' as const)
+    : ('profile.summary.gap' as const)
+}
+
 export default function EmployeeProfile() {
   const { id = '' } = useParams()
   const session = useSession() as unknown as Session
@@ -165,8 +176,8 @@ export default function EmployeeProfile() {
       {readiness ? (
         <p className="rounded-xl border border-line bg-panel px-4 py-3 text-body leading-relaxed">
           <NumericText>
-            {t(readiness.missingSkills.length > 0 ? 'profile.summary.gap' : 'profile.summary.ready', {
-              best: skillName([...employee.skills].sort((a, b) => b.level - a.level)[0].skillId),
+            {t(summaryKey(employee, readiness.missingSkills), {
+              best: skillName(strongest(employee)),
               role: role.title,
               gap: readiness.missingSkills[0]?.skillName ?? '',
               percent: Math.round(readiness.score * 100),

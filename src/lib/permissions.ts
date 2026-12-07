@@ -47,7 +47,7 @@ export function canOpen(session: Session, screen: Screen): boolean {
 
 /** Whether a link to `path` would reach its screen rather than the refusal page. */
 export function canOpenPath(session: Session, path: string): boolean {
-  return canOpen(session, path.split('/')[1] as Screen)
+  return canOpen(session, path.split(/[/?]/)[1] as Screen)
 }
 
 /**

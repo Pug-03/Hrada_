@@ -9,7 +9,8 @@ import { EMPLOYEES, ORG } from '@/data/employees'
 import type { Department } from '@/data/types'
 import { useI18n, useName } from '@/lib/i18n'
 import { homeFor } from '@/lib/permissions'
-import { resetDemo } from '@/store/demo'
+import { useGuide } from '@/store/guide'
+import { useLearning } from '@/store/learning'
 import { useSession } from '@/store/session'
 
 const EMPLOYEES_BY_DEPARTMENT: Record<Department, typeof EMPLOYEES> = ORG.departments.reduce(
@@ -47,7 +48,10 @@ export default function Register() {
 
   const enter = (fn: () => void) => {
     // Changing role keeps what was decided; only the trial's example data goes.
-    if (useSession.getState().isGuest) resetDemo()
+    if (useSession.getState().isGuest) {
+      useGuide.getState().close()
+      useLearning.getState().reset()
+    }
     fn()
     useSession.getState().register(nickname)
     navigate(homeFor(useSession.getState()))

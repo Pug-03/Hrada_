@@ -80,7 +80,15 @@ export function CoverageBarChart({
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid {...gridProps} />
-        <XAxis dataKey="department" {...axis} tick={categoricalTick} />
+        <XAxis
+          dataKey="department"
+          {...axis}
+          tick={categoricalTick}
+          interval={0}
+          angle={-30}
+          textAnchor="end"
+          height={56}
+        />
         <YAxis
           {...axis}
           tick={numericTick}

@@ -245,6 +245,7 @@ export default function Learning() {
             </ul>
           </Card>
 
+          <div data-guide="5" className="scroll-mt-20">
           <Card tone="flat">
             <CardHeader title={t('learning.outcomeTitle')} hint={t('learning.outcomeHint')} />
             <div className="space-y-3 px-5 pb-4">
@@ -307,6 +308,7 @@ export default function Learning() {
               )}
             </div>
           </Card>
+          </div>
         </div>
       </div>
     </div>

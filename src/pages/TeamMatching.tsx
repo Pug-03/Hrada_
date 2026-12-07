@@ -180,7 +180,7 @@ export default function TeamMatching() {
                 </Card>
               ) : null}
 
-              <ul className="space-y-3">
+              <ul data-guide="4" className="scroll-mt-20 space-y-3">
                 <AnimatePresence initial={false} mode="popLayout">
                   {team.members.map((member) => (
                     <motion.li

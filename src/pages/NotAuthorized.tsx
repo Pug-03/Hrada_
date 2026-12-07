@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { NumericText } from '@/components/ui/NumericText'
 import { useT } from '@/lib/i18n'
-import { denialReason, homeFor, type Session } from '@/lib/permissions'
+import { canOpen, denialReason, homeFor, type Session } from '@/lib/permissions'
 import { useSession } from '@/store/session'
 
 /**
@@ -20,10 +20,15 @@ export default function NotAuthorized() {
   const t = useT()
   const state = location.state as DeniedState | null
 
-  const reason = state?.screen
-    ? denialReason(session, state.screen, t)
-    : t('denied.generic')
-  const message = state?.suffixKey ? `${reason} — ${t(state.suffixKey)}` : reason
+  // A role that may open the screen was refused this particular record on it.
+  const recordRefused = state?.screen && canOpen(session, state.screen)
+  const reason =
+    state?.screen && !recordRefused ? denialReason(session, state.screen, t) : t('denied.generic')
+  const message = recordRefused
+    ? t(session.role === 'Manager' ? 'denied.otherTeam' : 'denied.otherPerson')
+    : state?.suffixKey
+      ? `${reason} — ${t(state.suffixKey)}`
+      : reason
 
   return (
     <div className="mx-auto max-w-lg py-16">

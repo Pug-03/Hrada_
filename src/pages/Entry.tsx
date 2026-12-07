@@ -52,7 +52,7 @@ export default function Entry() {
         </button>
         {asking ? (
           <div role="alertdialog" aria-label={t('reset.button')} className="rounded-xl border border-line bg-panel p-4">
-            <p className="text-small">{t('reset.ask')}</p>
+            <p className="text-small">{t('entry.askClear')}</p>
             <div className="mt-3 flex justify-center gap-2">
               <Button autoFocus variant="ghost" onClick={() => setAsking(false)}>
                 {t('reset.cancel')}

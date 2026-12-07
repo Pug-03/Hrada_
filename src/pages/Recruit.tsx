@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/components/PageHeader'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertTriangle, CalendarCheck, ThumbsDown, ThumbsUp, Undo2 } from 'lucide-react'
@@ -50,7 +51,10 @@ export default function Recruit() {
   const { t } = useI18n()
   const name = useName()
   const text = useText()
-  const [jobId, setJobId] = useState(JOBS[0].id)
+  const [params] = useSearchParams()
+  const [jobId, setJobId] = useState(
+    () => JOBS.find((j) => j.id === params.get('job'))?.id ?? JOBS[0].id,
+  )
   const [explaining, setExplaining] = useState<{ candidate: Candidate; match: CandidateMatchResult } | null>(null)
   const { running, run } = useAnalysis(820)
   const decisions = useDecisions((s) => s.decisions)
@@ -168,7 +172,7 @@ export default function Recruit() {
               rows={ranked.length}
             />
           ) : (
-            <ul className="space-y-3">
+            <ul data-guide="3" className="scroll-mt-20 space-y-3">
               <AnimatePresence initial={false}>
                 {ranked.map(({ candidate, match }, index) => {
                   const decision = decisions[candidate.id]
@@ -330,6 +334,7 @@ export default function Recruit() {
 
             {explaining.candidate.skills.some((s) => s.extractedFrom) ? (
               <div className="mt-5">
+                <p className="text-small font-semibold text-warn">{t('recruit.panel.simulated')}</p>
                 <p className="text-micro text-haze">{t('recruit.panel.extractedFrom')}</p>
                 <ul className="mt-1.5 space-y-2">
                   {explaining.candidate.skills

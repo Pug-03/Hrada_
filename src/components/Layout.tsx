@@ -1,3 +1,4 @@
+import { useGuide } from '@/store/guide'
 import { useT } from '@/lib/i18n'
 import { useEffect } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -37,7 +38,9 @@ export function Layout() {
   useEffect(() => {
     if (lastPath !== null && lastPath !== location.pathname) {
       window.scrollTo(0, 0)
-      document.getElementById('content')?.focus({ preventScroll: true })
+      if (useGuide.getState().step === null) {
+        document.getElementById('content')?.focus({ preventScroll: true })
+      }
     }
     lastPath = location.pathname
   }, [location.pathname])
@@ -64,11 +67,11 @@ export function Layout() {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-panel px-4 py-2.5 sm:px-6">
-          <Link to="/" className={`flex min-h-9 items-center text-body font-semibold ${session.role ? 'lg:invisible' : ''}`}>
+        <header className="sticky top-0 z-20 flex items-center justify-between max-[359px]:flex-wrap gap-2 border-b border-line bg-panel px-4 py-2.5 sm:px-6">
+          <Link to="/" className={`flex min-h-9 items-center text-body font-semibold ${session.role ? 'max-sm:sr-only lg:invisible' : ''}`}>
             HRADA
           </Link>
-          <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-1 max-[359px]:flex-wrap sm:gap-2">
             {session.role ? <DemoControls /> : null}
             <ThemeSwitcher />
             <LanguageSwitcher />

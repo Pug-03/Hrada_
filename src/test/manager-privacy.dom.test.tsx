@@ -76,7 +76,7 @@ describe('B4 no button leads to a screen the role cannot open', () => {
     const { container } = open('/insights')
     for (const card of container.querySelectorAll('main li button[aria-expanded]')) fireEvent.click(card)
     for (const path of ['/recruit', '/learning', '/team-matching']) {
-      expect(container.querySelector(`main a[href="${path}"]`), path).toBeNull()
+      expect(container.querySelector(`main a[href^="${path}"]`), path).toBeNull()
     }
   })
 })

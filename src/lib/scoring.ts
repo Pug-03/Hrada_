@@ -1403,6 +1403,12 @@ export interface Insight {
  * §10.10 — every insight carries the numbers it came from and the rule that
  * produced it, because an insight nobody can check is not decision support.
  */
+/** The hiring screen, on the open role that needs the skill when there is one. */
+function recruitFor(sources: DemandSource[]): string {
+  const job = JOBS.find((j) => sources.some((s) => s.kind === 'job' && s.name === j.title))
+  return job ? `/recruit?job=${job.id}` : '/recruit'
+}
+
 export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
   const health = calcWorkforceHealth(employees)
   const insights: Insight[] = []
@@ -1412,7 +1418,7 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
       id: `critical-${gap.skillId}`,
       severity: 'critical',
       kind: 'critical-skill-gap',
-      to: '/recruit',
+      to: recruitFor(gap.sources),
       payload: {
         kind: 'critical-skill-gap',
         skillId: gap.skillId,
@@ -1430,7 +1436,8 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
       id: `at-risk-${risk.skillId}`,
       severity: 'warn',
       kind: 'at-risk-skill',
-      to: '/learning',
+      // The person to grow is the next best one.
+      to: risk.secondBestId ? `/learning?person=${risk.secondBestId}` : '/learning',
       payload: {
         kind: 'at-risk-skill',
         skillId: risk.skillId,
