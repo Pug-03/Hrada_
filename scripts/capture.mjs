@@ -35,6 +35,8 @@ try {
   const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params })) })
   const run = (expression) => send('Runtime.evaluate', { expression, returnByValue: true }).then((r) => r.result.value)
   await send('Runtime.enable')
+  // Charts draw in over time; without motion the screenshot shows the finished state.
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
   const report = []
   for (const width of WIDTHS) {
     const touch = width < 1024

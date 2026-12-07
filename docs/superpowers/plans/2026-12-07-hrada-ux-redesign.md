@@ -36,7 +36,10 @@
 - [ ] Add confirmed bugs to the task that owns the file. Commit the script.
 
 ### Task 2: Confirmed bugs from the baseline
-- [ ] For each: failing test, fix, pass. Starts with the learning outcome that reads "0.0" for 3.20 to 3.25 (`src/lib/scoring.ts` `calcLearningOutcome`): the message must agree with the two levels shown.
+- [ ] Fix B1 to B11, B14 to B16 and B18 to B20 from `docs/audit/before/summary.md`, most severe first, one commit each: failing test, fix, pass. Details and reproduction steps are in the four review files beside it.
+- [ ] B2, B12, B13, B17 and B21 are fixed inside the tasks that rebuild those parts (4, 7, 10, 2, 4).
+- [ ] B1 rule: a Manager may see a proposed person's name and matching skills, never performance, workload or work items outside their department.
+- [ ] B5 rule: show two decimals and compare the unrounded-to-0.1 delta against 0.3, so +0.25 is flagged.
 
 ### Task 3: Two themes
 **Files:** `src/index.css`, `src/lib/theme.ts`, `src/store/theme.ts` (new), `src/components/ThemeSwitcher.tsx` (new), `src/test/design-rules.test.ts`, `src/lib/theme.test.ts`.
