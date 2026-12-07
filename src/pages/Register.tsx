@@ -79,7 +79,7 @@ export default function Register() {
         onChange={(e) => setNickname(e.target.value)}
         autoComplete="nickname"
         maxLength={30}
-        className="focus-ring mt-1.5 min-h-11 w-full max-w-sm rounded-lg border border-line bg-panel px-3 text-body outline-none"
+        className="focus-ring mt-1.5 min-h-11 w-full max-w-sm rounded-xl border border-haze/50 bg-panel px-4 text-body outline-none"
       />
       <h2 className="mt-6 text-body font-semibold">{t('register.pickRole')}</h2>
 
@@ -117,7 +117,7 @@ export default function Register() {
           <h2 className="text-body font-semibold">{t('entry.employee.title')}</h2>
           <p className="mt-1 text-small text-haze">{t('entry.employee.hint')}</p>
 
-          <label className="focus-ring-within mt-3 flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2">
+          <label className="focus-ring-within mt-3 flex items-center gap-2 rounded-xl border border-haze/50 bg-panel px-4 py-2">
             <Search size={14} className="shrink-0 text-haze" />
             <input
               value={query}

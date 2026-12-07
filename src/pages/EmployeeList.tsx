@@ -45,7 +45,7 @@ export default function EmployeeList() {
         />
       </div>
 
-      <label className="focus-ring-within flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2">
+      <label className="focus-ring-within flex items-center gap-2 rounded-xl border border-haze/50 bg-panel px-4 py-2">
         <Search size={15} className="text-haze" />
         <input
           value={query}
@@ -63,8 +63,8 @@ export default function EmployeeList() {
               key={option}
               onClick={() => setDepartment(department === option ? null : option)}
               aria-pressed={department === option}
-              className={`min-h-11 rounded-lg border px-4 text-small transition-colors duration-150 ${
-                department === option ? 'border-signal bg-signal/12 font-semibold' : 'border-line bg-panel'
+              className={`min-h-11 rounded-full px-4 text-small font-semibold transition-colors duration-150 ${
+                department === option ? 'bg-brand text-on-brand' : 'bg-panel hover:bg-panel-raised'
               }`}
             >
               {option}

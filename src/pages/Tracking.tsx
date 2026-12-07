@@ -175,7 +175,7 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
               assigned: engagement.assigned,
             })}
           />
-          <div className="rounded-lg border border-line bg-panel-raised/50 px-3.5 py-3">
+          <div className="rounded-2xl bg-panel-raised px-3.5 py-3">
             <p className="text-micro text-haze">{t('tracking.timeToCompetency')}</p>
             {timeToCompetency.averageMonths === null ? (
               <>
@@ -201,7 +201,7 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
             )}
           </div>
           <Tooltip content={<NumericText>{renderMsg(satisfaction.basis)}</NumericText>}>
-            <div className="w-full rounded-lg border border-line bg-panel-raised/50 px-3.5 py-3 text-left">
+            <div className="w-full rounded-2xl bg-panel-raised px-3.5 py-3 text-left">
               <p className="text-micro text-haze">{t('tracking.managerSatisfaction')}</p>
               <Num value={satisfaction.score * 100} suffix="%" className="mt-1 text-section text-sky" />
               <p className="mt-1 text-micro leading-relaxed text-haze">
@@ -381,7 +381,7 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
         <CardHeader title={t('tracking.perPerson')} hint={t('tracking.perPersonHint')} />
         <ul className="space-y-2 px-4 pb-4 lg:hidden">
           {rollup.rows.map((row) => (
-            <li key={row.employee.id} className="rounded-lg border border-line p-3">
+            <li key={row.employee.id} className="rounded-2xl bg-panel-raised p-3">
               <p className="text-body">{name(row.employee)}</p>
               <p className="text-micro text-haze">{row.employee.title}</p>
               <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-small">
@@ -477,7 +477,7 @@ function Kpi({
   note: string
 }) {
   return (
-    <div className="rounded-lg border border-line bg-panel-raised/50 px-3.5 py-3">
+    <div className="rounded-2xl bg-panel-raised px-3.5 py-3">
       <p className="text-micro text-haze">
         <NumericText>{label}</NumericText>
       </p>

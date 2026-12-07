@@ -65,7 +65,7 @@ export function Guide() {
   return (
     <section
       aria-label={t('guide.label')}
-      className="fixed inset-x-3 bottom-20 z-30 rounded-xl border-2 border-signal bg-panel p-3 shadow-xl sm:p-4 shadow-black/20 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-96 lg:right-auto lg:bottom-3 lg:left-2 lg:w-56 lg:p-3"
+      className="fixed inset-x-3 bottom-20 z-30 rounded-[1.25rem] border-2 border-signal bg-panel p-3 shadow-xl sm:p-4 shadow-black/20 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-96 lg:right-auto lg:bottom-3 lg:left-2 lg:w-56 lg:p-3"
     >
       <p className="num text-micro text-haze">
         {step + 1} / {GUIDE_STEPS.length}

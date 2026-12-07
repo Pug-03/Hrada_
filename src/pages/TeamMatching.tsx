@@ -73,10 +73,10 @@ export default function TeamMatching() {
           <button
             key={option.id}
             onClick={() => setProjectId(option.id)}
-            className={`pointer-coarse:min-h-11 rounded-lg border px-3.5 py-2 text-left text-small transition-[background-color,transform] duration-150 hover:-translate-y-0.5 ${
+            className={`pointer-coarse:min-h-11 rounded-2xl px-4 py-2.5 text-left text-small transition-[background-color,transform] duration-150 hover:-translate-y-0.5 ${
               option.id === projectId
-                ? 'border-signal/60 bg-signal/15'
-                : 'border-line bg-panel hover:bg-panel-raised'
+                ? 'bg-brand text-on-brand [&_span]:text-on-brand'
+                : 'bg-panel hover:bg-panel-raised'
             }`}
           >
             <span className="block">{option.name}</span>
@@ -243,7 +243,7 @@ export default function TeamMatching() {
                         </div>
 
                         {member.workloadRisk && canViewPerformance(session, member.employee.id) ? (
-                          <div className="mt-3 flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2">
+                          <div className="mt-3 flex items-start gap-2 rounded-2xl bg-warn/10 px-3 py-2">
                             <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
                             <div className="text-micro leading-relaxed text-warn">
                               <p>
@@ -348,13 +348,13 @@ export default function TeamMatching() {
         {explaining ? (
           <>
             <ScoreBreakdown components={explaining.fit.components} total={explaining.fit.total} totalLabel={t('term.teamFit')} />
-            <div className="mt-5 rounded-lg border border-line bg-panel-raised/60 p-3.5">
+            <div className="mt-5 rounded-2xl bg-panel-raised p-3.5">
               <p className="text-micro text-haze">{t('team.panel.order')}</p>
               <p className="mt-1 text-small leading-relaxed">
                 <NumericText>{renderMsg(explaining.reason)}</NumericText>
               </p>
             </div>
-            <div className="mt-4 rounded-lg border border-line bg-panel-raised/60 p-3.5">
+            <div className="mt-4 rounded-2xl bg-panel-raised p-3.5">
               <p className="text-micro text-haze">{t('team.panel.talent')}</p>
               <p className="mt-1 text-small leading-relaxed">
                 <NumericText>{renderMsg(explaining.talent.reason)}</NumericText>

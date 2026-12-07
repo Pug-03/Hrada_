@@ -109,7 +109,7 @@ export function RoleSwitcher() {
                 ))}
               </Group>
               <Group label={t('role.groupEmployee')}>
-                <label className="focus-ring-within mx-2 mb-1.5 flex items-center gap-1.5 rounded-md border border-line bg-panel px-2 py-1">
+                <label className="focus-ring-within mx-2 mb-1.5 flex items-center gap-1.5 rounded-lg border border-haze/50 bg-panel px-2 py-1">
                   <Search size={12} className="shrink-0 text-haze" />
                   <input
                     value={query}

@@ -17,7 +17,7 @@ export function EmptyState({
 }) {
   const reduced = useReducedMotion()
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line bg-panel/40 px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-[1.25rem] bg-panel px-6 py-14 text-center">
       <motion.span
         className="grid size-11 place-items-center rounded-full bg-panel-raised text-haze"
         animate={reduced ? {} : { scale: [1, 1.06, 1], opacity: [0.75, 1, 0.75] }}

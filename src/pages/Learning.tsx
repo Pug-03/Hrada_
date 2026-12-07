@@ -161,8 +161,8 @@ export default function Learning() {
                   return (
                     <li key={step.id}>
                       <div
-                        className={`rounded-lg border px-3.5 py-3 transition-colors duration-150 ${
-                          isDone ? 'border-sky/40 bg-sky/[0.06]' : 'border-line bg-panel-raised/50'
+                        className={`rounded-2xl px-4 py-3.5 transition-colors duration-150 ${
+                          isDone ? 'bg-sky/10' : 'bg-panel-raised'
                         }`}
                       >
                         <div className="flex items-start gap-3">
@@ -255,8 +255,8 @@ export default function Learning() {
                 outcomes.map(({ record, outcome }) => (
                   <div
                     key={record.title}
-                    className={`rounded-lg border px-3.5 py-3 ${
-                      outcome.lowOutcomeFlag ? 'border-warn/40 bg-warn/[0.07]' : 'border-line bg-panel-raised/50'
+                    className={`rounded-2xl px-4 py-3.5 ${
+                      outcome.lowOutcomeFlag ? 'bg-warn/10' : 'bg-panel-raised'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">

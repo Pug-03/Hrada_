@@ -174,7 +174,7 @@ export default function EmployeeProfile() {
       </div>
 
       {readiness ? (
-        <p className="rounded-xl border border-line bg-panel px-4 py-3 text-body leading-relaxed">
+        <p className="rounded-2xl bg-panel px-5 py-4 text-body leading-relaxed">
           <NumericText>
             {t(summaryKey(employee, readiness.missingSkills), {
               best: skillName(strongest(employee)),
@@ -369,7 +369,7 @@ export default function EmployeeProfile() {
               total={readiness.score * 100}
               totalLabel={t('term.readiness')}
             />
-            <div className="mt-5 rounded-lg border border-line bg-panel-raised/60 p-3.5">
+            <div className="mt-5 rounded-2xl bg-panel-raised p-3.5">
               <p className="text-micro text-haze">{t('profile.readiness.roleNeeds')}</p>
               <p className="mt-1 text-small leading-relaxed">
                 <NumericText>{text(role.rationale)}</NumericText>

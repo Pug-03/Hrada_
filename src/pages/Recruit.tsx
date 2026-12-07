@@ -107,10 +107,10 @@ export default function Recruit() {
           <button
             key={option.id}
             onClick={() => setJobId(option.id)}
-            className={`pointer-coarse:min-h-11 rounded-lg border px-3.5 py-2 text-left text-small transition-[background-color,transform] duration-150 hover:-translate-y-0.5 ${
+            className={`pointer-coarse:min-h-11 rounded-2xl px-4 py-2.5 text-left text-small transition-[background-color,transform] duration-150 hover:-translate-y-0.5 ${
               option.id === jobId
-                ? 'border-signal/60 bg-signal/15'
-                : 'border-line bg-panel hover:bg-panel-raised'
+                ? 'bg-brand text-on-brand [&_span]:text-on-brand'
+                : 'bg-panel hover:bg-panel-raised'
             }`}
           >
             <span className="block">{option.title}</span>
@@ -214,7 +214,7 @@ export default function Recruit() {
                         </div>
 
                         {match.hasCriticalGap ? (
-                          <div className="mt-3 flex items-start gap-2 rounded-lg border border-critical/40 bg-critical/10 px-3 py-2">
+                          <div className="mt-3 flex items-start gap-2 rounded-2xl bg-critical/10 px-3 py-2">
                             <AlertTriangle size={14} className="mt-0.5 shrink-0 text-critical" />
                             <p className="text-micro leading-relaxed text-critical">
                               <NumericText>
@@ -313,7 +313,7 @@ export default function Recruit() {
             />
 
             {explaining.match.hasCriticalGap ? (
-              <div className="mt-5 rounded-lg border border-critical/40 bg-critical/10 p-3.5">
+              <div className="mt-5 rounded-2xl bg-critical/10 p-3.5">
                 <p className="text-small text-critical">{t('recruit.panel.criticalGap')}</p>
                 <ul className="mt-2 space-y-1 text-micro text-critical/90">
                   {explaining.match.criticalGaps.map((g) => (
@@ -340,7 +340,7 @@ export default function Recruit() {
                   {explaining.candidate.skills
                     .filter((s) => s.extractedFrom)
                     .map((s) => (
-                      <li key={s.skillId} className="rounded-lg border border-line bg-panel-raised/60 p-2.5">
+                      <li key={s.skillId} className="rounded-2xl bg-panel-raised p-2.5">
                         <div className="flex items-baseline justify-between gap-3 text-small">
                           <span>{skillName(s.skillId)}</span>
                           <span className="num text-sky">{s.level.toFixed(1)}</span>

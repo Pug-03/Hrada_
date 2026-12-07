@@ -22,7 +22,7 @@ export function EmployeePicker({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="focus-ring max-w-full min-w-0 rounded-lg border border-line bg-panel px-3 py-2 text-small outline-none transition-colors duration-150 hover:bg-panel-raised"
+        className="focus-ring max-w-full min-w-0 rounded-xl border border-haze/50 bg-panel px-4 py-2 text-small outline-none transition-colors duration-150 hover:bg-panel-raised"
       >
         {employees.map((employee) => (
           <option key={employee.id} value={employee.id} className="bg-panel">
