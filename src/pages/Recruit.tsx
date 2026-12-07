@@ -20,6 +20,7 @@ import { useI18n, useName, useText, type TranslationKey } from '@/lib/i18n'
 import { canViewSalary, type Session } from '@/lib/permissions'
 import { rankCandidates, type CandidateMatchResult } from '@/lib/scoring'
 import { motion as motionTokens } from '@/lib/theme'
+import { useResumes } from '@/store/resumes'
 import { useDecisions, type CandidateDecision } from '@/store/decisions'
 import { useSession } from '@/store/session'
 import { useToast } from '@/store/toast'
@@ -58,13 +59,11 @@ export default function Recruit() {
 
   const job = getJob(jobId)
 
-  // Candidates added through the resume drop-zone, kept local to this
-  // session rather than mutating CANDIDATES — a drop is user action, not
-  // seed data.
-  const [addedCandidates, setAddedCandidates] = useState<Candidate[]>([])
+  const addedCandidates = useResumes((s) => s.candidates)
+  const addCandidate = useResumes((s) => s.add)
   const [resumeDraw, setResumeDraw] = useState(0)
   const onResumeResult = (candidate: Candidate) => {
-    setAddedCandidates((prev) => [...prev, candidate])
+    addCandidate(candidate)
     setResumeDraw((d) => d + 1)
     pushToast(t('recruit.dropzone.added', { name: name(candidate), job: job.title }))
   }

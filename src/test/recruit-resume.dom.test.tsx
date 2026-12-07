@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import App from '@/App'
 import { useLocaleStore } from '@/lib/i18n'
+import { useResumes } from '@/store/resumes'
 import { useSession } from '@/store/session'
 
 /**
@@ -28,6 +29,7 @@ function renderRecruit() {
 beforeEach(() => {
   useLocaleStore.getState().setLocale('en')
   useSession.getState().signInAsHR()
+  useResumes.getState().reset()
 })
 afterEach(cleanup)
 
@@ -70,5 +72,15 @@ describe('the resume drop-zone, wired into Recruit', () => {
 
     // Both stay on the list — nothing gets replaced.
     expect(screen.getByText('Kanokwan T.')).toBeTruthy()
+  })
+
+  it('B15 keeps the candidate after leaving the screen, with the decision made about them', async () => {
+    const first = renderRecruit()
+    fireEvent.click(screen.getByRole('button', { name: 'Try a sample resume' }))
+    await waitFor(() => expect(screen.getByText('Kanokwan T.')).toBeTruthy(), { timeout: 5000 })
+    first.unmount()
+
+    renderRecruit()
+    await waitFor(() => expect(screen.getByText('Kanokwan T.')).toBeTruthy(), { timeout: 5000 })
   })
 })

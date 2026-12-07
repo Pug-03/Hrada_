@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { persistedStorage } from './storage'
+import { isRecord, persistedStorage, restoreWhenValid } from './storage'
 
 /**
  * HR's decisions on candidates. Nothing here is ever set by the system —
@@ -31,6 +31,10 @@ export const useDecisions = create<DecisionState>()(
         }),
       reset: () => set({ decisions: {} }),
     }),
-    { name: 'hrada-decisions', storage: persistedStorage<DecisionState>() },
+    {
+      name: 'hrada-decisions',
+      storage: persistedStorage<DecisionState>(),
+      merge: restoreWhenValid<DecisionState>({ decisions: isRecord }),
+    },
   ),
 )

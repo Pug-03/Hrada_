@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { persistedStorage } from '@/store/storage'
+import { persistedStorage, restoreWhenValid } from '@/store/storage'
 
 import type { Locale } from './types'
 
@@ -21,6 +21,10 @@ export const useLocaleStore = create<LocaleState>()(
       locale: 'th',
       setLocale: (locale) => set({ locale }),
     }),
-    { name: 'hrada-locale', storage: persistedStorage<LocaleState>() },
+    {
+      name: 'hrada-locale',
+      storage: persistedStorage<LocaleState>(),
+      merge: restoreWhenValid<LocaleState>({ locale: (v) => v === 'th' || v === 'en' }),
+    },
   ),
 )

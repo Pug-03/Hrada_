@@ -30,3 +30,21 @@ function safeStorage(): Storage {
 export function persistedStorage<T>(): PersistStorage<T> | undefined {
   return createJSONStorage<T>(safeStorage)
 }
+
+/**
+ * A persist `merge` that takes a saved field only when it still has the right
+ * shape. Storage can hold an older version, or anything someone typed into it.
+ */
+export function restoreWhenValid<S>(checks: Partial<Record<keyof S, (value: unknown) => boolean>>) {
+  return (saved: unknown, current: S): S => {
+    const next = { ...current }
+    for (const key of Object.keys(checks) as (keyof S)[]) {
+      const value = (saved as Partial<S> | null | undefined)?.[key]
+      if (value !== undefined && checks[key]!(value)) next[key] = value as S[keyof S]
+    }
+    return next
+  }
+}
+
+export const isRecord = (value: unknown) =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)

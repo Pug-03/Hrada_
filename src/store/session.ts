@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { persistedStorage } from './storage'
+import { persistedStorage, restoreWhenValid } from './storage'
 
 import type { Department, UserRole } from '@/data/types'
 
@@ -32,6 +32,14 @@ export const useSession = create<SessionState>()(
         set({ role: 'Employee', managerDepartment: null, employeeId }),
       signOut: () => set({ role: null, managerDepartment: null, employeeId: null }),
     }),
-    { name: 'hrada-session', storage: persistedStorage<SessionState>() },
+    {
+      name: 'hrada-session',
+      storage: persistedStorage<SessionState>(),
+      merge: restoreWhenValid<SessionState>({
+        role: (v) => v === null || ['HR', 'Manager', 'Employee', 'CEO'].includes(v as string),
+        managerDepartment: (v) => v === null || typeof v === 'string',
+        employeeId: (v) => v === null || typeof v === 'string',
+      }),
+    },
   ),
 )

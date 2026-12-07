@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { persistedStorage } from './storage'
+import { isRecord, persistedStorage, restoreWhenValid } from './storage'
 
 /**
  * Learning Path progress per person. Two states rather than one, because
@@ -43,6 +43,10 @@ export const useLearning = create<LearningState>()(
         }),
       reset: () => set({ started: {}, completed: {} }),
     }),
-    { name: 'hrada-learning', storage: persistedStorage<LearningState>() },
+    {
+      name: 'hrada-learning',
+      storage: persistedStorage<LearningState>(),
+      merge: restoreWhenValid<LearningState>({ started: isRecord, completed: isRecord }),
+    },
   ),
 )
