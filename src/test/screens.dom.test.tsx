@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -168,7 +168,7 @@ describe('signed out', () => {
 
   it('sends a protected route back to the role picker', () => {
     renderAt('/dashboard')
-    expect(screen.getByRole('heading', { name: /รู้ว่าคนในองค์กรเก่งอะไร/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /รู้ว่าใครเก่งอะไร/ })).toBeTruthy()
   })
 })
 
@@ -257,7 +257,7 @@ describe('the type scale survives className merging', () => {
     // tailwind-merge was taught the scale, the size was silently dropped.
     const { container } = renderAt('/insights')
     const badges = [...container.querySelectorAll('span')].filter((el) =>
-      el.className.includes('rounded-md'),
+      el.className.includes('rounded-full') && el.className.includes('text-micro'),
     )
     expect(badges.length).toBeGreaterThan(0)
     for (const badge of badges) {
@@ -266,32 +266,14 @@ describe('the type scale survives className merging', () => {
   })
 })
 
-describe('Entry backdrop (§3.3 — texture, not a second hero)', () => {
+describe('the entry screen shows the product, not a description of it', () => {
   beforeEach(() => useSession.getState().signOut())
 
-  it('sits behind the entry screen, hidden from assistive tech', () => {
-    const { container } = renderAt('/')
-    const backdrop = container.querySelector('[data-entry-backdrop]')
-    expect(backdrop).toBeTruthy()
-    expect(backdrop!.getAttribute('aria-hidden')).toBe('true')
-    expect(backdrop!.querySelectorAll('circle').length).toBeGreaterThan(20)
-    expect(backdrop!.querySelectorAll('line').length).toBeGreaterThan(0)
-  })
-
-  it('is static — no animated element anywhere in it', () => {
-    const { container } = renderAt('/')
-    const backdrop = container.querySelector('[data-entry-backdrop]')!
-    expect(backdrop.querySelectorAll('animate, animateTransform')).toHaveLength(0)
-    for (const node of backdrop.querySelectorAll('*')) {
-      expect(node.getAttribute('style') ?? '').not.toContain('transition')
-    }
-  })
-
-  it('appears only on the entry screen', () => {
-    cleanup()
-    useSession.getState().signInAsHR()
-    const { container } = renderAt('/dashboard')
-    expect(container.querySelector('[data-entry-backdrop]')).toBeNull()
+  it('shows a real answer from the sample company beside the headline', () => {
+    renderAt('/')
+    const example = screen.getByRole('figure', { name: /ตัวอย่างสิ่งที่ HRADA บอกคุณ/ })
+    expect(within(example).getAllByRole('listitem')).toHaveLength(2)
+    expect(example.textContent).toContain('AI Tools')
   })
 })
 

@@ -505,7 +505,7 @@ export function SkillConstellation({
         {layout.departments.map((department) => (
           <span key={department} className="inline-flex items-center gap-1.5">
             <span
-              className="size-2 rounded-full"
+              className="size-3 rounded-full"
               style={{ backgroundColor: departmentSwatch(department) }}
             />
             {department}
@@ -843,7 +843,7 @@ const Node = memo(function Node({
         cx={node.x}
         cy={node.y}
         r={node.r}
-        fill="url(#node-core)"
+        fill={departmentSwatch(node.department)}
         opacity={0.45 + node.intensity * 0.55}
       />
     </motion.g>

@@ -22,7 +22,7 @@ const contrast = (a: string, b: string) => {
 
 describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
   const palette = palettes[theme]
-  const block = theme === 'light' ? css.match(/@theme \{[^}]*\}/)![0] : css.match(/:root\[data-theme='dark'\] \{[^}]*\}/)![0]
+  const block = theme === 'light' ? css.match(/@theme static \{[^}]*\}/)![0] : css.match(/:root\[data-theme='dark'\] \{[^}]*\}/)![0]
 
   it('matches the stylesheet', () => {
     for (const [token, hex] of Object.entries(palette)) {
@@ -39,6 +39,13 @@ describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
   it('button text reads on the button colour', () => {
     expect(contrast(palette['on-signal'], palette.signal)).toBeGreaterThanOrEqual(4.5)
   })
+
+  it('reads on the brand field and the lime button', () => {
+    expect(contrast(palette['on-brand'], palette.brand)).toBeGreaterThanOrEqual(7)
+    expect(contrast(palette['brand-muted'], palette.brand)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(palette.lime, palette.brand)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(palette['on-lime'], palette.lime)).toBeGreaterThanOrEqual(7)
+  })
 })
 
 describe('colours handed to SVG and charts follow the theme', () => {
@@ -54,10 +61,13 @@ describe('department colours', () => {
   it('gives every department a distinct colour', () => {
     expect(new Set(DEPARTMENT_ORDER.map((d) => departmentColor(d))).size).toBe(DEPARTMENT_ORDER.length)
   })
-  it('mixes only the two blues', () => {
-    for (const d of DEPARTMENT_ORDER) {
-      const tokens = departmentColor(d).match(/--color-[a-z-]+/g)
-      expect(tokens).toEqual(['--color-sky', '--color-signal'])
+  it('uses each department its own theme colour', () => {
+    DEPARTMENT_ORDER.forEach((d, i) => expect(departmentColor(d)).toBe(`var(--color-dept-${i + 1})`))
+  })
+  it.each(['light', 'dark'] as const)('keeps department colours readable on a %s panel', (theme) => {
+    for (const i of [1, 2, 3, 4, 5]) {
+      const hex = palettes[theme][`dept-${i}` as 'dept-1']
+      expect(contrast(hex, palettes[theme].panel)).toBeGreaterThanOrEqual(4.5)
     }
   })
   it('keeps the halo softer than the swatch', () => {

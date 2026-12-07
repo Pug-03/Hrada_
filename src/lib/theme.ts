@@ -10,30 +10,50 @@
  */
 export const palettes = {
   light: {
-    ink: '#F7F9FC',
+    ink: '#F1F5F2',
     panel: '#FFFFFF',
-    'panel-raised': '#EEF2F8',
-    line: '#D5DEEA',
-    signal: '#1D4ED8',
+    'panel-raised': '#E5EDE8',
+    line: '#D3DED8',
+    signal: '#0B5D43',
     'on-signal': '#FFFFFF',
-    sky: '#0369A1',
-    haze: '#465B78',
-    text: '#0F1826',
-    warn: '#92400E',
-    critical: '#B91C1C',
+    sky: '#0A6447',
+    haze: '#4A5D55',
+    text: '#10231C',
+    warn: '#9A4D00',
+    critical: '#B3261E',
+    brand: '#0B5D43',
+    'on-brand': '#FFFFFF',
+    'brand-muted': '#DCEBE4',
+    lime: '#D7F25A',
+    'on-lime': '#10231C',
+    'dept-1': '#C2410C',
+    'dept-2': '#1D4ED8',
+    'dept-3': '#7C3AED',
+    'dept-4': '#0F766E',
+    'dept-5': '#BE185D',
   },
   dark: {
-    ink: '#070B12',
-    panel: '#0F1826',
-    'panel-raised': '#141F30',
-    line: '#1C2C42',
-    signal: '#2563EB',
-    'on-signal': '#FFFFFF',
-    sky: '#38BDF8',
-    haze: '#8AA2C0',
-    text: '#E6EEF9',
-    warn: '#F59E0B',
-    critical: '#F87171',
+    ink: '#0C1411',
+    panel: '#14201B',
+    'panel-raised': '#1B2A23',
+    line: '#2A3A32',
+    signal: '#6FD3A8',
+    'on-signal': '#0C1411',
+    sky: '#7FDDB4',
+    haze: '#9DB3A9',
+    text: '#E8F1EC',
+    warn: '#F2B053',
+    critical: '#FF8F86',
+    brand: '#0F4A36',
+    'on-brand': '#FFFFFF',
+    'brand-muted': '#CFE3D9',
+    lime: '#D7F25A',
+    'on-lime': '#10231C',
+    'dept-1': '#FB923C',
+    'dept-2': '#7AA2FF',
+    'dept-3': '#C4A1FF',
+    'dept-4': '#4FD1C5',
+    'dept-5': '#F472B6',
   },
 } as const
 
@@ -53,12 +73,12 @@ export const colors = {
 
 /** §3.2 — the only type sizes in the system. */
 export const typeScale = {
-  display: 40,
-  title: 28,
-  section: 20,
-  body: 16,
-  small: 14,
-  micro: 13,
+  display: 52,
+  title: 36,
+  section: 22,
+  body: 17,
+  small: 15,
+  micro: 14,
 } as const
 
 /**
@@ -84,19 +104,14 @@ export function withAlpha(color: string, alpha: number): string {
   return `color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent)`
 }
 
-/**
- * Order the constellation clusters render in — Marketing sits at the `sky`
- * end of the blend, Sales at the `signal` end, the other three spaced evenly
- * between. Kept in one place so the legend and the layout agree on it.
- */
+/** Order the constellation clusters render in, so the legend and the layout agree. */
 export const DEPARTMENT_ORDER = ['Marketing', 'Data', 'Product', 'Operations', 'Sales']
 
-/** Five department identities and no new hue: each is a mix of the two blues. */
+/** Five departments, five hues that also differ in lightness, so they can be told apart. */
 export function departmentColor(department: string, alpha = 1): string {
   const index = DEPARTMENT_ORDER.indexOf(department)
-  const t = index === -1 ? 0.5 : index / (DEPARTMENT_ORDER.length - 1)
-  const mix = `color-mix(in srgb, ${colors.sky} ${Math.round((1 - t) * 100)}%, ${colors.signal})`
-  return alpha >= 1 ? mix : withAlpha(mix, alpha)
+  const base = index === -1 ? colors.haze : `var(--color-dept-${index + 1})`
+  return alpha >= 1 ? base : withAlpha(base, alpha)
 }
 
 /** The ambient ring behind a node — present but soft at rest. */

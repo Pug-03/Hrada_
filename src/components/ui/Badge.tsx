@@ -5,12 +5,12 @@ import { cn } from '@/lib/cn'
 type Tone = 'neutral' | 'sky' | 'signal' | 'warn' | 'critical' | 'muted'
 
 const tones: Record<Tone, string> = {
-  neutral: 'border-line bg-panel-raised text-text',
-  sky: 'border-sky/40 bg-sky/10 text-sky',
-  signal: 'border-signal/50 bg-signal/15 text-sky',
-  warn: 'border-warn/40 bg-warn/10 text-warn',
-  critical: 'border-critical/40 bg-critical/10 text-critical',
-  muted: 'border-line/70 bg-transparent text-haze',
+  neutral: 'bg-panel-raised text-text',
+  sky: 'bg-sky/12 text-sky',
+  signal: 'bg-signal/14 text-sky',
+  warn: 'bg-warn/12 text-warn',
+  critical: 'bg-critical/12 text-critical',
+  muted: 'bg-transparent text-haze ring-1 ring-inset ring-line',
 }
 
 export function Badge({
@@ -25,7 +25,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-micro leading-5',
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-micro leading-5 font-semibold whitespace-nowrap',
         tones[tone],
         className,
       )}

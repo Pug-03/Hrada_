@@ -1,7 +1,4 @@
-@import '@fontsource/ibm-plex-sans-thai/400.css';
-@import '@fontsource/ibm-plex-sans-thai/600.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource-variable/anuphan';
 @import 'tailwindcss';
 
 /*
@@ -19,29 +16,40 @@
  * in the product. `sky` in particular is not decoration — it is the signal
  * that says "a scoring function produced this number". See src/lib/theme.ts.
  */
-@theme {
-  --color-ink: #F7F9FC;
+/* static: departments are painted from script, so every token must be emitted. */
+@theme static {
+  --color-ink: #F1F5F2;
   --color-panel: #FFFFFF;
-  --color-panel-raised: #EEF2F8;
-  --color-line: #D5DEEA;
-  --color-signal: #1D4ED8;
+  --color-panel-raised: #E5EDE8;
+  --color-line: #D3DED8;
+  --color-signal: #0B5D43;
   --color-on-signal: #FFFFFF;
-  --color-sky: #0369A1;
-  --color-haze: #465B78;
-  --color-text: #0F1826;
-  --color-warn: #92400E;
-  --color-critical: #B91C1C;
+  --color-sky: #0A6447;
+  --color-haze: #4A5D55;
+  --color-text: #10231C;
+  --color-warn: #9A4D00;
+  --color-critical: #B3261E;
+  --color-brand: #0B5D43;
+  --color-on-brand: #FFFFFF;
+  --color-brand-muted: #DCEBE4;
+  --color-lime: #D7F25A;
+  --color-on-lime: #10231C;
+  --color-dept-1: #C2410C;
+  --color-dept-2: #1D4ED8;
+  --color-dept-3: #7C3AED;
+  --color-dept-4: #0F766E;
+  --color-dept-5: #BE185D;
 
-  --font-sans: 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-sans: 'Anuphan Variable', 'Anuphan', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-sans);
 
-  /* §3.2 — the only type sizes in the system. */
-  --text-display: 2.5rem;   /* 40px */
-  --text-title: 1.75rem;    /* 28px */
-  --text-section: 1.25rem;  /* 20px */
-  --text-body: 1rem;        /* 16px */
-  --text-small: 0.875rem;   /* 14px */
-  --text-micro: 0.8125rem;  /* 13px */
+  /* The only type sizes in the system: large enough to read across a booth. */
+  --text-display: 3.25rem;  /* 52px */
+  --text-title: 2.25rem;    /* 36px */
+  --text-section: 1.375rem; /* 22px */
+  --text-body: 1.0625rem;   /* 17px */
+  --text-small: 0.9375rem;  /* 15px */
+  --text-micro: 0.875rem;   /* 14px */
 }
 
 /*
@@ -67,17 +75,27 @@
   }
 
   :root[data-theme='dark'] {
-    --color-ink: #070B12;
-    --color-panel: #0F1826;
-    --color-panel-raised: #141F30;
-    --color-line: #1C2C42;
-    --color-signal: #2563EB;
-    --color-on-signal: #FFFFFF;
-    --color-sky: #38BDF8;
-    --color-haze: #8AA2C0;
-    --color-text: #E6EEF9;
-    --color-warn: #F59E0B;
-    --color-critical: #F87171;
+    --color-ink: #0C1411;
+    --color-panel: #14201B;
+    --color-panel-raised: #1B2A23;
+    --color-line: #2A3A32;
+    --color-signal: #6FD3A8;
+    --color-on-signal: #0C1411;
+    --color-sky: #7FDDB4;
+    --color-haze: #9DB3A9;
+    --color-text: #E8F1EC;
+    --color-warn: #F2B053;
+    --color-critical: #FF8F86;
+    --color-brand: #0F4A36;
+    --color-on-brand: #FFFFFF;
+    --color-brand-muted: #CFE3D9;
+    --color-lime: #D7F25A;
+    --color-on-lime: #10231C;
+    --color-dept-1: #FB923C;
+    --color-dept-2: #7AA2FF;
+    --color-dept-3: #C4A1FF;
+    --color-dept-4: #4FD1C5;
+    --color-dept-5: #F472B6;
     color-scheme: dark;
   }
 
@@ -94,8 +112,9 @@
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.6;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /*
@@ -143,10 +162,17 @@
   }
 
   /* §14.8 — every number in the system is mono with tabular figures. */
+  /* Numbers stay in the body face, with figures of one width so they line up. */
   .num {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /*
@@ -154,7 +180,7 @@
    * its own outline must restore this — see .focus-ring below.
    */
   :focus-visible {
-    outline: 2px solid var(--color-sky);
+    outline: 3px solid var(--color-sky);
     outline-offset: 2px;
     border-radius: 4px;
   }

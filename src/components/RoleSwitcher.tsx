@@ -75,7 +75,7 @@ export function RoleSwitcher() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="pointer-coarse:min-h-11 flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5 text-small transition-colors duration-150 hover:bg-panel-raised"
+        className="pointer-coarse:min-h-11 flex min-h-10 items-center gap-2 rounded-full bg-panel px-4 py-1.5 text-small font-semibold transition-colors duration-150 hover:bg-panel-raised"
         aria-expanded={open}
       >
         <span className="text-haze max-sm:sr-only">{t('role.switch')}</span>
@@ -92,7 +92,7 @@ export function RoleSwitcher() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute right-0 z-40 mt-2 max-h-[75dvh] w-75 overflow-y-auto rounded-xl border border-line bg-panel p-2 shadow-xl shadow-black/20 max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto"
+              className="absolute right-0 z-40 mt-2 max-h-[75dvh] w-75 overflow-y-auto rounded-2xl border border-line bg-panel p-2 shadow-xl shadow-black/15 max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto"
             >
               <Group label={t('role.groupOrg')}>
                 <Item onClick={() => go(useSession.getState().signInAsHR)}>{t('role.hr')}</Item>

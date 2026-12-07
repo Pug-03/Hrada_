@@ -89,76 +89,95 @@ export default function Dashboard() {
   ]
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <PageHeader
-            title={t('nav.dashboard')}
-            feature="Workforce Dashboard"
-            summary={`${t('dashboard.summary')} · ${
-              scope === 'team'
-                ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
-                : t('common.scopeOrg')
-            }`}
-          />
-        </div>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        title={t('nav.dashboard')}
+        feature="Workforce Dashboard"
+        summary={`${t('dashboard.summary')} · ${
+          scope === 'team'
+            ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
+            : t('common.scopeOrg')
+        }`}
+      />
 
-        <Card tone="flat">
-          <CardHeader
-            title={t('dashboard.insights.title')}
-            hint={t('dashboard.insights.hint')}
-            right={
-              <Link to="/insights" className="text-small text-sky hover:underline">
-                {t('common.viewAll')}
-              </Link>
-            }
-          />
-          <ul className="space-y-2 px-5 pb-4">
-            {insights.slice(0, 3).map((insight) => {
-              const rendered = renderInsight(insight, t, locale)
-              return (
-                <li
-                  key={insight.id}
-                  className="rounded-lg border border-line bg-panel-raised/60 px-3.5 py-2.5"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-small leading-relaxed">
-                      <NumericText>{rendered.title}</NumericText>
-                    </p>
-                    <Badge
-                      tone={
-                        insight.severity === 'critical'
-                          ? 'critical'
-                          : insight.severity === 'warn'
-                            ? 'warn'
-                            : 'sky'
-                      }
-                    >
-                      {t(`kind.${insight.kind}`)}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-micro leading-relaxed text-haze">
+      <section aria-labelledby="first-things" className="space-y-3">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 id="first-things" className="text-section leading-snug font-bold sm:text-[1.75rem]">
+              {t('dashboard.insights.title')}
+            </h2>
+            <p className="mt-1 text-small text-haze">{t('dashboard.insights.hint')}</p>
+          </div>
+          <Link
+            to="/insights"
+            className="inline-flex min-h-11 shrink-0 items-center text-small font-semibold text-sky hover:underline"
+          >
+            {t('common.viewAll')}
+          </Link>
+        </div>
+        <ul className="space-y-3">
+          {insights.slice(0, 3).map((insight, index) => {
+            const rendered = renderInsight(insight, t, locale)
+            // The most urgent one leads, on the brand field; the rest are rows.
+            const lead = index === 0
+            const to = canOpenPath(session, insight.to) ? insight.to : '/insights'
+            return (
+              <li
+                key={insight.id}
+                className={
+                  lead
+                    ? 'rounded-[1.5rem] bg-brand px-6 py-6 text-on-brand sm:px-8 sm:py-7'
+                    : 'flex flex-col gap-3 rounded-[1.25rem] bg-panel px-6 py-5 sm:flex-row sm:items-center sm:justify-between'
+                }
+              >
+                <div className="min-w-0">
+                  <Badge
+                    className={lead ? 'bg-lime text-on-lime' : undefined}
+                    tone={insight.severity === 'critical' ? 'critical' : insight.severity === 'warn' ? 'warn' : 'sky'}
+                  >
+                    {t(`kind.${insight.kind}`)}
+                  </Badge>
+                  <p
+                    className={
+                      lead
+                        ? 'mt-3 text-section leading-snug font-bold sm:text-[1.75rem]'
+                        : 'mt-2 text-body leading-snug font-semibold'
+                    }
+                  >
+                    <NumericText>{rendered.title}</NumericText>
+                  </p>
+                  <p
+                    className={
+                      lead
+                        ? 'mt-2 max-w-3xl text-body leading-relaxed text-brand-muted'
+                        : 'mt-1 text-small leading-relaxed text-haze'
+                    }
+                  >
                     <NumericText>{rendered.computedFrom}</NumericText>
                   </p>
-                  <Link
-                    to={canOpenPath(session, insight.to) ? insight.to : '/insights'}
-                    className="inline-flex min-h-11 items-center text-small text-sky underline underline-offset-2"
-                  >
-                    {t('dashboard.insights.act')}
-                  </Link>
-                </li>
-              )
-            })}
-            {insights.length === 0 ? (
-              <li className="py-6 text-center text-small text-haze">
-                {t('dashboard.insights.empty')}
+                </div>
+                <Link
+                  to={to}
+                  className={
+                    lead
+                      ? 'mt-5 inline-flex min-h-12 items-center rounded-full bg-lime px-6 text-body font-bold text-on-lime transition-[filter] duration-150 hover:brightness-105'
+                      : 'inline-flex min-h-11 shrink-0 items-center self-start rounded-full bg-panel-raised px-5 text-small font-semibold text-text transition-colors duration-150 hover:bg-line sm:self-center'
+                  }
+                >
+                  {t('dashboard.insights.act')}
+                </Link>
               </li>
-            ) : null}
-          </ul>
-        </Card>
+            )
+          })}
+          {insights.length === 0 ? (
+            <li className="rounded-[1.25rem] bg-panel py-8 text-center text-small text-haze">
+              {t('dashboard.insights.empty')}
+            </li>
+          ) : null}
+        </ul>
+      </section>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <Card tone="flat" className="grid grid-cols-2 gap-6 px-6 py-6 md:grid-cols-3">
         {kpis.map((kpi, i) => (
           <motion.div
             key={kpi.label}
@@ -166,39 +185,33 @@ export default function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: reduced ? 0 : i * 0.045, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
-              <Card className="h-full w-full px-4 py-3.5 text-left" tone="flat">
-                <p className="text-micro text-haze">
-                  <NumericText>{kpi.label}</NumericText>
-                </p>
-                <p
-                  className={
-                    kpi.tone === 'critical'
-                      ? 'mt-1 text-critical'
-                      : kpi.tone === 'warn'
-                        ? 'mt-1 text-warn'
-                        : 'mt-1 text-sky'
-                  }
-                >
-                  <Num
-                    value={kpi.value}
-                    decimals={kpi.decimals}
-                    suffix={kpi.suffix}
-                    animate
-                    className="text-display leading-none font-medium"
-                  />
-                </p>
-                <p className="mt-2 text-micro leading-relaxed text-haze">
-                  <NumericText>{kpi.explain}</NumericText>
-                </p>
-                {kpi.note ? (
-                  <p className="mt-1 text-micro text-haze">
-                    <NumericText>{kpi.note}</NumericText>
-                  </p>
-                ) : null}
-              </Card>
+            <p className="text-small font-semibold">
+              <NumericText>{kpi.label}</NumericText>
+            </p>
+            <p
+              className={
+                kpi.tone === 'critical' ? 'mt-1 text-critical' : kpi.tone === 'warn' ? 'mt-1 text-warn' : 'mt-1 text-sky'
+              }
+            >
+              <Num
+                value={kpi.value}
+                decimals={kpi.decimals}
+                suffix={kpi.suffix}
+                animate
+                className="text-[2.5rem] leading-[1.15] font-semibold sm:text-display"
+              />
+            </p>
+            <p className="mt-1 text-micro leading-relaxed text-haze">
+              <NumericText>{kpi.explain}</NumericText>
+            </p>
+            {kpi.note ? (
+              <p className="mt-1 text-micro font-semibold text-warn">
+                <NumericText>{kpi.note}</NumericText>
+              </p>
+            ) : null}
           </motion.div>
         ))}
-      </div>
+      </Card>
 
       <Card tone="flat" className="overflow-hidden">
         <CardHeader
@@ -218,7 +231,7 @@ export default function Dashboard() {
         <ul className="grid grid-cols-2 gap-2 px-5 pb-4 sm:hidden">
           {coverage.map((row) => (
             <li key={row.department}>
-              <Link to={`/employees?department=${row.department}`} className="block rounded-lg border border-line px-3 py-3 text-body">
+              <Link to={`/employees?department=${row.department}`} className="block rounded-2xl bg-panel-raised px-4 py-3 text-body font-semibold">
                 {row.department}
                 <span className="block text-micro text-haze">
                   <NumericText>{t('common.people', { count: row.headcount })}</NumericText>
@@ -227,7 +240,7 @@ export default function Dashboard() {
             </li>
           ))}
         </ul>
-        <div className="hidden bg-gradient-to-b from-signal/[0.07] to-transparent px-3 pb-4 sm:block">
+        <div className="hidden px-3 pb-4 sm:block">
           <SkillConstellation employees={employees} />
         </div>
       </Card>

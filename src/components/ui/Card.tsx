@@ -16,17 +16,18 @@ interface CardProps {
   interactive?: boolean
 }
 
+// Filled surfaces, no outlines: a surface is set apart by its fill alone.
 const tones = {
-  flat: 'bg-panel border-line',
-  raised: 'bg-panel-raised border-line',
-  quiet: 'bg-panel/50 border-line/60',
+  flat: 'bg-panel',
+  raised: 'bg-panel-raised',
+  quiet: 'bg-panel-raised/60',
 }
 
 export function Card({ children, className, tone = 'flat', interactive = false }: CardProps) {
   return (
     <div
       className={cn(
-        'rounded-xl border',
+        'rounded-[1.25rem]',
         tones[tone],
         interactive &&
           'transition-[background-color,transform] duration-150 hover:bg-panel-raised hover:-translate-y-0.5',
@@ -49,9 +50,9 @@ export function CardHeader({
   right?: ReactNode
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
+    <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
       <div>
-        <h2 className="text-section leading-tight font-semibold">{title}</h2>
+        <h2 className="text-section leading-snug font-semibold">{title}</h2>
         {hint ? (
           <p className="mt-1 text-small text-haze">
             {typeof hint === 'string' ? <NumericText>{hint}</NumericText> : hint}

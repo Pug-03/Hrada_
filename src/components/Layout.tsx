@@ -67,8 +67,8 @@ export function Layout() {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between max-[359px]:flex-wrap gap-2 border-b border-line bg-panel px-4 py-2.5 sm:px-6">
-          <Link to="/" className={`flex min-h-9 items-center text-body font-semibold ${session.role ? 'max-sm:sr-only lg:invisible' : ''}`}>
+        <header className="sticky top-0 z-20 flex items-center justify-between max-[359px]:flex-wrap gap-2 border-b border-line/70 bg-ink/90 px-4 py-3 backdrop-blur-md sm:px-8">
+          <Link to="/" className={`flex min-h-9 items-center text-section font-bold ${session.role ? 'max-sm:sr-only lg:invisible' : ''}`}>
             HRADA
           </Link>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-1 max-[359px]:flex-wrap sm:gap-2">
@@ -86,7 +86,7 @@ export function Layout() {
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduced ? 0.12 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className={`mx-auto w-full max-w-320 flex-1 px-4 py-6 sm:px-6 ${session.role ? 'pb-44 sm:pb-40 lg:pb-8' : ''}`}
+          className={`mx-auto w-full max-w-320 flex-1 px-4 py-6 sm:px-8 sm:py-8 ${session.role ? 'pb-44 sm:pb-40 lg:pb-8' : ''}`}
         >
           {/* Inside <main>, which is keyed by path, so moving on clears the error. */}
           <SubNav groups={groups} />

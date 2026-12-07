@@ -12,7 +12,7 @@ export function ThemeSwitcher() {
     <button
       onClick={() => setTheme(next)}
       aria-label={t(next === 'dark' ? 'theme.toDark' : 'theme.toLight')}
-      className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-panel text-haze transition-colors duration-150 hover:text-text pointer-coarse:size-11"
+      className="grid size-10 shrink-0 place-items-center rounded-full bg-panel text-haze transition-colors duration-150 hover:text-text pointer-coarse:size-11"
     >
       {theme === 'light' ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}
     </button>

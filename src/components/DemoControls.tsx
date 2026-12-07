@@ -10,7 +10,7 @@ import { useSession } from '@/store/session'
 import { Button } from './ui/Button'
 
 const control =
-  'flex h-9 min-w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-2 text-small text-haze transition-colors duration-150 hover:text-text pointer-coarse:h-11 pointer-coarse:min-w-11'
+  'flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-panel px-3 text-small font-semibold text-haze transition-colors duration-150 hover:text-text pointer-coarse:h-11 pointer-coarse:min-w-11'
 
 /** For the booth: replay the tour, or clear the screen for the next visitor. */
 export function DemoControls() {
@@ -56,7 +56,7 @@ export function DemoControls() {
         <div
           role="alertdialog"
           aria-label={t('reset.button')}
-          className="absolute top-full right-0 z-40 mt-2 w-64 rounded-xl border border-line bg-panel p-3 shadow-xl shadow-black/20 max-sm:fixed max-sm:inset-x-3 max-sm:top-28 max-sm:w-auto"
+          className="absolute top-full right-0 z-40 mt-2 w-64 rounded-2xl border border-line bg-panel p-4 shadow-xl shadow-black/15 max-sm:fixed max-sm:inset-x-3 max-sm:top-28 max-sm:w-auto"
         >
           <p className="text-small leading-relaxed">{t('reset.ask')}</p>
           <div className="mt-3 flex justify-end gap-2">

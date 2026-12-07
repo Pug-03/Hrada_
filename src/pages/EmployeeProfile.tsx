@@ -139,7 +139,7 @@ export default function EmployeeProfile() {
             />
           </svg>
           <div>
-            <h1 className="text-title leading-tight font-semibold">{name(employee)}</h1>
+            <h1 className="text-title leading-snug font-semibold">{name(employee)}</h1>
             <p className="mt-0.5 text-small text-haze">
               {employee.title} · {employee.department} · {employee.employmentType}
               <span className="text-haze/70"> · {secondaryName(employee, locale)}</span>

@@ -15,7 +15,7 @@ export function LanguageSwitcher() {
 
   return (
     <div
-      className="flex items-center gap-1 rounded-lg border border-line bg-panel px-1 py-1"
+      className="flex items-center gap-1 rounded-full bg-panel p-1"
       role="group"
       aria-label={t('locale.label')}
     >
@@ -26,8 +26,8 @@ export function LanguageSwitcher() {
           onClick={() => setLocale(option)}
           aria-pressed={locale === option}
           className={cn(
-            'pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-md px-2 py-1 text-micro transition-colors duration-150',
-            locale === option ? 'bg-signal/20 text-text' : 'text-haze hover:text-text',
+            'pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-full px-3 py-1 text-micro font-semibold transition-colors duration-150',
+            locale === option ? 'bg-lime text-on-lime' : 'text-haze hover:text-text',
           )}
         >
           <span className="max-sm:sr-only">{t(`locale.${option}`)}</span>

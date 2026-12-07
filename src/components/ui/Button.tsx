@@ -2,11 +2,12 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 
 import { cn } from '@/lib/cn'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-signal text-on-signal hover:bg-signal/85 border-transparent',
-  secondary: 'bg-panel-raised text-text border-line hover:bg-line',
+  primary: 'bg-signal text-on-signal hover:bg-signal/88 border-transparent',
+  accent: 'bg-lime text-on-lime hover:brightness-105 border-transparent',
+  secondary: 'bg-panel-raised text-text border-transparent hover:bg-line',
   ghost: 'bg-transparent text-haze border-transparent hover:bg-panel-raised hover:text-text',
   danger: 'bg-transparent text-critical border-critical/40 hover:bg-critical/10',
 }
@@ -26,7 +27,7 @@ export function Button({ variant = 'secondary', icon, className, children, ...re
     <button
       {...rest}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-small font-medium',
+        'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border px-4 py-2 text-small font-semibold',
         'pointer-coarse:min-h-11 pointer-coarse:min-w-11',
         'transition-[background-color,transform,opacity] duration-150 active:translate-y-px',
         'disabled:cursor-not-allowed disabled:opacity-40',

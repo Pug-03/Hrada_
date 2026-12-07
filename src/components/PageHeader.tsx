@@ -20,9 +20,9 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0 max-w-3xl">
-        {feature ? <p className="text-micro text-haze">{feature}</p> : null}
-        <h1 className="text-title leading-tight font-semibold text-balance">{title}</h1>
-        <p className="mt-1.5 text-body leading-relaxed text-haze">
+        {feature ? <p className="text-small font-semibold text-sky">{feature}</p> : null}
+        <h1 className="mt-1 text-[1.875rem] leading-[1.3] font-bold sm:text-title">{title}</h1>
+        <p className="mt-2 text-body leading-relaxed text-haze">
           {typeof summary === 'string' ? <NumericText>{summary}</NumericText> : summary}
         </p>
       </div>

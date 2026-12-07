@@ -108,7 +108,7 @@ describe('charts carry no light-theme defaults', () => {
 describe('focus is always visible', () => {
   it('defines a token-coloured focus ring', () => {
     expect(css).toContain(':focus-visible')
-    expect(css).toContain('outline: 2px solid var(--color-sky)')
+    expect(css).toContain('outline: 3px solid var(--color-sky)')
     expect(css).toContain(":root[data-theme='dark']")
   })
 

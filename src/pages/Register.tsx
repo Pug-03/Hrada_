@@ -67,7 +67,7 @@ export default function Register() {
           <NumericText>{t('entry.sample', { count: EMPLOYEES.length })}</NumericText>
         </span>
       </p>
-      <h1 className="mt-2 text-title leading-tight font-semibold">{t('register.title')}</h1>
+      <h1 className="mt-2 text-title leading-snug font-semibold">{t('register.title')}</h1>
       <p className="mt-1.5 text-body text-haze">{t('register.simulated')}</p>
 
       <label htmlFor="nickname" className="mt-6 block text-small font-semibold">
