@@ -121,6 +121,32 @@ const NAV: NavItem[] = [
   { screen: 'insights', to: '/insights', labelKey: 'nav.insights' },
 ]
 
+export type NavGroupKey = 'overview' | 'people' | 'hiring' | 'teams' | 'growth'
+
+export interface NavGroup {
+  key: NavGroupKey
+  labelKey: TranslationKey
+  items: NavItem[]
+}
+
+/** The questions people arrive with, over the same screens. */
+const GROUPS: { key: NavGroupKey; labelKey: TranslationKey; screens: Screen[] }[] = [
+  { key: 'overview', labelKey: 'group.overview', screens: ['dashboard', 'insights'] },
+  { key: 'people', labelKey: 'group.people', screens: ['employees'] },
+  { key: 'hiring', labelKey: 'group.hiring', screens: ['recruit'] },
+  { key: 'teams', labelKey: 'group.teams', screens: ['team-matching'] },
+  { key: 'growth', labelKey: 'group.growth', screens: ['learning', 'tracking'] },
+]
+
+/** Only groups holding a screen this session may open. */
+export function navGroupsFor(session: Session): NavGroup[] {
+  return GROUPS.map(({ key, labelKey, screens }) => ({
+    key,
+    labelKey,
+    items: screens.flatMap((screen) => NAV.filter((n) => n.screen === screen && canOpen(session, screen))),
+  })).filter((group) => group.items.length > 0)
+}
+
 export function navFor(session: Session): NavItem[] {
   return NAV.filter((item) => canOpen(session, item.screen))
 }

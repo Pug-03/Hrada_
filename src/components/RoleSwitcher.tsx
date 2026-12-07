@@ -71,8 +71,8 @@ export function RoleSwitcher() {
         className="pointer-coarse:min-h-11 flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5 text-small transition-colors duration-150 hover:bg-panel-raised"
         aria-expanded={open}
       >
-        <span className="text-haze">{t('role.switch')}</span>
-        <span>{label}</span>
+        <span className="text-haze max-sm:sr-only">{t('role.switch')}</span>
+        <span className="max-w-28 truncate sm:max-w-56">{label}</span>
         <ChevronDown size={14} className="text-haze" />
       </button>
 
@@ -85,7 +85,7 @@ export function RoleSwitcher() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute right-0 z-40 mt-2 w-75 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-panel p-2 shadow-xl shadow-black/50"
+              className="absolute right-0 z-40 mt-2 max-h-[75dvh] w-75 overflow-y-auto rounded-xl border border-line bg-panel p-2 shadow-xl shadow-black/20 max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto"
             >
               <Group label={t('role.groupOrg')}>
                 <Item onClick={() => go(useSession.getState().signInAsHR)}>{t('role.hr')}</Item>

@@ -96,7 +96,7 @@ describe('constellation hover', () => {
 
     // The ring plays on the dashboard before the route changes, which is what
     // gives the layoutId hand-off something to travel from.
-    expect(screen.getByRole('heading', { name: 'Workforce Dashboard' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'ภาพรวมกำลังคน' })).toBeTruthy()
 
     // A generous timeout: this waits out a real 260ms setTimeout plus a
     // route change, and a shared CI runner can be far slower than a dev
@@ -117,7 +117,7 @@ describe('constellation hover', () => {
     // Flat already, while the ring is still playing and before navigation —
     // a rotated ancestor would break the layoutId projection.
     expect(tilt()).toBe('off')
-    expect(screen.getByRole('heading', { name: 'Workforce Dashboard' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'ภาพรวมกำลังคน' })).toBeTruthy()
 
     await waitFor(() => expect(screen.getByRole('heading', { name: 'ปิยะ ส.' })).toBeTruthy(), {
       timeout: 8000,
@@ -237,7 +237,7 @@ describe('constellation on a coarse (touch) pointer', () => {
     fireEvent.click(nodeFor(container, HOVERED))
     expect(screen.getByText('Data Lead')).toBeTruthy()
     // Still on the dashboard — a tap only selects, it doesn't hand off.
-    expect(screen.getByRole('heading', { name: 'Workforce Dashboard' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'ภาพรวมกำลังคน' })).toBeTruthy()
   })
 
   it('activates the selected node from the explicit "view profile" affordance', async () => {

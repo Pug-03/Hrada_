@@ -76,7 +76,7 @@ for (const locale of ['th', 'en'] as Locale[]) {
     it('shows the tagline and nav in the language that was picked', () => {
       renderAt('/dashboard')
       if (locale === 'en') {
-        expect(screen.getByRole('heading', { name: 'Workforce Dashboard' })).toBeTruthy()
+        expect(screen.getByRole('heading', { name: 'Overview' })).toBeTruthy()
       } else {
         expect(screen.getByText('ขอบเขตข้อมูล: ทั้งองค์กร')).toBeTruthy()
       }

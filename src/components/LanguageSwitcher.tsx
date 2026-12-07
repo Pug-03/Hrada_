@@ -19,7 +19,7 @@ export function LanguageSwitcher() {
       role="group"
       aria-label={t('locale.label')}
     >
-      <Languages size={13} className="ml-1 text-haze" aria-hidden />
+      <Languages size={13} className="ml-1 text-haze max-sm:hidden" aria-hidden />
       {LOCALES.map((option) => (
         <button
           key={option}

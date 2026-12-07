@@ -45,15 +45,15 @@ describe('a screen that throws', () => {
 
     expect(screen.getByRole('alert').textContent).toContain('This screen could not be shown')
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy()
-    expect(screen.getAllByRole('link', { name: 'AI Recruit' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: 'Hiring' }).length).toBeGreaterThan(0)
   })
 })
 
 describe('the browser tab title', () => {
   it.each([
     ['/', 'HRADA — AI Workforce Intelligence'],
-    ['/dashboard', 'Workforce Dashboard · HRADA'],
-    ['/recruit', 'AI Recruit · HRADA'],
+    ['/dashboard', 'Overview · HRADA'],
+    ['/recruit', 'Hiring · HRADA'],
     ['/employees/emp-01', 'Jenjira W. · HRADA'],
   ])('names the screen at %s', (path, title) => {
     open(path)

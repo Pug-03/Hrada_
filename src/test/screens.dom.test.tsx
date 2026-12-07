@@ -143,7 +143,7 @@ describe('Employee sees only themselves', () => {
 
   it('reaches their own Learning Path', () => {
     renderAt('/learning')
-    expect(screen.getByRole('heading', { name: 'Personalized Learning' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'แผนพัฒนา' })).toBeTruthy()
     expectClean('/learning')
   })
 })
@@ -153,7 +153,7 @@ describe('CEO sees the org without the hiring pipeline', () => {
 
   it('opens Workforce Insights', () => {
     renderAt('/insights')
-    expect(screen.getByRole('heading', { name: 'AI Workforce Insights' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'เรื่องที่ควรรู้' })).toBeTruthy()
     expectClean('/insights')
   })
 
