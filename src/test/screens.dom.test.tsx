@@ -300,16 +300,16 @@ describe('Tracking has two modes and both render (§11 Screen 7)', () => {
 
   it('defaults to the team view and switches to the individual view', () => {
     renderAt('/tracking')
-    expect(screen.getByText('Internal Mobility Rate')).toBeTruthy()
+    expect(screen.getByText('สัดส่วนคนที่ผ่านเกณฑ์ตำแหน่งอื่น')).toBeTruthy()
 
     fireEvent.click(screen.getByText('รายบุคคล'))
-    expect(screen.getByText('Learning Impact')).toBeTruthy()
-    expect(screen.getByText('Career Development')).toBeTruthy()
+    expect(screen.getByText('ผลของการเรียน')).toBeTruthy()
+    expect(screen.getByText('เส้นทางอาชีพ')).toBeTruthy()
     // §10.11 — the four extra KPIs the brief insists on keeping.
-    expect(screen.getByText('Skill Completion Rate')).toBeTruthy()
-    expect(screen.getByText('Employee Engagement in Development Plan')).toBeTruthy()
-    expect(screen.getByText('Time to Competency')).toBeTruthy()
-    expect(screen.getByText('Manager Satisfaction')).toBeTruthy()
+    expect(screen.getByText('อัตราทำแผนพัฒนาเสร็จ')).toBeTruthy()
+    expect(screen.getByText('การลงมือตามแผนพัฒนา')).toBeTruthy()
+    expect(screen.getByText('เวลาที่ใช้จนทำได้')).toBeTruthy()
+    expect(screen.getByText('ความพอใจของหัวหน้า')).toBeTruthy()
     expectClean('/tracking (individual)')
   })
 })

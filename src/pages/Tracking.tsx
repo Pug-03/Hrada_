@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { useMemo, useState } from 'react'
 
 import { SkillHistoryLineChart } from '@/components/charts/LazyCharts'
@@ -40,6 +41,7 @@ type Mode = 'individual' | 'team'
  */
 export default function Tracking() {
   const session = useSession() as unknown as Session
+  const isGuest = useSession((state) => state.isGuest)
   const { t } = useI18n()
   const employees = useMemo(() => visibleEmployees(session), [session])
   const [mode, setMode] = useState<Mode>(employees.length > 1 ? 'team' : 'individual')
@@ -52,8 +54,11 @@ export default function Tracking() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-title leading-tight font-semibold">{t('nav.tracking')}</h1>
-          <p className="mt-1 text-small text-haze">{t('tracking.hint')}</p>
+          <PageHeader
+            title={t('nav.tracking')}
+            feature="Tracking"
+            summary={t('tracking.hint')}
+          />
         </div>
         <div className="flex items-center gap-2">
           {employees.length > 1 ? (
@@ -76,6 +81,8 @@ export default function Tracking() {
           ) : null}
         </div>
       </div>
+
+      {isGuest ? <p className="text-small text-warn">{t('demo.example')}</p> : null}
 
       {mode === 'individual' ? (
         <IndividualTracking employee={employee} session={session} />
@@ -234,7 +241,7 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card tone="flat">
-          <CardHeader title="Performance" hint={t('tracking.performanceHint')} />
+          <CardHeader title={t('term.performance')} hint={t('tracking.performanceHint')} />
           <div className="space-y-4 px-5 pb-4">
             {canViewPerformance(session, employee.id) ? (
               <div className="flex items-baseline justify-between">
@@ -271,7 +278,7 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
           <div className="space-y-3 px-5 pb-4 text-small">
             <Row label={t('tracking.careerGoal')} value={readiness.roleTitle} />
             <Row
-              label="Promotion Readiness"
+              label={t('term.readiness')}
               value={<span className="num text-sky">{(readiness.score * 100).toFixed(0)}%</span>}
             />
             <Row
@@ -284,7 +291,7 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
                 </span>
               }
             />
-            <Row label="Internal Mobility" value={<InternalMobilityValue employeeId={employee.id} />} />
+            <Row label={t('term.mobility')} value={<InternalMobilityValue employeeId={employee.id} />} />
             <Row
               label={t('tracking.roleChanges')}
               value={
@@ -372,12 +379,30 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
 
       <Card tone="flat">
         <CardHeader title={t('tracking.perPerson')} hint={t('tracking.perPersonHint')} />
-        <div className="overflow-x-auto px-5 pb-4">
+        <ul className="space-y-2 px-4 pb-4 lg:hidden">
+          {rollup.rows.map((row) => (
+            <li key={row.employee.id} className="rounded-lg border border-line p-3">
+              <p className="text-body">{name(row.employee)}</p>
+              <p className="text-micro text-haze">{row.employee.title}</p>
+              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-small">
+                <dt className="text-haze">{t('term.readiness')}</dt>
+                <dd className="num text-right text-sky">{(row.readiness.score * 100).toFixed(0)}%</dd>
+                <dt className="text-haze">{t('tracking.col.completion')}</dt>
+                <dd className="num text-right">{(row.completion.rate * 100).toFixed(0)}%</dd>
+                <dt className="text-haze">{t('tracking.col.workload')}</dt>
+                <dd className={`num text-right ${row.employee.workload > 85 ? 'text-warn' : ''}`}>
+                  {row.employee.workload}%
+                </dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto px-5 pb-4 lg:block">
           <table className="w-full min-w-180 text-left text-small">
             <thead>
               <tr className="text-micro text-haze">
                 <th className="pb-2 font-normal">{t('tracking.col.name')}</th>
-                <th className="pb-2 font-normal">Promotion Readiness</th>
+                <th className="pb-2 font-normal">{t('term.readiness')}</th>
                 <th className="pb-2 font-normal">{t('tracking.col.growth')}</th>
                 <th className="pb-2 font-normal">{t('tracking.col.completion')}</th>
                 <th className="pb-2 font-normal">{t('tracking.col.engagement')}</th>
@@ -443,7 +468,9 @@ function Kpi({
 }) {
   return (
     <div className="rounded-lg border border-line bg-panel-raised/50 px-3.5 py-3">
-      <p className="text-micro text-haze">{label}</p>
+      <p className="text-micro text-haze">
+        <NumericText>{label}</NumericText>
+      </p>
       <Num value={value} decimals={0} suffix={suffix} className="mt-1 text-section text-sky" />
       <p className="mt-1 text-micro leading-relaxed text-haze">
         <NumericText>{note}</NumericText>

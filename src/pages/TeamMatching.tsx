@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertTriangle, Minus, Plus, Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -60,8 +61,11 @@ export default function TeamMatching() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-title leading-tight font-semibold">{t('nav.teamMatching')}</h1>
-        <p className="mt-1 text-small text-haze">{t('team.hint')}</p>
+        <PageHeader
+          title={t('nav.teamMatching')}
+          feature="AI Team Matching"
+          summary={t('team.hint')}
+        />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -207,11 +211,11 @@ export default function TeamMatching() {
                               // and it is meaning, not decoration.
                             >
                               <span style={{ color: member.talent.qualified ? talentColor[member.talent.type] : undefined }}>
-                                {member.talent.qualified ? member.talent.type : t('team.unclassified')}
+                                {member.talent.qualified ? t(`talent.type.${member.talent.type}`) : t('team.unclassified')}
                               </span>
                             </Badge>
                             <div className="text-right">
-                              <p className="text-micro text-haze">Fit</p>
+                              <p className="text-micro text-haze">{t('term.teamFit')}</p>
                               <Num value={member.fit.total} decimals={1} suffix="%" className="text-section text-sky" />
                             </div>
                           </div>
@@ -337,7 +341,7 @@ export default function TeamMatching() {
       >
         {explaining ? (
           <>
-            <ScoreBreakdown components={explaining.fit.components} total={explaining.fit.total} totalLabel="Team Fit" />
+            <ScoreBreakdown components={explaining.fit.components} total={explaining.fit.total} totalLabel={t('term.teamFit')} />
             <div className="mt-5 rounded-lg border border-line bg-panel-raised/60 p-3.5">
               <p className="text-micro text-haze">{t('team.panel.order')}</p>
               <p className="mt-1 text-small leading-relaxed">

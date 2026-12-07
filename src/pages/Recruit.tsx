@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AlertTriangle, CalendarCheck, ThumbsDown, ThumbsUp, Undo2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -90,8 +91,11 @@ export default function Recruit() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-title leading-tight font-semibold">{t('nav.recruit')}</h1>
-        <p className="mt-1 text-small text-haze">{t('recruit.hint')}</p>
+        <PageHeader
+          title={t('nav.recruit')}
+          feature="AI Recruit"
+          summary={t('recruit.hint')}
+        />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -195,7 +199,7 @@ export default function Recruit() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="text-micro text-haze">Match Score</p>
+                            <p className="text-micro text-haze">{t('term.matchScore')}</p>
                             <Num value={match.total} decimals={1} className="text-title leading-none text-sky" />
                           </div>
                         </div>
@@ -296,7 +300,7 @@ export default function Recruit() {
             <ScoreBreakdown
               components={explaining.match.components}
               total={explaining.match.total}
-              totalLabel="Match Score"
+              totalLabel={t('term.matchScore')}
             />
 
             {explaining.match.hasCriticalGap ? (

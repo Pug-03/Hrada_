@@ -1,5 +1,5 @@
 import type { ScoreComponent } from '@/lib/scoring'
-import { useMessage } from '@/lib/i18n'
+import { useMessage, useT } from '@/lib/i18n'
 
 import { NumericText } from './NumericText'
 import { Num } from './Num'
@@ -19,12 +19,13 @@ export function ScoreBreakdown({
   totalLabel?: string
 }) {
   const renderMsg = useMessage()
+  const t = useT()
   return (
     <div className="space-y-3">
       {components.map((component) => (
         <div key={component.key}>
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-small">{component.label}</span>
+            <span className="text-small">{t(`score.${component.key}`)}</span>
             <span className="text-small text-haze">
               <Num value={component.earned} decimals={1} className="text-sky" />
               <span className="num"> / {component.weight}</span>

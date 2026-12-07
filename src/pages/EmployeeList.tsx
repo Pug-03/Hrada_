@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, Users } from 'lucide-react'
@@ -27,14 +28,15 @@ export default function EmployeeList() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-title leading-tight font-semibold">{t('nav.employees')}</h1>
-        <p className="mt-1 text-small text-haze">
-          {session.role === 'Employee'
+        <PageHeader
+          title={t('nav.employees')}
+          feature="Employee Skill Profile"
+          summary={session.role === 'Employee'
             ? t('employees.hint.self')
             : session.role === 'Manager'
               ? t('employees.hint.team', { department: session.managerDepartment ?? '' })
               : t('employees.hint.all')}
-        </p>
+        />
       </div>
 
       <label className="focus-ring-within flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2">
@@ -72,10 +74,10 @@ export default function EmployeeList() {
                     className="mt-3 text-micro"
                     style={{ color: talent.qualified ? talentColor[talent.type] : undefined }}
                   >
-                    {talent.qualified ? talent.type : t('employees.unclassified')}
+                    {talent.qualified ? t(`talent.type.${talent.type}`) : t('employees.unclassified')}
                   </p>
                   <div className="mt-3 flex items-baseline justify-between text-micro text-haze">
-                    <span>Promotion Readiness</span>
+                    <span>{t('term.readiness')}</span>
                     <Num value={readiness.score * 100} decimals={0} suffix="%" className="text-sky" />
                   </div>
                   <div className="mt-1.5 h-1.5 w-full rounded-full bg-line/70">

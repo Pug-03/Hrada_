@@ -151,7 +151,7 @@ export function SkillRadarChart({
   const hasTarget = data.some((d) => d.required !== undefined)
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <RadarChart data={data} outerRadius="72%">
+      <RadarChart data={data} outerRadius="62%">
         <PolarGrid stroke={colors.line} />
         <PolarAngleAxis dataKey="skill" tick={{ ...categoricalTick, fontSize: 10 }} />
         <PolarRadiusAxis

@@ -214,7 +214,9 @@ export function targetRoleOf(employee: Employee): RoleDefinition {
 // ──────────────────────────────────────────────────────── candidate match ──
 
 export interface ScoreComponent {
-  key: string
+  key:
+    | 'required' | 'preferred' | 'experience' | 'projects' | 'assessment'
+    | 'skill' | 'availability' | 'performance' | 'history' | 'skills' | 'tenure'
   label: string
   /** Points this component can contribute to the 100-point total. */
   weight: number

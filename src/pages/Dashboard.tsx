@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
@@ -8,7 +9,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { NumericText } from '@/components/ui/NumericText'
 import { Num } from '@/components/ui/Num'
-import { Tooltip } from '@/components/ui/Tooltip'
 import { useI18n } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
 import { insightScope, visibleEmployees, type Session } from '@/lib/permissions'
@@ -92,79 +92,19 @@ export default function Dashboard() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-title leading-tight font-semibold">{t('nav.dashboard')}</h1>
-          <p className="mt-1 text-small text-haze">
-            {scope === 'team'
-              ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
-              : t('common.scopeOrg')}
-          </p>
+          <PageHeader
+            title={t('nav.dashboard')}
+            feature="Workforce Dashboard"
+            summary={`${t('dashboard.summary')} · ${
+              scope === 'team'
+                ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
+                : t('common.scopeOrg')
+            }`}
+          />
         </div>
-        <Badge tone="sky">{t('dashboard.liveBadge')}</Badge>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {kpis.map((kpi, i) => (
-          <motion.div
-            key={kpi.label}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: reduced ? 0 : i * 0.045, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Tooltip content={<NumericText>{kpi.explain}</NumericText>} className="h-full w-full">
-              <Card className="h-full w-full px-4 py-3.5 text-left" tone="flat">
-                <p className="text-micro text-haze">{kpi.label}</p>
-                <p
-                  className={
-                    kpi.tone === 'critical'
-                      ? 'mt-1 text-critical'
-                      : kpi.tone === 'warn'
-                        ? 'mt-1 text-warn'
-                        : 'mt-1 text-sky'
-                  }
-                >
-                  <Num
-                    value={kpi.value}
-                    decimals={kpi.decimals}
-                    suffix={kpi.suffix}
-                    animate
-                    className="text-display leading-none font-medium"
-                  />
-                </p>
-                {kpi.note ? (
-                  <p className="mt-1 text-micro text-haze">
-                    <NumericText>{kpi.note}</NumericText>
-                  </p>
-                ) : null}
-              </Card>
-            </Tooltip>
-          </motion.div>
-        ))}
-      </div>
-
-      <Card tone="flat" className="overflow-hidden">
-        <CardHeader
-          title="Skill Constellation"
-          hint={t('dashboard.constellation.hint')}
-          right={
-            <Badge tone="muted">
-              <span className="num">{employees.length}</span> {t('common.peopleUnit')}
-            </Badge>
-          }
-        />
-        <div className="bg-gradient-to-b from-signal/[0.07] to-transparent px-3 pb-4">
-          <SkillConstellation employees={employees} />
-        </div>
-      </Card>
-
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card tone="flat" className="lg:col-span-2">
-          <CardHeader title={t('dashboard.coverage.title')} hint={t('dashboard.coverage.hint')} />
-          <div className="px-3 pb-4">
-            <CoverageBarChart data={coverage} />
-          </div>
-        </Card>
-
-        <Card tone="flat" className="lg:col-span-3">
+        <Card tone="flat">
           <CardHeader
             title={t('dashboard.insights.title')}
             hint={t('dashboard.insights.hint')}
@@ -175,7 +115,7 @@ export default function Dashboard() {
             }
           />
           <ul className="space-y-2 px-5 pb-4">
-            {insights.slice(0, 5).map((insight) => {
+            {insights.slice(0, 3).map((insight) => {
               const rendered = renderInsight(insight, t, locale)
               return (
                 <li
@@ -211,6 +151,84 @@ export default function Dashboard() {
             ) : null}
           </ul>
         </Card>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {kpis.map((kpi, i) => (
+          <motion.div
+            key={kpi.label}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reduced ? 0 : i * 0.045, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          >
+              <Card className="h-full w-full px-4 py-3.5 text-left" tone="flat">
+                <p className="text-micro text-haze">
+                  <NumericText>{kpi.label}</NumericText>
+                </p>
+                <p
+                  className={
+                    kpi.tone === 'critical'
+                      ? 'mt-1 text-critical'
+                      : kpi.tone === 'warn'
+                        ? 'mt-1 text-warn'
+                        : 'mt-1 text-sky'
+                  }
+                >
+                  <Num
+                    value={kpi.value}
+                    decimals={kpi.decimals}
+                    suffix={kpi.suffix}
+                    animate
+                    className="text-display leading-none font-medium"
+                  />
+                </p>
+                <p className="mt-2 text-micro leading-relaxed text-haze">
+                  <NumericText>{kpi.explain}</NumericText>
+                </p>
+                {kpi.note ? (
+                  <p className="mt-1 text-micro text-haze">
+                    <NumericText>{kpi.note}</NumericText>
+                  </p>
+                ) : null}
+              </Card>
+          </motion.div>
+        ))}
+      </div>
+
+      <Card tone="flat" className="overflow-hidden">
+        <CardHeader
+          title={t('term.skillMap')}
+          hint={t('dashboard.constellation.hint')}
+          right={
+            <Badge tone="muted">
+              <span className="num">{employees.length}</span> {t('common.peopleUnit')}
+            </Badge>
+          }
+        />
+        <ul className="grid grid-cols-2 gap-2 px-5 pb-4 sm:hidden">
+          {coverage.map((row) => (
+            <li key={row.department}>
+              <Link to="/employees" className="block rounded-lg border border-line px-3 py-3 text-body">
+                {row.department}
+                <span className="block text-micro text-haze">
+                  <NumericText>{t('common.people', { count: row.headcount })}</NumericText>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden bg-gradient-to-b from-signal/[0.07] to-transparent px-3 pb-4 sm:block">
+          <SkillConstellation employees={employees} />
+        </div>
+      </Card>
+
+      <div>
+        <Card tone="flat">
+          <CardHeader title={t('dashboard.coverage.title')} hint={t('dashboard.coverage.hint')} />
+          <div className="px-3 pb-4">
+            <CoverageBarChart data={coverage} />
+          </div>
+        </Card>
+
       </div>
     </div>
   )

@@ -90,11 +90,8 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
           percent: payload.percent,
           role: payload.roleTitle,
         }),
-        // Component labels (Required skills met, Performance, Time in role) are
-        // scoring terminology, kept in English in both locales the same way the
-        // spec keeps Skill Gap, Match Score and the rest untranslated (§6).
         computedFrom: payload.components
-          .map((c) => `${c.label} ${c.earned}/${c.weight}`)
+          .map((c) => `${t(`score.${c.key}`)} ${c.earned}/${c.weight}`)
           .join(' · '),
         formula: t('insight.promotion.formula'),
         actionLabel: t('insight.promotion.action'),

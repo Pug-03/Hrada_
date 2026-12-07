@@ -78,7 +78,7 @@ for (const locale of ['th', 'en'] as Locale[]) {
       if (locale === 'en') {
         expect(screen.getByRole('heading', { name: 'Overview' })).toBeTruthy()
       } else {
-        expect(screen.getByText('ขอบเขตข้อมูล: ทั้งองค์กร')).toBeTruthy()
+        expect(screen.getByText(/ขอบเขตข้อมูล: ทั้งองค์กร/)).toBeTruthy()
       }
     })
   })
@@ -90,7 +90,7 @@ describe('switching locale at runtime', () => {
   it('re-renders the same screen in the other language without navigating', () => {
     useLocaleStore.getState().setLocale('th')
     renderAt('/dashboard')
-    expect(screen.getByText('ขอบเขตข้อมูล: ทั้งองค์กร')).toBeTruthy()
+    expect(screen.getByText(/ขอบเขตข้อมูล: ทั้งองค์กร/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'English', pressed: false }))
     expect(screen.getByText(/Scope: the whole organisation/)).toBeTruthy()
@@ -107,14 +107,15 @@ describe('switching locale at runtime', () => {
     expect(screen.getByText(/เจนจิรา ว\./)).toBeTruthy()
   })
 
-  it('keeps HR terminology in English in Thai mode (§6)', () => {
+  it('uses plain Thai, keeping the HR term beside the ones professionals look for', () => {
     useLocaleStore.getState().setLocale('th')
     renderAt('/employees/emp-01')
-    expect(screen.getAllByText(/Promotion Readiness/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/ความพร้อมเลื่อนตำแหน่ง/).length).toBeGreaterThan(0)
 
     cleanup()
-    renderAt('/learning')
-    expect(screen.getAllByText(/Skill Gap/).length).toBeGreaterThan(0)
+    renderAt('/recruit')
+    expect(screen.getByRole('heading', { level: 1, name: 'หาคนใหม่' })).toBeTruthy()
+    expect(screen.getByText('AI Recruit')).toBeTruthy()
   })
 })
 

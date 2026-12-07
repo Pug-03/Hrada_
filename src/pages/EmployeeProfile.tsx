@@ -95,7 +95,13 @@ export default function EmployeeProfile() {
 
   const role = targetRoleOf(employee)
   const requiredById = new Map(role.requiredSkills.map((r) => [r.skillId, r.level]))
-  const sortedSkills = [...employee.skills].sort((a, b) => b.level - a.level)
+  const shortfall = (s: { skillId: SkillId; level: number }) => {
+    const required = requiredById.get(s.skillId)
+    return required === undefined ? -Infinity : required - s.level
+  }
+  const sortedSkills = [...employee.skills].sort(
+    (a, b) => shortfall(b) - shortfall(a) || b.level - a.level,
+  )
   const radarData = radarAxes(employee, role).map((axis) => ({
     skill: skillName(axis.skillId),
     level: axis.level,
@@ -129,7 +135,7 @@ export default function EmployeeProfile() {
             </p>
             {talent ? (
               <p className="mt-1.5 text-micro" style={{ color: talent.qualified ? talentColor[talent.type] : undefined }}>
-                {talent.qualified ? talent.type : t('employees.unclassified')} —{' '}
+                {talent.qualified ? t(`talent.type.${talent.type}`) : t('employees.unclassified')} —{' '}
                 <NumericText>{renderMsg(talent.reason)}</NumericText>
               </p>
             ) : null}
@@ -184,9 +190,13 @@ export default function EmployeeProfile() {
                         <span className="ml-2 text-micro text-haze">{bandFor(skill.level).name}</span>
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
-                        <Num value={skill.level} decimals={1} className="text-sky" />
+                        <span className="text-sky">
+                          <NumericText>{t('level.of', { level: skill.level.toFixed(1) })}</NumericText>
+                        </span>
                         {required !== undefined ? (
-                          <span className="num text-micro text-haze">/ {required.toFixed(1)}</span>
+                          <span className="text-micro text-haze">
+                            · <NumericText>{t('level.target', { level: required.toFixed(1) })}</NumericText>
+                          </span>
                         ) : null}
                         <ChevronDown
                           size={13}
@@ -254,7 +264,7 @@ export default function EmployeeProfile() {
 
           <Card tone="flat">
             <CardHeader
-              title="Promotion Readiness"
+              title={t('term.readiness')}
               hint={t('profile.readiness.hint', { role: role.title })}
               right={
                 <Button variant="ghost" onClick={() => setReadinessOpen(true)}>
@@ -308,7 +318,7 @@ export default function EmployeeProfile() {
       <SlidePanel
         open={legendOpen}
         onClose={() => setLegendOpen(false)}
-        title="Skill Level Scale"
+        title={t('term.levelScale')}
         subtitle={t('profile.scale.subtitle')}
       >
         <SkillLevelLegend />
@@ -317,7 +327,7 @@ export default function EmployeeProfile() {
       <SlidePanel
         open={readinessOpen}
         onClose={() => setReadinessOpen(false)}
-        title="Promotion Readiness"
+        title={t('term.readiness')}
         subtitle={`${name(employee)} → ${role.title}`}
       >
         {readiness ? (
@@ -325,7 +335,7 @@ export default function EmployeeProfile() {
             <ScoreBreakdown
               components={readiness.components}
               total={readiness.score * 100}
-              totalLabel="Promotion Readiness"
+              totalLabel={t('term.readiness')}
             />
             <div className="mt-5 rounded-lg border border-line bg-panel-raised/60 p-3.5">
               <p className="text-micro text-haze">{t('profile.readiness.roleNeeds')}</p>

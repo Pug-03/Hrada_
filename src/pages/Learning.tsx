@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Check, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -32,6 +33,7 @@ import { useSession } from '@/store/session'
  */
 export default function Learning() {
   const session = useSession() as unknown as Session
+  const isGuest = useSession((state) => state.isGuest)
   const reduced = useReducedMotion()
   const { t } = useI18n()
   const name = useName()
@@ -68,11 +70,16 @@ export default function Learning() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-title leading-tight font-semibold">{t('nav.learning')}</h1>
-          <p className="mt-1 text-small text-haze">{t('learning.hint')}</p>
+          <PageHeader
+            title={t('nav.learning')}
+            feature="Personalized Learning"
+            summary={t('learning.hint')}
+          />
         </div>
         <EmployeePicker employees={employees} value={employee.id} onChange={setSelectedId} />
       </div>
+
+      {isGuest ? <p className="text-small text-warn">{t('demo.example')}</p> : null}
 
       <div className="grid gap-3 md:grid-cols-4">
         <Card tone="flat" className="px-4 py-3.5">

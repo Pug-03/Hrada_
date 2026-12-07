@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -75,13 +76,15 @@ export default function Insights() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-title leading-tight font-semibold">{t('nav.insights')}</h1>
-        <p className="mt-1 text-small text-haze">
-          {scope === 'team'
-            ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
-            : t('common.scopeOrg')}{' '}
-          · {t('insights.hint')}
-        </p>
+        <PageHeader
+          title={t('nav.insights')}
+          feature="AI Workforce Insights"
+          summary={`${
+            scope === 'team'
+              ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
+              : t('common.scopeOrg')
+          } · ${t('insights.hint')}`}
+        />
       </div>
 
       {GROUPS.map((group) => {
