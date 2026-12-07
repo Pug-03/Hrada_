@@ -96,8 +96,9 @@ internal mobility — sortable by whoever is closest to ready.
 ![AI Workforce Insights grouped by severity](docs/screenshots/08-insights-grouped.png)
 
 Insights are grouped by what kind of problem they are (critical gap, at-risk skill, workload
-risk), capped at five per group with the rest behind an expand, so the list stays readable at
-any dataset size.
+risk). At-risk skills are split into urgent (an open job or active project needs the skill and
+at most one person is at the level it asks for) and watch. At-risk groups are capped at five
+with the rest behind an expand, so the list stays readable at any dataset size.
 
 ## Quick Start
 
@@ -215,7 +216,7 @@ rule for a static SPA's clean routes.
 npm test
 ```
 
-298 tests across 18 files, covering:
+305 tests across 19 files, covering:
 
 - **Every scoring function** in `src/lib/scoring.ts` — one describe block per spec section,
   each asserting the actual formula, not just "it runs."

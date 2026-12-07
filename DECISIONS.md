@@ -62,6 +62,20 @@ literal reading was untestable against the spec's own worked example.
 
 ---
 
+## At-Risk urgency: split the list instead of shrinking it
+
+**Decided:** Every skill with exactly one owner at `OWNERSHIP_BAR` still counts as At-Risk. It
+is additionally marked urgent when an open job or active project needs the skill and at most one
+person meets the level that work asks for. The Dashboard shows the total with the urgent count
+under it, and Insights lists urgent and watch separately.
+
+**Why:** Eight warnings of equal weight, out of eighteen skills, did not say which to act on first.
+
+**Rejected:** Counting only skills with current demand. It lowers the number, but hides real
+key-person risks such as Financial Analysis, which no open work needs today.
+
+---
+
 ## The 50-person department distribution: proportionally scaled down from 114 for performance
 
 **Decided:** The org models 50 people (14 hand-authored + 36 generated) across
