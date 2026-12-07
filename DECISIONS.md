@@ -255,3 +255,31 @@ resume-parsing library was also out of scope for the same "no real backend or LL
 the rest of the product holds to — and would have meant shipping parsing quality as a real
 product concern rather than a described-but-simulated one, which the honest "Demo simulation"
 disclaimer next to the drop-zone exists specifically to avoid overclaiming.
+
+---
+
+## Booth redesign: plain language over the original §6 terminology
+
+**Decided:** Screens use everyday Thai, keeping the HR term in brackets where a professional
+looks for it. This replaces §6's "HR terminology stays in English" and §3.1's single dark
+palette: there are now two themes, light by default, and the smallest type is 13px.
+
+**Why:** The audience at a booth is judges and the public. A first-round reviewer playing a
+visitor averaged about 5 out of 10 for understanding.
+
+**Rejected:** Keeping English terms with tooltips (touch screens cannot hover), and a separate
+demo page (two interfaces to maintain).
+
+---
+
+## Registration is simulated and asks for no credentials
+
+**Decided:** A nickname (optional) and a role, stored in the browser. A one-press trial is the
+primary action.
+
+**Why:** There is no server. Asking for an email or password would collect data nothing here can
+protect, and would suggest an account exists.
+
+**Rejected:** Real authentication through a hosted service: needs accounts, network at the booth
+and personal-data duties, for a prototype.
+
