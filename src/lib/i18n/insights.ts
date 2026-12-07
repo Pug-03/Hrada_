@@ -17,9 +17,8 @@ export interface RenderedInsight {
 }
 
 function sourceLabel(t: TFunction, source: DemandSource): string {
-  return source.kind === 'job'
-    ? t('source.job', { name: source.name })
-    : t('source.project', { name: source.name })
+  const name = `${source.name} ${source.level.toFixed(1)}`
+  return source.kind === 'job' ? t('source.job', { name }) : t('source.project', { name })
 }
 
 export function renderInsight(insight: Insight, t: TFunction, locale: Locale): RenderedInsight {
@@ -29,9 +28,11 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
   switch (payload.kind) {
     case 'critical-skill-gap':
       return {
-        title: t('insight.critical.title', { skill: payload.skillName }),
-        computedFrom: t('insight.critical.computed', {
-          sources: payload.sources.map((s) => sourceLabel(t, s)).join(' and '),
+        title: t(payload.team ? 'insight.critical.titleTeam' : 'insight.critical.title', {
+          skill: payload.skillName,
+        }),
+        computedFrom: t(payload.team ? 'insight.critical.computedTeam' : 'insight.critical.computed', {
+          sources: new Intl.ListFormat(locale).format(payload.sources.map((s) => sourceLabel(t, s))),
           level: payload.requiredLevel.toFixed(1),
           headcount: payload.headcount,
         }),
@@ -49,7 +50,7 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
               second: name(payload.secondBestId),
               secondLevel: payload.secondBestLevel.toFixed(1),
             })
-          : t('insight.atRisk.computedAlone', {
+          : t(payload.team ? 'insight.atRisk.computedAloneTeam' : 'insight.atRisk.computedAlone', {
               owner: name(payload.ownerId),
               level: payload.ownerLevel.toFixed(1),
             }),

@@ -16,7 +16,7 @@ import { getProject, PROJECTS } from '@/data/projects'
 import { skillName } from '@/data/skills'
 import { useAnalysis } from '@/hooks/useAnalysis'
 import { useI18n, useMessage, useName, useNameResolver, useText } from '@/lib/i18n'
-import { canViewEmployee, canViewPerformance, type Session } from '@/lib/permissions'
+import { canViewEmployee, canOpenPath, canViewPerformance, type Session } from '@/lib/permissions'
 import { requirementCovered, selectTeam, type TeamMember } from '@/lib/scoring'
 import { motion as motionTokens, talentColor } from '@/lib/theme'
 import { useSession } from '@/store/session'
@@ -305,12 +305,16 @@ export default function TeamMatching() {
                       </ul>
                       <p className="mt-2 text-micro leading-relaxed text-haze">{t('team.gapsChoice')}</p>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <Link to="/recruit">
-                          <Button variant="primary">{t('team.openRole')}</Button>
-                        </Link>
-                        <Link to="/learning">
-                          <Button variant="secondary">{t('team.viewLearning')}</Button>
-                        </Link>
+                        {canOpenPath(session, '/recruit') ? (
+                          <Link to="/recruit">
+                            <Button variant="primary">{t('team.openRole')}</Button>
+                          </Link>
+                        ) : null}
+                        {canOpenPath(session, '/learning') ? (
+                          <Link to="/learning">
+                            <Button variant="secondary">{t('team.viewLearning')}</Button>
+                          </Link>
+                        ) : null}
                       </div>
                     </div>
                   </div>

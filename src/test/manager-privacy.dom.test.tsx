@@ -55,3 +55,28 @@ describe('Team Matching for a Manager of another department', () => {
     expect(card.querySelector('button')).not.toBeNull()
   })
 })
+
+describe('B4 no button leads to a screen the role cannot open', () => {
+  const open = (path: string) =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>,
+    )
+
+  it('offers a Manager no link to hiring from Team Matching', async () => {
+    useSession.getState().signInAsManager('Sales')
+    const { container } = open('/team-matching')
+    await waitFor(() => expect(container.textContent).toMatch(/Why this person|visible to HR/), { timeout: 4000 })
+    expect(container.querySelector('main a[href="/recruit"]')).toBeNull()
+  })
+
+  it('offers a CEO no insight action they cannot follow', () => {
+    useSession.getState().signInAsCEO()
+    const { container } = open('/insights')
+    for (const card of container.querySelectorAll('main li button[aria-expanded]')) fireEvent.click(card)
+    for (const path of ['/recruit', '/learning', '/team-matching']) {
+      expect(container.querySelector(`main a[href="${path}"]`), path).toBeNull()
+    }
+  })
+})

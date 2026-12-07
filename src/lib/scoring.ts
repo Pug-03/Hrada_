@@ -192,6 +192,21 @@ export function calcSkillGap(employee: Employee, targetRole: RoleDefinition): Sk
   }
 }
 
+/** The radar's axes: what the target role asks for, padded only if it asks for fewer than three. */
+export function radarAxes(employee: Employee, role: RoleDefinition) {
+  const axes: { skillId: SkillId; level: number; required?: number }[] = role.requiredSkills.map(
+    (r) => ({ skillId: r.skillId, level: skillLevelOf(employee, r.skillId), required: r.level }),
+  )
+  const others = [...employee.skills]
+    .sort((a, b) => b.level - a.level)
+    .filter((s) => !axes.some((a) => a.skillId === s.skillId))
+  for (const s of others) {
+    if (axes.length >= 3) break
+    axes.push({ skillId: s.skillId, level: s.level })
+  }
+  return axes
+}
+
 export function targetRoleOf(employee: Employee): RoleDefinition {
   return getRole(employee.careerGoalRoleId)
 }
@@ -557,39 +572,42 @@ export function selectTeam(
 
   // 4. A team of four or more must carry someone who is still growing.
   let swap: TeamSelection['developingTalentSwap']
-  if (picked.length >= 4 && !picked.some((m) => m.talent.type === 'Developing Talent')) {
-    const candidatesForSwap = pool
+  const isGrowing = (talent: TalentClassification) =>
+    talent.qualified && talent.type === 'Developing Talent'
+  if (picked.length >= 4 && !picked.some((m) => isGrowing(m.talent))) {
+    const incoming = pool
       .filter((p) => !picked.some((m) => m.employee.id === p.employee.id))
-      .filter((p) => classifyTalent(p.employee).type === 'Developing Talent')
-      .sort((a, b) => b.fit.total - a.fit.total)
-    const incoming = candidatesForSwap[0]
-    if (incoming) {
-      const outgoing = [...picked].sort((a, b) => a.fit.total - b.fit.total)[0]
-      // Never drop somebody who is the only cover for a required skill.
-      const outgoingIsLoadBearing = outgoing.covers.some(
-        (skillId) => !picked.some((m) => m !== outgoing && m.covers.includes(skillId)),
+      .filter((p) => isGrowing(classifyTalent(p.employee)))
+      .sort((a, b) => b.fit.total - a.fit.total)[0]
+    // The weakest fit leaves, skipping anyone who is the only cover for a required skill.
+    const outgoing = [...picked]
+      .sort((a, b) => a.fit.total - b.fit.total)
+      .find((candidate) =>
+        candidate.covers.every((skillId) =>
+          picked.some((m) => m !== candidate && m.covers.includes(skillId)),
+        ),
       )
-      if (!outgoingIsLoadBearing) {
-        const index = picked.indexOf(outgoing)
-        picked[index] = {
-          employee: incoming.employee,
-          fit: incoming.fit,
-          talent: classifyTalent(incoming.employee),
-          covers: [],
-          reason: msg('team.reason.swap', { size: picked.length }),
-          workloadRisk: incoming.employee.workload > 90,
-        }
-        swap = {
+    if (incoming && outgoing) {
+      picked[picked.indexOf(outgoing)] = {
+        employee: incoming.employee,
+        fit: incoming.fit,
+        talent: classifyTalent(incoming.employee),
+        covers: [],
+        reason: msg('team.reason.swap', { size: picked.length }),
+        workloadRisk: incoming.employee.workload > 90,
+      }
+      swap = {
+        swappedOutId: outgoing.employee.id,
+        swappedInId: incoming.employee.id,
+        reason: msg('team.swap.reason', {
           swappedOutId: outgoing.employee.id,
           swappedInId: incoming.employee.id,
-          reason: msg('team.swap.reason', {
-            swappedOutId: outgoing.employee.id,
-            swappedInId: incoming.employee.id,
-            fit: outgoing.fit.total.toFixed(1),
-          }),
-        }
-        steps.push(swap.reason)
+          fit: outgoing.fit.total.toFixed(1),
+        }),
       }
+      steps.push(swap.reason)
+    } else {
+      steps.push(msg('team.step.noDeveloping'))
     }
   }
 
@@ -776,7 +794,8 @@ export function calcPromotionReadiness(employee: Employee): PromotionReadinessRe
     },
   ]
 
-  const score = round2(components.reduce((sum, c) => sum + c.earned, 0) / 100)
+  // Kept to the same precision as the parts, so the total always adds up on screen.
+  const score = round1(components.reduce((sum, c) => sum + c.earned, 0)) / 100
 
   return {
     employeeId: employee.id,
@@ -799,6 +818,8 @@ export function calcPromotionReadiness(employee: Employee): PromotionReadinessRe
 export interface DemandSource {
   kind: 'job' | 'project'
   name: string
+  /** The level this source asks for. */
+  level: number
 }
 
 export interface SkillDemand {
@@ -823,19 +844,20 @@ export function skillDemand(
     if (!existing) demand.set(skillId, { level, sources: [source] })
     else {
       existing.level = Math.max(existing.level, level)
-      if (!existing.sources.some((s) => s.kind === source.kind && s.name === source.name)) {
-        existing.sources.push(source)
-      }
+      const same = existing.sources.find((s) => s.kind === source.kind && s.name === source.name)
+      if (!same) existing.sources.push(source)
+      else same.level = Math.max(same.level, source.level)
     }
   }
   for (const job of jobs) {
-    const source: DemandSource = { kind: 'job', name: job.title }
-    for (const r of job.requiredSkills) add(r.skillId, r.level, source)
-    for (const r of job.preferredSkills) add(r.skillId, r.level, source)
+    for (const r of [...job.requiredSkills, ...job.preferredSkills]) {
+      add(r.skillId, r.level, { kind: 'job', name: job.title, level: r.level })
+    }
   }
   for (const project of projects) {
-    const source: DemandSource = { kind: 'project', name: project.name }
-    for (const r of project.requiredSkills) add(r.skillId, r.level, source)
+    for (const r of project.requiredSkills) {
+      add(r.skillId, r.level, { kind: 'project', name: project.name, level: r.level })
+    }
   }
 
   return [...demand.entries()]
@@ -895,6 +917,15 @@ export interface WorkforceHealth {
  *
  * The two sets cannot intersect: critical means zero owners, at-risk means one.
  */
+/** How senior a job title reads. Used so a move down is never called mobility. */
+export function seniorityOf(title: string): number {
+  if (/Head|Director/.test(title)) return 4
+  if (/Lead|Manager/.test(title)) return 3
+  if (/Senior/.test(title)) return 2
+  if (/Intern|Junior|Assistant/.test(title)) return 0
+  return 1
+}
+
 export function calcWorkforceHealth(employees: Employee[] = EMPLOYEES): WorkforceHealth {
   const demand = skillDemand(employees)
   const criticalSkillGaps = demand.filter((d) => d.meetingCount === 0)
@@ -940,7 +971,9 @@ export function calcWorkforceHealth(employees: Employee[] = EMPLOYEES): Workforc
   // level or more does not count as somewhere to move.
   const internalMobility = employees
     .map((employee) => {
-      const options = ROLES.filter((role) => role.title !== employee.title)
+      const options = ROLES.filter(
+        (role) => role.title !== employee.title && seniorityOf(role.title) >= seniorityOf(employee.title),
+      )
         .map((role) => {
           const gap = calcSkillGap(employee, role)
           const surplus =
@@ -1113,7 +1146,8 @@ export interface LearningOutcome {
 
 /** §10.9 — a move smaller than 0.3 has not produced anything measurable yet. */
 export function calcLearningOutcome(before: number, after: number): LearningOutcome {
-  const delta = round1(after - before)
+  // Two decimals, because levels move in steps of 0.05.
+  const delta = round2(after - before)
   const lowOutcomeFlag = delta < LOW_OUTCOME_DELTA
   return {
     before,
@@ -1121,8 +1155,8 @@ export function calcLearningOutcome(before: number, after: number): LearningOutc
     delta,
     lowOutcomeFlag,
     message: lowOutcomeFlag
-      ? msg('outcome.low', { delta: delta.toFixed(1) })
-      : msg('outcome.ok', { delta: delta.toFixed(1) }),
+      ? msg('outcome.low', { delta: delta.toFixed(2) })
+      : msg('outcome.ok', { delta: delta.toFixed(2) }),
   }
 }
 
@@ -1317,6 +1351,8 @@ export type InsightPayload =
       requiredLevel: number
       sources: DemandSource[]
       headcount: number
+      /** True when only part of the organisation was counted. */
+      team: boolean
     }
   | {
       kind: 'at-risk-skill'
@@ -1328,6 +1364,7 @@ export type InsightPayload =
       secondBestId: string | null
       secondBestLevel: number
       urgent: boolean
+      team: boolean
     }
   | {
       kind: 'workload-risk'
@@ -1381,6 +1418,7 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
         requiredLevel: gap.requiredLevel,
         sources: gap.sources,
         headcount: employees.length,
+        team: employees.length < EMPLOYEES.length,
       },
     })
   }
@@ -1401,6 +1439,7 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
         secondBestId: risk.secondBestId,
         secondBestLevel: risk.secondBestLevel,
         urgent: risk.urgent,
+        team: employees.length < EMPLOYEES.length,
       },
     })
   }
@@ -1455,6 +1494,8 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
     })
   }
 
-  const order: Record<InsightSeverity, number> = { critical: 0, warn: 1, opportunity: 2 }
-  return insights.sort((a, b) => order[a.severity] - order[b.severity])
+  const order: Record<InsightSeverity, number> = { critical: 0, warn: 2, opportunity: 4 }
+  const rank = (i: Insight) =>
+    order[i.severity] - (i.payload.kind === 'at-risk-skill' && i.payload.urgent ? 1 : 0)
+  return insights.sort((a, b) => rank(a) - rank(b))
 }

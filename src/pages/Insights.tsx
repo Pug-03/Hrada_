@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/Card'
 import { NumericText } from '@/components/ui/NumericText'
 import { useI18n, type TranslationKey } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
-import { insightScope, visibleEmployees, type Session } from '@/lib/permissions'
+import { canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
 import { generateInsights, OWNERSHIP_BAR, type Insight, type InsightKind } from '@/lib/scoring'
 import { useSession } from '@/store/session'
 
@@ -152,6 +152,7 @@ export function InsightGroup({
 
 function InsightCard({ insight }: { insight: Insight }) {
   const [open, setOpen] = useState(false)
+  const session = useSession() as unknown as Session
   const reduced = useReducedMotion()
   const { t, locale } = useI18n()
   const rendered = renderInsight(insight, t, locale)
@@ -213,9 +214,11 @@ function InsightCard({ insight }: { insight: Insight }) {
                     <NumericText>{rendered.formula}</NumericText>
                   </p>
                 </div>
-                <Link to={insight.to}>
-                  <Button variant="primary">{rendered.actionLabel}</Button>
-                </Link>
+                {canOpenPath(session, insight.to) ? (
+                  <Link to={insight.to}>
+                    <Button variant="primary">{rendered.actionLabel}</Button>
+                  </Link>
+                ) : null}
               </div>
             </motion.div>
           ) : null}

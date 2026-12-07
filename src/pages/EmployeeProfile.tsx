@@ -29,7 +29,7 @@ import {
   calcPromotionReadiness,
   calcSkillGap,
   classifyTalent,
-  targetRoleOf,
+  radarAxes, targetRoleOf,
 } from '@/lib/scoring'
 import { seriesPalette, talentColor } from '@/lib/theme'
 import { useSession } from '@/store/session'
@@ -96,10 +96,10 @@ export default function EmployeeProfile() {
   const role = targetRoleOf(employee)
   const requiredById = new Map(role.requiredSkills.map((r) => [r.skillId, r.level]))
   const sortedSkills = [...employee.skills].sort((a, b) => b.level - a.level)
-  const radarData = sortedSkills.slice(0, 8).map((s) => ({
-    skill: skillName(s.skillId),
-    level: s.level,
-    required: requiredById.get(s.skillId),
+  const radarData = radarAxes(employee, role).map((axis) => ({
+    skill: skillName(axis.skillId),
+    level: axis.level,
+    required: axis.required,
   }))
 
   return (

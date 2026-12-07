@@ -45,6 +45,11 @@ export function canOpen(session: Session, screen: Screen): boolean {
   return SCREEN_ACCESS[screen].includes(session.role)
 }
 
+/** Whether a link to `path` would reach its screen rather than the refusal page. */
+export function canOpenPath(session: Session, path: string): boolean {
+  return canOpen(session, path.split('/')[1] as Screen)
+}
+
 /**
  * Why a screen was refused — shown on the not-authorized page.
  *

@@ -102,8 +102,8 @@ export const th: Record<TranslationKey, string> = {
   'dashboard.kpi.mobility.explain': 'สัดส่วนคนที่ผ่านเกณฑ์อย่างน้อย 70% ของอีกตำแหน่งหนึ่งในองค์กรอยู่แล้ว',
   'dashboard.constellation.hint':
     'คนหนึ่งคน = จุดหนึ่งจุด · มี skill ร่วมกันตั้งแต่ 3.0 จึงมีเส้นเชื่อม · กดที่จุดเพื่อเปิดโปรไฟล์',
-  'dashboard.coverage.title': 'Skill Coverage by department',
-  'dashboard.coverage.hint': 'สัดส่วน skill ที่งานต้องการ แล้วแผนกนั้นมีคนทำได้',
+  'dashboard.coverage.title': 'ทักษะที่แต่ละแผนกทำได้',
+  'dashboard.coverage.hint': 'สัดส่วน skill ที่งานต้องการ ซึ่งแผนกนั้นมีคนถึงระดับอย่างน้อย 1 คน',
   'dashboard.insights.title': 'AI Insights',
   'dashboard.insights.hint': 'สร้างจากข้อมูลจริงในระบบ กดดูที่มาได้ทุกข้อ',
   'dashboard.insights.empty': 'ยังไม่มีข้อสังเกตในขอบเขตข้อมูลนี้',
@@ -377,7 +377,7 @@ export const th: Record<TranslationKey, string> = {
 
   'insight.critical.title': 'ไม่มีใครทำ {skill} ได้ถึงระดับที่งานที่รับปากไว้ต้องการ',
   'insight.critical.computed':
-    '{sources} ต้องการระดับ {level} แต่ในองค์กร {headcount} คน ไม่มีใครถึงเกณฑ์นี้',
+    '{sources} ต้องการถึงระดับ {level} แต่ในองค์กร {headcount} คน ไม่มีใครถึงเกณฑ์นี้',
   'insight.critical.formula':
     'Critical Skill Gap = skill ที่มีงานเปิดรับหรือโครงการต้องการ และมีคนถึงเกณฑ์ 0 คน',
   'insight.critical.action': 'ดูตำแหน่งที่เปิดรับ',
@@ -402,6 +402,10 @@ export const th: Record<TranslationKey, string> = {
     'Promotion Readiness = (skill ที่ผ่านเกณฑ์ × 0.7) + (performance/5 × 0.2) + (min(ปีในตำแหน่ง/3, 1) × 0.1)',
   'insight.promotion.action': 'ดูโปรไฟล์',
 
+  'team.step.noDeveloping': 'ทีมนี้ยังไม่มีคนที่กำลังเติบโต (Developing Talent) เพราะสลับไม่ได้โดยไม่ทำให้ทักษะที่ต้องใช้หายไป',
+  'insight.critical.titleTeam': 'ในทีมของคุณยังไม่มีใครทำ {skill} ได้ถึงระดับที่งานต้องการ',
+  'insight.critical.computedTeam': '{sources} ต้องการถึงระดับ {level} แต่ในทีม {headcount} คน ยังไม่มีใครถึง',
+  'insight.atRisk.computedAloneTeam': '{owner} อยู่ที่ {level} และไม่มีคนอื่นในทีมที่ทำ skill นี้ได้เลย',
   'source.job': 'ตำแหน่งเปิดรับ: {name}',
   'source.project': 'โครงการ: {name}',
 

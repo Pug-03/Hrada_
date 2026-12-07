@@ -213,6 +213,7 @@ describe('Insights grouping (§11 Screen 8)', () => {
         secondBestId: 'emp-11',
         secondBestLevel: 3.4 - i * 0.1,
         urgent: false,
+        team: false,
       },
     }))
     const group = { kind: 'at-risk-skill' as const, titleKey: 'insights.group.atRisk' as const, hintKey: 'insights.group.atRisk.hint' as const, cap: 5, capNoteKey: 'insights.group.atRisk.note' as const }

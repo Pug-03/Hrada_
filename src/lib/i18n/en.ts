@@ -102,8 +102,8 @@ export const en = {
     'The share of people who already meet at least 70% of another role in the organisation',
   'dashboard.constellation.hint':
     'One person = one dot · a line wherever two people share a skill at 3.0 or above · click a dot to open the profile',
-  'dashboard.coverage.title': 'Skill Coverage by department',
-  'dashboard.coverage.hint': 'The share of skills the work needs that this department can cover',
+  'dashboard.coverage.title': 'Skills each department can do',
+  'dashboard.coverage.hint': 'Share of the skills the work needs where this department has at least 1 person at the level',
   'dashboard.insights.title': 'AI Insights',
   'dashboard.insights.hint': 'Built from real data — every one can be opened to show its source',
   'dashboard.insights.empty': 'Nothing to flag within this scope',
@@ -402,7 +402,7 @@ export const en = {
   // ── scoring: insights ────────────────────────────────────────────────────
   'insight.critical.title': 'Nobody can do {skill} at the level the committed work needs',
   'insight.critical.computed':
-    '{sources} need level {level}, and of {headcount} people in the organisation nobody reaches it',
+    '{sources} need up to level {level}, and of {headcount} people in the organisation nobody reaches it',
   'insight.critical.formula':
     'Critical Skill Gap = a skill an open job or active project needs, with 0 people at the bar',
   'insight.critical.action': 'See open roles',
@@ -427,6 +427,10 @@ export const en = {
     'Promotion Readiness = (skills met × 0.7) + (performance/5 × 0.2) + (min(years in role/3, 1) × 0.1)',
   'insight.promotion.action': 'Open the profile',
 
+  'team.step.noDeveloping': 'Nobody Developing is on this team: no swap was possible without losing a required skill',
+  'insight.critical.titleTeam': 'Nobody in your team can do {skill} at the level the work needs',
+  'insight.critical.computedTeam': '{sources} need up to level {level}, and of {headcount} people in your team nobody reaches it',
+  'insight.atRisk.computedAloneTeam': '{owner} is at {level}, and nobody else in your team can do this skill at all',
   'source.job': 'Open role: {name}',
   'source.project': 'Project: {name}',
 
