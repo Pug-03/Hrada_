@@ -26,7 +26,7 @@ export function Num({
   const animated = useCountUp(value)
   const shown = animate ? animated : value
   return (
-    <span className={cn('num', className)}>
+    <span className={cn('num font-semibold', className)}>
       {prefix}
       {shown.toFixed(decimals)}
       {suffix}

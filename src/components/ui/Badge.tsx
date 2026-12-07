@@ -10,7 +10,7 @@ const tones: Record<Tone, string> = {
   signal: 'bg-signal/14 text-sky',
   warn: 'bg-warn/12 text-warn',
   critical: 'bg-critical/12 text-critical',
-  muted: 'bg-transparent text-haze ring-1 ring-inset ring-line',
+  muted: 'bg-panel-raised text-haze',
 }
 
 export function Badge({

@@ -62,13 +62,13 @@ export default function Tracking() {
         </div>
         <div className="flex items-center gap-2">
           {employees.length > 1 ? (
-            <div className="flex rounded-lg border border-line bg-panel p-0.5">
+            <div className="flex rounded-full bg-panel p-1">
               {(['individual', 'team'] as Mode[]).map((option) => (
                 <button
                   key={option}
                   onClick={() => setMode(option)}
-                  className={`pointer-coarse:min-h-11 rounded-md px-3 py-1.5 text-small transition-colors duration-150 ${
-                    mode === option ? 'bg-signal/20 text-text' : 'text-haze hover:text-text'
+                  className={`pointer-coarse:min-h-11 rounded-full px-4 py-1.5 text-small font-semibold transition-colors duration-150 ${
+                    mode === option ? 'bg-lime text-on-lime' : 'text-haze hover:text-text'
                   }`}
                 >
                   {option === 'individual' ? t('tracking.individual') : t('tracking.team')}
@@ -477,11 +477,11 @@ function Kpi({
   note: string
 }) {
   return (
-    <div className="rounded-2xl bg-panel-raised px-3.5 py-3">
-      <p className="text-micro text-haze">
+    <div className="rounded-2xl bg-panel-raised px-4 py-4">
+      <p className="text-small font-semibold">
         <NumericText>{label}</NumericText>
       </p>
-      <Num value={value} decimals={0} suffix={suffix} className="mt-1 text-section text-sky" />
+      <Num value={value} decimals={0} suffix={suffix} className="mt-1 block text-title leading-[1.15] text-sky" />
       <p className="mt-1 text-micro leading-relaxed text-haze">
         <NumericText>{note}</NumericText>
       </p>

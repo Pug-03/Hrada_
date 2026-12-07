@@ -18,10 +18,10 @@ import {
 
 import { colors, withAlpha } from '@/lib/theme'
 
-const axis = { stroke: colors.haze, fontSize: 11, tickLine: false }
-/** §14.8 — numeric ticks take the mono face; categorical ones stay in the body face. */
-const numericTick = { fill: colors.haze, fontSize: 11, fontFamily: 'var(--font-mono)' }
-const categoricalTick = { fill: colors.haze, fontSize: 11 }
+const axis = { stroke: colors.haze, fontSize: 13, tickLine: false }
+/** Large enough to read across a booth; numeric ticks keep figures of one width. */
+const numericTick = { fill: colors.haze, fontSize: 13, fontVariantNumeric: 'tabular-nums' }
+const categoricalTick = { fill: colors.haze, fontSize: 13 }
 const gridProps = { stroke: colors.line, strokeDasharray: '3 3', vertical: false }
 
 /**
@@ -134,7 +134,7 @@ export function SkillHistoryLineChart({
             name={s.name}
             stroke={s.color}
             strokeWidth={2}
-            dot={{ r: 2.5, strokeWidth: 0 }}
+            dot={{ r: 3, fill: s.color, strokeWidth: 0 }}
             // Recharts rings the active dot in white by default.
             activeDot={{ r: 4, stroke: colors.panel, strokeWidth: 2 }}
             isAnimationActive={!reduced}
@@ -161,10 +161,10 @@ export function SkillRadarChart({
     <ResponsiveContainer width="100%" height={280}>
       <RadarChart data={data} outerRadius="62%">
         <PolarGrid stroke={colors.line} />
-        <PolarAngleAxis dataKey="skill" tick={{ ...categoricalTick, fontSize: 10 }} />
+        <PolarAngleAxis dataKey="skill" tick={{ ...categoricalTick, fontSize: 12 }} />
         <PolarRadiusAxis
           domain={[0, 5]}
-          tick={{ ...numericTick, fontSize: 9 }}
+          tick={{ ...numericTick, fontSize: 11 }}
           axisLine={false}
         />
         <ChartTooltip cursor={false} />

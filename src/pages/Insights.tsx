@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { NumericText } from '@/components/ui/NumericText'
 import { useI18n, type TranslationKey } from '@/lib/i18n'
@@ -169,10 +168,8 @@ function InsightCard({ insight }: { insight: Insight }) {
         tone="flat"
         className={
           insight.severity === 'critical'
-            ? 'border-critical/40'
-            : insight.severity === 'warn'
-              ? 'border-warn/30'
-              : ''
+            ? 'ring-2 ring-critical/40 ring-inset'
+            : ''
         }
       >
         <button
@@ -181,7 +178,7 @@ function InsightCard({ insight }: { insight: Insight }) {
           aria-expanded={open}
         >
           <div className="min-w-0">
-            <p className="text-body leading-relaxed">
+            <p className="text-body leading-snug font-semibold">
               <NumericText>{rendered.title}</NumericText>
             </p>
             <p className="mt-1 text-micro text-haze">{t('insights.expandHint')}</p>
@@ -203,8 +200,15 @@ function InsightCard({ insight }: { insight: Insight }) {
                   </p>
                 </div>
                 {canOpenPath(session, insight.to) ? (
-                  <Link to={insight.to}>
-                    <Button variant="primary">{rendered.actionLabel}</Button>
+                  <Link
+                    to={insight.to}
+                    className={`inline-flex min-h-11 items-center rounded-full px-5 text-small font-semibold transition-colors duration-150 ${
+                      insight.severity === 'critical'
+                        ? 'bg-signal text-on-signal hover:bg-signal/88'
+                        : 'bg-panel-raised text-text hover:bg-line'
+                    }`}
+                  >
+                    {rendered.actionLabel}
                   </Link>
                 ) : null}
         </div>

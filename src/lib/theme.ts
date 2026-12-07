@@ -37,14 +37,14 @@ export const palettes = {
     panel: '#14201B',
     'panel-raised': '#1B2A23',
     line: '#2A3A32',
-    signal: '#6FD3A8',
-    'on-signal': '#0C1411',
+    signal: '#D7F25A',
+    'on-signal': '#10231C',
     sky: '#7FDDB4',
     haze: '#9DB3A9',
     text: '#E8F1EC',
     warn: '#F2B053',
     critical: '#FF8F86',
-    brand: '#0F4A36',
+    brand: '#12302A',
     'on-brand': '#FFFFFF',
     'brand-muted': '#CFE3D9',
     lime: '#D7F25A',
@@ -135,5 +135,5 @@ export const talentColor = {
   'Developing Talent': colors.haze,
 } as const
 
-/** Multi-series charts cycle the palette, never a new colour. */
-export const seriesPalette = [colors.sky, colors.signal, colors.haze] as const
+/** Multi-series charts: brand green first, then two department hues that differ in lightness. */
+export const seriesPalette = [colors.signal, 'var(--color-dept-1)', 'var(--color-dept-2)'] as const
