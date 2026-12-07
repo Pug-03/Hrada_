@@ -75,6 +75,9 @@ export default function Dashboard() {
       decimals: 0,
       tone: health.atRiskSkills.length > 0 ? 'warn' : undefined,
       explain: t('dashboard.kpi.atRisk.explain', { bar: OWNERSHIP_BAR.toFixed(1) }),
+      note: t('dashboard.kpi.atRisk.urgent', {
+        count: health.atRiskSkills.filter((s) => s.urgent).length,
+      }),
     },
     {
       label: t('dashboard.kpi.mobility'),
@@ -107,8 +110,8 @@ export default function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: reduced ? 0 : i * 0.045, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Tooltip content={<NumericText>{kpi.explain}</NumericText>} className="w-full">
-              <Card className="w-full px-4 py-3.5 text-left" tone="flat">
+            <Tooltip content={<NumericText>{kpi.explain}</NumericText>} className="h-full w-full">
+              <Card className="h-full w-full px-4 py-3.5 text-left" tone="flat">
                 <p className="text-micro text-haze">{kpi.label}</p>
                 <p
                   className={
@@ -127,6 +130,11 @@ export default function Dashboard() {
                     className="text-display leading-none font-medium"
                   />
                 </p>
+                {kpi.note ? (
+                  <p className="mt-1 text-micro text-haze">
+                    <NumericText>{kpi.note}</NumericText>
+                  </p>
+                ) : null}
               </Card>
             </Tooltip>
           </motion.div>

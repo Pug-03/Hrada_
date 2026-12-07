@@ -861,6 +861,8 @@ export interface AtRiskSkill {
   /** Best level held by anybody else — how thin the bench is. */
   secondBestLevel: number
   secondBestId: string | null
+  /** Committed work needs this skill and at most one person is at the level it asks for. */
+  urgent: boolean
 }
 
 export interface WorkforceHealth {
@@ -914,6 +916,7 @@ export function calcWorkforceHealth(employees: Employee[] = EMPLOYEES): Workforc
       ownerLevel: skillLevelOf(owner, skill.id),
       secondBestLevel: bench ? skillLevelOf(bench, skill.id) : 0,
       secondBestId: bench ? bench.id : null,
+      urgent: demand.some((d) => d.skillId === skill.id && d.meetingCount <= 1),
     }
   })
     .filter((s): s is AtRiskSkill => s !== null)
@@ -1324,6 +1327,7 @@ export type InsightPayload =
       ownerLevel: number
       secondBestId: string | null
       secondBestLevel: number
+      urgent: boolean
     }
   | {
       kind: 'workload-risk'
@@ -1396,6 +1400,7 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
         ownerLevel: risk.ownerLevel,
         secondBestId: risk.secondBestId,
         secondBestLevel: risk.secondBestLevel,
+        urgent: risk.urgent,
       },
     })
   }

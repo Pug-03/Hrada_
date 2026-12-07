@@ -15,6 +15,9 @@ export const th: Record<TranslationKey, string> = {
   'app.tagline': 'Put the Right Person in the Right Job and Grow the Right Skills',
   'app.principle': 'HRADA วิเคราะห์ เสนอแนะ และอธิบายเหตุผล — คนเป็นผู้ตัดสินใจเสมอ',
   'app.headcount': '{count} คน',
+  'error.page.title': 'แสดงหน้านี้ไม่ได้',
+  'error.page.body': 'เกิดข้อผิดพลาดระหว่างแสดงหน้า ลองโหลดใหม่ หรือกลับไปหน้าหลักของบทบาทนี้',
+  'error.page.reload': 'โหลดใหม่',
   'chart.loadError': 'โหลดกราฟไม่สำเร็จ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง',
   'app.openMenu': 'เปิดเมนู',
   'app.closeMenu': 'ปิดเมนู',
@@ -91,6 +94,7 @@ export const th: Record<TranslationKey, string> = {
     'skill ที่มีงานรออยู่จริง แต่ไม่มีใครในองค์กรทำได้ถึงระดับที่งานนั้นต้องการ',
   'dashboard.kpi.highPotential': 'High Potential',
   'dashboard.kpi.highPotential.explain': 'คนที่ Promotion Readiness ตั้งแต่ 75% ขึ้นไป',
+  'dashboard.kpi.atRisk.urgent': 'ด่วน {count}',
   'dashboard.kpi.atRisk': 'At-Risk Skills',
   'dashboard.kpi.atRisk.explain':
     'skill ที่มีคนเดียวในองค์กรทำได้ถึงระดับ {bar} — ถ้าคนนั้นไม่อยู่ งานจะสะดุดทันที',
@@ -302,7 +306,9 @@ export const th: Record<TranslationKey, string> = {
   'insights.hint': 'ทุกข้อกดดูได้ว่าคำนวณจากอะไรและใช้สูตรไหน',
   'insights.group.critical': 'ต้องแก้ก่อน',
   'insights.group.critical.hint': 'มีงานที่รับปากไว้แล้ว แต่ไม่มีใครทำได้ถึงระดับที่ต้องการ',
-  'insights.group.atRisk': 'พึ่งคนคนเดียวอยู่',
+  'insights.group.atRiskUrgent': 'ด่วน: พึ่งคนเดียว และมีงานรออยู่',
+  'insights.group.atRiskUrgent.hint': 'มีตำแหน่งที่เปิดรับหรือโปรเจคที่ต้องใช้ skill นี้ และมีคนถึงระดับที่งานต้องการไม่เกินหนึ่งคน',
+  'insights.group.atRisk': 'เฝ้าระวัง: พึ่งคนคนเดียวอยู่',
   'insights.group.atRisk.hint': 'มีคนเดียวในองค์กรที่ทำ skill นี้ได้ถึงระดับ {bar}',
   'insights.group.atRisk.note':
     'เรียงจากคนสำรองที่อ่อนที่สุดก่อน — ข้อบนสุดคือ skill ที่คนถัดไปห่างจากเจ้าของ skill มากที่สุด',
@@ -377,7 +383,7 @@ export const th: Record<TranslationKey, string> = {
   'insight.atRisk.title': '{skill} มีคนเดียวที่ถึงระดับ {bar}',
   'insight.atRisk.computed': '{owner} อยู่ที่ {level} คนถัดไปคือ {second} ที่ {secondLevel}',
   'insight.atRisk.computedAlone': '{owner} อยู่ที่ {level} และไม่มีคนอื่นในองค์กรที่ทำ skill นี้ได้เลย',
-  'insight.atRisk.formula': 'At-Risk Skill = skill ที่มีคนถึงระดับ {bar} เพียง 1 คน',
+  'insight.atRisk.formula': 'At-Risk Skill = skill ที่มีคนถึงระดับ {bar} เพียง 1 คน ถือว่าด่วนเมื่อมีงานต้องใช้ และมีคนถึงระดับที่งานต้องการไม่เกิน 1 คน',
   'insight.atRisk.action': 'สร้าง Learning Path ให้คนสำรอง',
   'insight.workload.title': '{employee} รับงานอยู่ {workload}% และเป็นคนที่ผลงานสูง',
   'insight.workload.computed':

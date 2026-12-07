@@ -12,6 +12,9 @@ export const en = {
   'app.tagline': 'Put the Right Person in the Right Job and Grow the Right Skills',
   'app.principle': 'HRADA analyses, recommends and explains its reasoning — a person always decides',
   'app.headcount': '{count} people',
+  'error.page.title': 'This screen could not be shown',
+  'error.page.body': 'Something went wrong while drawing it. Reload to try again, or go back to your home screen.',
+  'error.page.reload': 'Reload',
   'chart.loadError': 'Could not load the chart. Reload the page to try again.',
   'app.openMenu': 'Open menu',
   'app.closeMenu': 'Close menu',
@@ -90,6 +93,7 @@ export const en = {
     'Skills with real work waiting on them that nobody in the organisation can do at the level that work needs',
   'dashboard.kpi.highPotential': 'High Potential',
   'dashboard.kpi.highPotential.explain': 'People at 75% Promotion Readiness or above',
+  'dashboard.kpi.atRisk.urgent': '{count} urgent',
   'dashboard.kpi.atRisk': 'At-Risk Skills',
   'dashboard.kpi.atRisk.explain':
     'Skills only one person in the organisation can do at level {bar} — if that person is away, the work stops',
@@ -317,7 +321,9 @@ export const en = {
   'insights.group.critical': 'Fix first',
   'insights.group.critical.hint':
     'Work already committed to, that nobody can deliver at the level required',
-  'insights.group.atRisk': 'One person deep',
+  'insights.group.atRiskUrgent': 'Urgent: one person deep, with work waiting',
+  'insights.group.atRiskUrgent.hint': 'An open job or active project needs this skill, and at most one person is at the level it asks for',
+  'insights.group.atRisk': 'Watch: one person deep',
   'insights.group.atRisk.hint': 'Only one person in the organisation can do this skill at level {bar}',
   'insights.group.atRisk.note':
     'Thinnest bench first — the top entry is the skill where the next-best person is furthest behind its owner',
@@ -402,7 +408,7 @@ export const en = {
   'insight.atRisk.title': '{skill} has only one person at level {bar}',
   'insight.atRisk.computed': '{owner} is at {level}, and the next person is {second} at {secondLevel}',
   'insight.atRisk.computedAlone': '{owner} is at {level}, and nobody else in the organisation can do this skill at all',
-  'insight.atRisk.formula': 'At-Risk Skill = a skill with exactly 1 person at level {bar}',
+  'insight.atRisk.formula': 'At-Risk Skill = a skill with exactly 1 person at level {bar}. Urgent when an open job or active project needs it and at most 1 person is at the level it asks for',
   'insight.atRisk.action': 'Build a Learning Path for a second person',
   'insight.workload.title': '{employee} is committed at {workload}% and is a strong performer',
   'insight.workload.computed':

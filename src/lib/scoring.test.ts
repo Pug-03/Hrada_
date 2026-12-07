@@ -592,6 +592,26 @@ describe('ownership bar', () => {
   })
 })
 
+describe('at-risk urgency', () => {
+  it('is urgent only when committed work needs the skill and at most one person is up to it', () => {
+    const health = calcWorkforceHealth()
+    const urgent = health.atRiskSkills.filter((s) => s.urgent).map((s) => s.skillId)
+    const expected = health.atRiskSkills
+      .filter((s) => health.demand.some((d) => d.skillId === s.skillId && d.meetingCount <= 1))
+      .map((s) => s.skillId)
+
+    expect(urgent).toEqual(expected)
+    expect([...urgent].sort()).toEqual(['data-analysis', 'digital-marketing', 'sql'])
+  })
+
+  it('carries urgency into the insight', () => {
+    const urgent = generateInsights().filter(
+      (i) => i.payload.kind === 'at-risk-skill' && i.payload.urgent,
+    )
+    expect(urgent).toHaveLength(3)
+  })
+})
+
 describe('at-risk insight completeness', () => {
   it('emits an insight for every at-risk skill, not a trimmed list', () => {
     const health = calcWorkforceHealth()

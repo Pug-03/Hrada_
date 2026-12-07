@@ -29,6 +29,8 @@ const GROUPS: {
   /** Only At-Risk is capped — it is the long group, and it buries the rest. */
   cap?: number
   capNoteKey?: TranslationKey
+  /** Splits At-Risk into what has work waiting on it and what does not. */
+  urgent?: boolean
 }[] = [
   {
     kind: 'critical-skill-gap',
@@ -37,6 +39,15 @@ const GROUPS: {
   },
   {
     kind: 'at-risk-skill',
+    urgent: true,
+    titleKey: 'insights.group.atRiskUrgent',
+    hintKey: 'insights.group.atRiskUrgent.hint',
+    cap: 5,
+    capNoteKey: 'insights.group.atRisk.note',
+  },
+  {
+    kind: 'at-risk-skill',
+    urgent: false,
     titleKey: 'insights.group.atRisk',
     hintKey: 'insights.group.atRisk.hint',
     cap: 5,
@@ -74,9 +85,13 @@ export default function Insights() {
       </div>
 
       {GROUPS.map((group) => {
-        const items = insights.filter((i) => i.kind === group.kind)
+        const items = insights.filter(
+          (i) =>
+            i.kind === group.kind &&
+            (i.payload.kind !== 'at-risk-skill' || i.payload.urgent === group.urgent),
+        )
         if (items.length === 0) return null
-        return <InsightGroup key={group.kind} group={group} items={items} bar={OWNERSHIP_BAR} />
+        return <InsightGroup key={group.titleKey} group={group} items={items} bar={OWNERSHIP_BAR} />
       })}
     </div>
   )
