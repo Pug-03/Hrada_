@@ -197,14 +197,15 @@ not include:
 - Data persistence beyond the current browser (Zustand's `localStorage` persistence covers a
   demo surviving a refresh, nothing more)
 
-The original product specification is kept in `spec/` for reference.
+The original product specification is kept in `spec/` for reference. The significant judgment
+calls made while building, and what was rejected, are recorded in [DECISIONS.md](DECISIONS.md).
 
 ## Live Demo
 
 **https://pug-03.github.io/Hrada_/**
 
 Deployed automatically on every push to `main` via GitHub Actions
-(`.github/workflows/deploy.yml`) using the official `actions/deploy-pages` flow. The app uses
+(`.github/workflows/deploy.yml`), after lint, type-check, tests, and build pass, using the official `actions/deploy-pages` flow. The app uses
 `HashRouter` (URLs like `/Hrada_/#/dashboard`) since GitHub Pages has no server-side rewrite
 rule for a static SPA's clean routes.
 
@@ -214,7 +215,7 @@ rule for a static SPA's clean routes.
 npm test
 ```
 
-293 tests across 17 files, covering:
+298 tests across 18 files, covering:
 
 - **Every scoring function** in `src/lib/scoring.ts` — one describe block per spec section,
   each asserting the actual formula, not just "it runs."
