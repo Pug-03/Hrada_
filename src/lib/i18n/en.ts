@@ -12,6 +12,7 @@ export const en = {
   'app.tagline': 'Put the Right Person in the Right Job and Grow the Right Skills',
   'app.principle': 'HRADA analyses, recommends and explains its reasoning — a person always decides',
   'app.headcount': '{count} people',
+  'chart.loadError': 'Could not load the chart. Reload the page to try again.',
   'app.openMenu': 'Open menu',
   'app.closeMenu': 'Close menu',
   'app.expandNav': 'Expand navigation labels',

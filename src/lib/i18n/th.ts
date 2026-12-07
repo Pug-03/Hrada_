@@ -15,6 +15,7 @@ export const th: Record<TranslationKey, string> = {
   'app.tagline': 'Put the Right Person in the Right Job and Grow the Right Skills',
   'app.principle': 'HRADA วิเคราะห์ เสนอแนะ และอธิบายเหตุผล — คนเป็นผู้ตัดสินใจเสมอ',
   'app.headcount': '{count} คน',
+  'chart.loadError': 'โหลดกราฟไม่สำเร็จ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง',
   'app.openMenu': 'เปิดเมนู',
   'app.closeMenu': 'ปิดเมนู',
   'app.expandNav': 'ขยายป้ายชื่อเมนู',

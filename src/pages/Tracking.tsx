@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import { SkillHistoryLineChart } from '@/components/charts/Charts'
+import { SkillHistoryLineChart } from '@/components/charts/LazyCharts'
 import { EmployeePicker } from '@/components/EmployeePicker'
 import { Badge } from '@/components/ui/Badge'
 import { Card, CardHeader } from '@/components/ui/Card'

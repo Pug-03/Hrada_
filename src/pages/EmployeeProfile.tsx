@@ -3,7 +3,7 @@ import { ChevronDown, Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 
-import { SkillHistoryLineChart, SkillRadarChart } from '@/components/charts/Charts'
+import { SkillHistoryLineChart, SkillRadarChart } from '@/components/charts/LazyCharts'
 import type { DeniedState } from '@/components/DeniedState'
 import { SkillLevelLegend } from '@/components/SkillLevelLegend'
 import { Badge } from '@/components/ui/Badge'

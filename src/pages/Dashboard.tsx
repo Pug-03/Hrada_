@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 
-import { CoverageBarChart } from '@/components/charts/Charts'
+import { CoverageBarChart } from '@/components/charts/LazyCharts'
 import { SkillConstellation } from '@/components/SkillConstellation/SkillConstellation'
 import { Badge } from '@/components/ui/Badge'
 import { Card, CardHeader } from '@/components/ui/Card'

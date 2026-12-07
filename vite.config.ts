@@ -21,9 +21,12 @@ export default defineConfig({
         // them out keeps the app chunk small and cacheable between edits.
         advancedChunks: {
           groups: [
+            // `react` takes priority: a group also pulls in its dependencies, so
+            // without this `charts` captures React and clsx, and the entry chunk
+            // then has to download all of Recharts to get them.
+            { name: 'react', priority: 2, test: /node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|clsx)\// },
             { name: 'charts', test: /node_modules\/(recharts|d3-|victory|internmap|robust-predicates|delaunator)/ },
-            { name: 'motion', test: /node_modules\/(framer-motion|motion-dom|motion-utils)/ },
-            { name: 'react', test: /node_modules\/(react|react-dom|scheduler|react-router)/ },
+            { name: 'motion', priority: 1, test: /node_modules\/(framer-motion|motion-dom|motion-utils)/ },
           ],
         },
       },
