@@ -9,6 +9,8 @@ import { useAnalysis } from '@/hooks/useAnalysis'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/cn'
 
+// HR decisions are persisted by candidate id, so an id must not repeat after a
+// reload resets this counter — hence the timestamp in front of it.
 let nextResumeCandidateId = 1
 
 /**
@@ -41,7 +43,7 @@ export function ResumeDropZone({
       const sample = pickResumeSample(jobId, draw)
       const candidate: Candidate = {
         ...sample,
-        id: `cand-resume-${nextResumeCandidateId++}`,
+        id: `cand-resume-${Date.now()}-${nextResumeCandidateId++}`,
         appliedJobId: jobId,
       }
       onResult(candidate)

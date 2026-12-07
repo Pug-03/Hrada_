@@ -71,4 +71,24 @@ describe('ResumeDropZone', () => {
     await waitFor(() => expect(onResult).toHaveBeenCalledTimes(1), { timeout: 5000 })
     expect(onResult.mock.calls[0][0].appliedJobId).toBe(JOB_ID)
   })
+
+  it('never reuses a candidate id after a reload, so a saved decision cannot carry over', async () => {
+    // HR decisions persist by candidate id. Re-importing the module is what a
+    // page reload does to its module-level state.
+    const idFromFreshPage = async () => {
+      vi.resetModules()
+      const fresh = await import('./ResumeDropZone')
+      const onResult = vi.fn<(c: Candidate) => void>()
+      const { unmount } = render(<fresh.ResumeDropZone jobId={JOB_ID} draw={0} onResult={onResult} />)
+      fireEvent.drop(screen.getAllByRole('button')[0])
+      await waitFor(() => expect(onResult).toHaveBeenCalledTimes(1), { timeout: 5000 })
+      unmount()
+      return onResult.mock.calls[0][0].id
+    }
+
+    const before = await idFromFreshPage()
+    const after = await idFromFreshPage()
+
+    expect(after).not.toBe(before)
+  })
 })
