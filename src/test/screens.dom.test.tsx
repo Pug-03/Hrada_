@@ -168,7 +168,7 @@ describe('signed out', () => {
 
   it('sends a protected route back to the role picker', () => {
     renderAt('/dashboard')
-    expect(screen.getByRole('heading', { name: 'HRADA' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /รู้ว่าคนในองค์กรเก่งอะไร/ })).toBeTruthy()
   })
 })
 

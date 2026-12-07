@@ -25,7 +25,7 @@ afterEach(() => {
 
 function renderEntry() {
   return render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={['/register']}>
       <App />
     </MemoryRouter>,
   )

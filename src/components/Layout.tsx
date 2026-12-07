@@ -1,10 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { navGroupsFor, type Session } from '@/lib/permissions'
 import { useSession } from '@/store/session'
 
+import { DemoControls } from './DemoControls'
+import { Guide } from './Guide'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { BottomNav, NavRail, Sidebar, SubNav } from './nav/Navigation'
 import { PageError } from './PageError'
@@ -37,8 +39,11 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-4 py-2.5 sm:px-6">
-          <span className="text-body font-semibold lg:invisible">HRADA</span>
-          <div className="flex items-center gap-2">
+          <Link to="/" className={`flex min-h-9 items-center text-body font-semibold ${session.role ? 'lg:invisible' : ''}`}>
+            HRADA
+          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {session.role ? <DemoControls /> : null}
             <ThemeSwitcher />
             <LanguageSwitcher />
             {session.role ? <RoleSwitcher /> : null}
@@ -61,6 +66,7 @@ export function Layout() {
       </div>
 
       {session.role ? <BottomNav groups={groups} /> : null}
+      {session.role ? <Guide /> : null}
       <ToastHost />
     </div>
   )

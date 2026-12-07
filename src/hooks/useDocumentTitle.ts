@@ -20,8 +20,10 @@ export function useDocumentTitle() {
 
   const screen = person
     ? name(person)
-    : section === 'not-authorized'
-      ? t('denied.title')
+    : section === 'register'
+      ? t('register.title')
+      : section === 'not-authorized'
+        ? t('denied.title')
       : item
         ? t(item.labelKey)
         : null

@@ -11,6 +11,7 @@ import Insights from '@/pages/Insights'
 import Learning from '@/pages/Learning'
 import NotAuthorized from '@/pages/NotAuthorized'
 import Recruit from '@/pages/Recruit'
+import Register from '@/pages/Register'
 import TeamMatching from '@/pages/TeamMatching'
 import Tracking from '@/pages/Tracking'
 
@@ -26,6 +27,7 @@ export default function App() {
       <Routes location={location} key={location.pathname}>
         <Route element={<Layout />}>
           <Route path="/" element={<Entry />} />
+          <Route path="/register" element={<Register />} />
           <Route path="/not-authorized" element={<NotAuthorized />} />
 
           <Route
