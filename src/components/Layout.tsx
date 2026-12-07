@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import { ORG } from '@/data/employees'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { cn } from '@/lib/cn'
 import { useT } from '@/lib/i18n'
 import { navFor, type Session } from '@/lib/permissions'
@@ -12,7 +13,9 @@ import { useSession } from '@/store/session'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { NavDrawer } from './NavDrawer'
 import { NavRail } from './NavRail'
+import { PageError } from './PageError'
 import { RoleSwitcher } from './RoleSwitcher'
+import { ErrorBoundary } from './ui/ErrorBoundary'
 import { NumericText } from './ui/NumericText'
 import { ToastHost } from './ui/Toast'
 
@@ -33,6 +36,7 @@ export function Layout() {
   const location = useLocation()
   const reduced = useReducedMotion()
   const t = useT()
+  useDocumentTitle()
   const [drawerOpen, setDrawerOpen] = useState(false)
   // Closed on navigation. Adjusted during render rather than in an effect —
   // the React-recommended way to reset state when a prop changes, since it
@@ -108,7 +112,10 @@ export function Layout() {
           transition={{ duration: reduced ? 0.12 : 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto w-full max-w-320 flex-1 px-5 py-6"
         >
-          <Outlet />
+          {/* Inside <main>, which is keyed by path, so moving on clears the error. */}
+          <ErrorBoundary fallback={<PageError />}>
+            <Outlet />
+          </ErrorBoundary>
         </motion.main>
       </div>
 

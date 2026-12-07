@@ -1,5 +1,6 @@
-import { Component, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { useI18n } from '@/lib/i18n'
 
 function LoadError({ height }: { height: number }) {
@@ -11,15 +12,7 @@ function LoadError({ height }: { height: number }) {
   )
 }
 
-/** A failed chunk request would otherwise unmount the whole app. */
-export class ChartBoundary extends Component<{ height: number; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  render() {
-    return this.state.failed ? <LoadError height={this.props.height} /> : this.props.children
-  }
+/** A failed chunk request would otherwise take the whole screen with it. */
+export function ChartBoundary({ height, children }: { height: number; children: ReactNode }) {
+  return <ErrorBoundary fallback={<LoadError height={height} />}>{children}</ErrorBoundary>
 }
