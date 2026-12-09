@@ -34,7 +34,7 @@ export function SideNav({ groups, compact }: { groups: NavGroup[]; compact: bool
     ? { box: '2xl:w-60 2xl:px-4', row: '2xl:min-h-12 2xl:flex-row 2xl:gap-3 2xl:px-4 2xl:text-body', only: '2xl:block', center: '2xl:text-left 2xl:px-4' }
     : { box: 'xl:w-60 xl:px-4', row: 'xl:min-h-12 xl:flex-row xl:gap-3 xl:px-4 xl:text-body', only: 'xl:block', center: 'xl:text-left xl:px-4' }
   return (
-    <div className={cn('sticky top-0 flex h-dvh w-24 shrink-0 flex-col overflow-y-auto px-2 py-4 max-md:hidden', wide.box)}>
+    <div className={cn('sticky top-0 flex h-dvh w-24 shrink-0 flex-col overflow-y-auto px-2 py-4 transition-[width,padding] duration-[360ms] ease-(--ease-out) max-md:hidden', wide.box)}>
       <Link
         to="/"
         className={cn('flex min-h-11 flex-col justify-center rounded-lg text-center text-body font-bold tracking-tight', wide.center)}

@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { useMemo, useState } from 'react'
 
 import { ButtonLink } from '@/components/ui/Button'
+import { cn } from '@/lib/cn'
 import { NumericText } from '@/components/ui/NumericText'
 import { useI18n, type TranslationKey } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
@@ -121,7 +122,8 @@ export function InsightGroup({
       </div>
 
       <div className="min-w-0">
-        <ul className="divide-y divide-line border-y border-line">
+        {/* Rows revealed by "show all" ease in instead of popping. */}
+        <ul className={cn('divide-y divide-line border-y border-line', expanded && '[&>li:nth-child(n+6)]:animate-[rise_240ms_var(--ease-out)]')}>
           {shown.map((insight) => (
             <InsightRow key={insight.id} insight={insight} />
           ))}
