@@ -1,15 +1,11 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronDown } from 'lucide-react'
+import { PageHeader } from '@/components/PageHeader'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
+import { ButtonLink } from '@/components/ui/Button'
 import { NumericText } from '@/components/ui/NumericText'
 import { useI18n, type TranslationKey } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
-import { insightScope, visibleEmployees, type Session } from '@/lib/permissions'
+import { canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
 import { generateInsights, OWNERSHIP_BAR, type Insight, type InsightKind } from '@/lib/scoring'
 import { useSession } from '@/store/session'
 
@@ -29,6 +25,8 @@ const GROUPS: {
   /** Only At-Risk is capped — it is the long group, and it buries the rest. */
   cap?: number
   capNoteKey?: TranslationKey
+  /** Splits At-Risk into what has work waiting on it and what does not. */
+  urgent?: boolean
 }[] = [
   {
     kind: 'critical-skill-gap',
@@ -37,6 +35,15 @@ const GROUPS: {
   },
   {
     kind: 'at-risk-skill',
+    urgent: true,
+    titleKey: 'insights.group.atRiskUrgent',
+    hintKey: 'insights.group.atRiskUrgent.hint',
+    cap: 5,
+    capNoteKey: 'insights.group.atRisk.note',
+  },
+  {
+    kind: 'at-risk-skill',
+    urgent: false,
     titleKey: 'insights.group.atRisk',
     hintKey: 'insights.group.atRisk.hint',
     cap: 5,
@@ -62,21 +69,26 @@ export default function Insights() {
   const scope = insightScope(session)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-14">
       <div>
-        <h1 className="text-title leading-tight font-semibold">{t('nav.insights')}</h1>
-        <p className="mt-1 text-small text-haze">
-          {scope === 'team'
-            ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
-            : t('common.scopeOrg')}{' '}
-          · {t('insights.hint')}
-        </p>
+        <PageHeader
+          title={t('nav.insights')}
+          summary={`${
+            scope === 'team'
+              ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
+              : t('common.scopeOrg')
+          } · ${t('insights.hint')}`}
+        />
       </div>
 
       {GROUPS.map((group) => {
-        const items = insights.filter((i) => i.kind === group.kind)
+        const items = insights.filter(
+          (i) =>
+            i.kind === group.kind &&
+            (i.payload.kind !== 'at-risk-skill' || i.payload.urgent === group.urgent),
+        )
         if (items.length === 0) return null
-        return <InsightGroup key={group.kind} group={group} items={items} bar={OWNERSHIP_BAR} />
+        return <InsightGroup key={group.titleKey} group={group} items={items} bar={OWNERSHIP_BAR} />
       })}
     </div>
   )
@@ -98,114 +110,73 @@ export function InsightGroup({
   const hidden = items.length - shown.length
 
   return (
-    <section>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-section font-semibold">
-          {t(group.titleKey)}
-          <span className="num ml-2 text-small text-haze">{items.length}</span>
+    <section className="grid gap-x-12 gap-y-4 @4xl:grid-cols-[17rem_1fr]">
+      <div className="@4xl:sticky @4xl:top-20 @4xl:self-start">
+        <h2 className="text-title leading-snug font-semibold">
+          {t(group.titleKey)} <span className="num font-normal text-haze">{items.length}</span>
         </h2>
-        <p className="text-micro text-haze">
+        <p className="mt-2 text-small text-haze">
           <NumericText>{t(group.hintKey, { bar: bar.toFixed(1) })}</NumericText>
         </p>
       </div>
 
-      <ul className="mt-3 space-y-2">
-        {shown.map((insight) => (
-          <InsightCard key={insight.id} insight={insight} />
-        ))}
-      </ul>
+      <div className="min-w-0">
+        <ul className="divide-y divide-line border-y border-line">
+          {shown.map((insight) => (
+            <InsightRow key={insight.id} insight={insight} />
+          ))}
+        </ul>
 
-      {hidden > 0 || expanded ? (
-        <button
-          onClick={() => setExpanded((e) => !e)}
-          className="mt-2.5 text-small text-sky transition-colors duration-150 hover:text-text"
-        >
-          <NumericText>
-            {expanded ? t('common.collapse') : t('common.showAll', { count: items.length, hidden })}
-          </NumericText>
-        </button>
-      ) : null}
+        {hidden > 0 || expanded ? (
+          <button
+            onClick={() => setExpanded((e) => !e)}
+            aria-expanded={expanded}
+            className="mt-2 min-h-11 rounded-full text-small font-semibold text-sky hover:underline"
+          >
+            <NumericText>
+              {expanded ? t('common.collapse') : t('common.showAll', { count: items.length, hidden })}
+            </NumericText>
+          </button>
+        ) : null}
 
-      {group.capNoteKey && hidden > 0 ? (
-        <p className="mt-1.5 text-micro leading-relaxed text-haze">
-          <NumericText>{t(group.capNoteKey)}</NumericText>
-        </p>
-      ) : null}
+        {group.capNoteKey && hidden > 0 ? (
+          <p className="text-micro text-haze">
+            <NumericText>{t(group.capNoteKey)}</NumericText>
+          </p>
+        ) : null}
+      </div>
     </section>
   )
 }
 
-function InsightCard({ insight }: { insight: Insight }) {
-  const [open, setOpen] = useState(false)
-  const reduced = useReducedMotion()
+function InsightRow({ insight }: { insight: Insight }) {
+  const session = useSession() as unknown as Session
   const { t, locale } = useI18n()
   const rendered = renderInsight(insight, t, locale)
 
-  const tone =
-    insight.severity === 'critical' ? 'critical' : insight.severity === 'warn' ? 'warn' : 'sky'
-
   return (
-    <li>
-      <Card
-        tone="flat"
-        className={
-          insight.severity === 'critical'
-            ? 'border-critical/40'
-            : insight.severity === 'warn'
-              ? 'border-warn/30'
-              : ''
-        }
-      >
-        <button
-          className="flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-        >
-          <div className="min-w-0">
-            <p className="text-body leading-relaxed">
-              <NumericText>{rendered.title}</NumericText>
-            </p>
-            <p className="mt-1 text-micro text-haze">{t('insights.expandHint')}</p>
-          </div>
-          <span className="flex shrink-0 items-center gap-2">
-            <Badge tone={tone}>{t(`kind.${insight.kind}`)}</Badge>
-            <ChevronDown
-              size={14}
-              className={`text-haze transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
-            />
-          </span>
-        </button>
-
-        <AnimatePresence initial={false}>
-          {open ? (
-            <motion.div
-              initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              animate={reduced ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-              exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={{ duration: reduced ? 0.12 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden"
-            >
-              <div className="space-y-3 border-t border-line/70 px-4 py-3.5">
-                <div>
-                  <p className="text-micro text-haze">{t('insights.computedFrom')}</p>
-                  <p className="mt-1 text-small leading-relaxed">
-                    <NumericText>{rendered.computedFrom}</NumericText>
-                  </p>
-                </div>
-                <div>
-                  <p className="text-micro text-haze">{t('insights.formula')}</p>
-                  <p className="mt-1 text-small leading-relaxed text-haze">
-                    <NumericText>{rendered.formula}</NumericText>
-                  </p>
-                </div>
-                <Link to={insight.to}>
-                  <Button variant="primary">{rendered.actionLabel}</Button>
-                </Link>
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </Card>
+    <li className="py-6">
+      <p className="text-section leading-snug font-semibold">
+        <NumericText>{rendered.title}</NumericText>
+      </p>
+      <p className="mt-1.5 text-body text-haze">
+        <NumericText>{rendered.computedFrom}</NumericText>
+      </p>
+      <div className="mt-4 flex flex-wrap items-start gap-x-5 gap-y-2">
+        {canOpenPath(session, insight.to) ? (
+          <ButtonLink to={insight.to} variant={insight.severity === 'critical' ? 'primary' : 'secondary'}>
+            {rendered.actionLabel}
+          </ButtonLink>
+        ) : null}
+        <details className="group min-w-0 flex-1 basis-60">
+          <summary className="flex min-h-11 w-fit items-center rounded-lg text-small font-semibold text-sky hover:underline">
+            {t('insights.formula')}
+          </summary>
+          <p className="pb-1 text-small text-haze">
+            <NumericText>{rendered.formula}</NumericText>
+          </p>
+        </details>
+      </div>
     </li>
   )
 }

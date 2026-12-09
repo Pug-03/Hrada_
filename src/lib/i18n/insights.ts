@@ -17,9 +17,10 @@ export interface RenderedInsight {
 }
 
 function sourceLabel(t: TFunction, source: DemandSource): string {
-  return source.kind === 'job'
-    ? t('source.job', { name: source.name })
-    : t('source.project', { name: source.name })
+  return t(source.kind === 'job' ? 'source.job' : 'source.project', {
+    name: source.name,
+    level: source.level.toFixed(1),
+  })
 }
 
 export function renderInsight(insight: Insight, t: TFunction, locale: Locale): RenderedInsight {
@@ -29,9 +30,11 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
   switch (payload.kind) {
     case 'critical-skill-gap':
       return {
-        title: t('insight.critical.title', { skill: payload.skillName }),
-        computedFrom: t('insight.critical.computed', {
-          sources: payload.sources.map((s) => sourceLabel(t, s)).join(' and '),
+        title: t(payload.team ? 'insight.critical.titleTeam' : 'insight.critical.title', {
+          skill: payload.skillName,
+        }),
+        computedFrom: t(payload.team ? 'insight.critical.computedTeam' : 'insight.critical.computed', {
+          sources: [...payload.sources].sort((a, b) => b.level - a.level).map((s) => sourceLabel(t, s)).join(t('source.and')),
           level: payload.requiredLevel.toFixed(1),
           headcount: payload.headcount,
         }),
@@ -49,12 +52,14 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
               second: name(payload.secondBestId),
               secondLevel: payload.secondBestLevel.toFixed(1),
             })
-          : t('insight.atRisk.computedAlone', {
+          : t(payload.team ? 'insight.atRisk.computedAloneTeam' : 'insight.atRisk.computedAlone', {
               owner: name(payload.ownerId),
               level: payload.ownerLevel.toFixed(1),
             }),
         formula: t('insight.atRisk.formula', { bar: payload.bar.toFixed(1) }),
-        actionLabel: t('insight.atRisk.action'),
+        actionLabel: payload.growId
+          ? t('ask.link.plan', { name: name(payload.growId) })
+          : t('insight.atRisk.action'),
       }
 
     case 'workload-risk':
@@ -89,11 +94,8 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
           percent: payload.percent,
           role: payload.roleTitle,
         }),
-        // Component labels (Required skills met, Performance, Time in role) are
-        // scoring terminology, kept in English in both locales the same way the
-        // spec keeps Skill Gap, Match Score and the rest untranslated (§6).
         computedFrom: payload.components
-          .map((c) => `${c.label} ${c.earned}/${c.weight}`)
+          .map((c) => `${t(`score.${c.key}`)} ${c.earned}/${c.weight}`)
           .join(' · '),
         formula: t('insight.promotion.formula'),
         actionLabel: t('insight.promotion.action'),

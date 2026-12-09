@@ -1,167 +1,193 @@
-@import '@fontsource/ibm-plex-sans-thai/400.css';
-@import '@fontsource/ibm-plex-sans-thai/600.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource-variable/anuphan';
 @import 'tailwindcss';
 
-/*
- * A coarse (touch/stylus) primary pointer — capability, not viewport width, so
- * a touch-enabled laptop with a mouse plugged in still gets the mouse-sized
- * targets. Used to grow tap targets toward the ~44px floor without changing
- * the compact desktop density §3 relies on everywhere else.
- */
+/* Touch is a capability, not a width: a touch laptop with a mouse keeps mouse-sized targets. */
 @custom-variant pointer-coarse (@media (pointer: coarse));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * HRADA design tokens — §3.1 of the spec.
- *
- * The palette is closed: if a colour is not in this block it does not belong
- * in the product. `sky` in particular is not decoration — it is the signal
- * that says "a scoring function produced this number". See src/lib/theme.ts.
+ * The palette is closed: a colour that is not in this block does not belong in
+ * the product. Mirrored in src/lib/theme.ts, which a test keeps in step.
+ * static: departments are painted from script, so every token must be emitted.
  */
-@theme {
-  --color-ink: #070b12;
-  --color-panel: #0f1826;
-  --color-panel-raised: #141f30;
-  --color-line: #1c2c42;
-  --color-signal: #2563eb;
-  --color-sky: #38bdf8;
-  --color-haze: #8aa2c0;
-  --color-text: #e6eef9;
-  --color-warn: #f59e0b;
-  --color-critical: #f87171;
+@theme static {
+  --color-ink: #F4F7FB;
+  --color-panel: #FFFFFF;
+  --color-panel-raised: #E9EFF7;
+  --color-line: #D3DCE9;
+  --color-line-strong: #74839B;
+  --color-signal: #1D4FA8;
+  --color-on-signal: #FFFFFF;
+  --color-sky: #1D56C0;
+  --color-haze: #4A5A73;
+  --color-text: #0F1B33;
+  --color-warn: #8A5200;
+  --color-critical: #9B1035;
+  --color-brand: #14294F;
+  --color-on-brand: #FFFFFF;
+  --color-brand-muted: #C6D5EF;
+  --color-brand-raised: #213A68;
+  --color-dot: #3D64A8;
+  --color-amber: #FFC766;
+  --color-accent: #BFD7FF;
+  --color-on-accent: #0F1B33;
+  --color-dept-1: #1D56C0;
+  --color-dept-2: #14294F;
+  --color-dept-3: #5B4BC4;
+  --color-dept-4: #0B6B7D;
+  --color-dept-5: #5A6A84;
 
-  --font-sans: 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-sans: 'Anuphan Variable', 'Anuphan', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-sans);
 
-  /* §3.2 — the only type sizes in the system. */
-  --text-display: 2.5rem;   /* 40px */
-  --text-title: 1.75rem;    /* 28px */
-  --text-section: 1.25rem;  /* 20px */
-  --text-body: 0.9375rem;   /* 15px */
-  --text-small: 0.8125rem;  /* 13px */
-  --text-micro: 0.6875rem;  /* 11px */
+  --text-display: clamp(2.125rem, 1.35rem + 2.6vw, 3.5rem);
+  --text-title: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+  --text-section: 1.375rem;
+  --text-body: 1.0625rem;
+  --text-small: 1rem;
+  --text-micro: 0.9375rem;
+
+  /* Surfaces curve more the larger they are; controls are pills. */
+  --radius-card: 1.5rem;
+  --radius-stage: 2rem;
+  --radius-field: 1rem;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-float: 0 1px 2px rgb(15 27 51 / 0.05), 0 12px 32px -8px rgb(15 27 51 / 0.16);
 }
 
-/*
- * A seamless, monochrome noise tile — the grain overlay's raw material.
- * §3.1's palette stays closed: this is white at every pixel (the three
- * feColorMatrix rows fixed at "0 0 0 0 1"), so the only thing that varies is
- * alpha, driven straight off feTurbulence's own noise. That's what keeps it
- * readable as texture rather than as a second colour.
- *
- * stitchTiles="stitch" is what makes the 128×128 tile repeat edge-to-edge
- * with no seam — feTurbulence is seeded so its noise function matches up at
- * the tile boundary, rather than the usual visible break a naive turbulence
- * tile would show.
- */
 @layer base {
-  :root {
-    --grain-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%3E%3Cfilter%20id%3D'n'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.8'%20numOctaves%3D'2'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200.4%200'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'128'%20height%3D'128'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
-  }
-
   html {
     background-color: var(--color-ink);
+    color-scheme: light;
+    scrollbar-gutter: stable;
+    /* Keeps whatever has the focus clear of the bars fixed over the page. */
+    scroll-padding-block: 5rem 2rem;
+  }
+
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: 10.5rem;
+    }
+  }
+
+  :root[data-theme='dark'] {
+    --color-ink: #0B1220;
+    --color-panel: #121C2E;
+    --color-panel-raised: #1B2840;
+    --color-line: #2C3B56;
+    --color-line-strong: #7587A8;
+    --color-signal: #9CC2FF;
+    --color-on-signal: #0B1220;
+    --color-sky: #9CC2FF;
+    --color-haze: #A6B4CC;
+    --color-text: #E8EEF8;
+    --color-warn: #FFC766;
+    --color-critical: #FF8A80;
+    --color-brand: #16284C;
+    --color-on-brand: #FFFFFF;
+    --color-brand-muted: #C6D5EF;
+    --color-brand-raised: #24406F;
+    --color-dot: #3D64A8;
+  --color-amber: #FFC766;
+    --color-accent: #BFD7FF;
+    --color-on-accent: #0B1220;
+    --color-dept-1: #7FB0FF;
+    --color-dept-2: #C6D5EF;
+    --color-dept-3: #B3A6FF;
+    --color-dept-4: #5FC9DC;
+    --color-dept-5: #9FB0CB;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.5);
     color-scheme: dark;
+  }
+
+  /* A television at a booth is read from further away. */
+  @media (min-width: 1800px) {
+    html {
+      font-size: 112.5%;
+    }
   }
 
   body {
     margin: 0;
+    /* A phone on its side: the camera cutout is part of the screen. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     background-color: var(--color-ink);
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    /* Keeps a Thai word whole at a line end instead of splitting it anywhere. */
+    line-break: strict;
+    overflow-wrap: break-word;
   }
 
-  /*
-   * The grain overlay — a fixed, full-viewport wash of the noise tile above,
-   * so it reads consistently over both the bare ink background and every
-   * panel/panel-raised surface (cards, the sidebar, the header) rather than
-   * only showing in the gaps between them. z-index is 60 — one above the
-   * highest z-index anywhere else in the app (the drawer/slide-panel layer,
-   * z-50) — so it sits over everything real, the same way film grain sits
-   * over an entire frame rather than being composited per-object.
-   * pointer-events: none keeps it out of the way of every click; the
-   * opacity is low enough that sitting above text and controls in paint
-   * order doesn't read as sitting "on" them.
-   *
-   * 0.03 is the settled value — checked at 0.55 (deliberately blown out)
-   * over both a bare-ink region and a panel-toned card, spanning several
-   * tile edges at 2x device pixel ratio: no periodic seam at the 128px
-   * boundary in either tone, confirming stitchTiles is doing its job through
-   * an actual browser's SVG rasteriser and not just in theory. 0.02–0.04 were
-   * then compared at the real opacity and are close enough to be visually
-   * indistinguishable from each other — expected, since this technique is
-   * meant to break up gradient banding rather than be consciously seen.
-   *
-   * Contrast: this is white noise, and its feColorMatrix alpha row caps each
-   * speckle at 0.4 before the 0.03 CSS opacity scales it again, so the
-   * worst-case pixel this can ever composite onto a background is white at
-   * alpha 0.03 * 0.4 = 0.012. Run through the WCAG relative-luminance
-   * formula against every foreground/background pair the palette actually
-   * pairs text with (ink/panel/panel-raised × text/haze/sky/warn/critical),
-   * the largest contrast-ratio drop anywhere is 0.43 (body text on
-   * panel-raised, 14.161:1 -> 13.731:1) — nowhere near AA's 4.5:1 floor,
-   * which the thinnest pair (critical on panel-raised) still clears at
-   * 5.80:1 worst-case. Even at 10x this opacity every pair still passes AA.
-   */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    background-image: var(--grain-pattern);
-    background-repeat: repeat;
-    background-size: 128px 128px;
-    opacity: 0.03;
-    pointer-events: none;
+  button,
+  a,
+  summary,
+  select {
+    touch-action: manipulation;
   }
 
-  /* §14.8 — every number in the system is mono with tabular figures. */
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  /* Figures of one width, so columns line up and changing values do not jitter. */
   .num {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1;
   }
 
-  /*
-   * One focus ring for the whole product, in `sky`. Any control that clears
-   * its own outline must restore this — see .focus-ring below.
-   */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One focus ring. On the navy fields it turns white, where blue would vanish. */
   :focus-visible {
-    outline: 2px solid var(--color-sky);
+    outline: 3px solid var(--color-sky);
     outline-offset: 2px;
-    border-radius: 4px;
   }
 
-  /*
-   * For controls that need `outline-none` to keep their own border geometry.
-   * The ring is drawn as a shadow instead, in the same colour, so removing the
-   * outline never means removing the focus indicator.
-   */
-  .focus-ring:focus-visible {
+  .on-brand :focus-visible {
+    outline-color: var(--color-on-brand);
+  }
+
+  main:focus-visible,
+  dialog:focus-visible {
     outline: none;
-    border-color: var(--color-signal);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-sky) 55%, transparent);
   }
 
-  /* For a field whose focus lands on an inner input rather than the box. */
+  /* For controls that need `outline-none` to keep their own border geometry. */
+  .focus-ring:focus-visible,
   .focus-ring-within:focus-within {
-    border-color: var(--color-signal);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-sky) 55%, transparent);
+    outline: none;
+    border-color: var(--color-sky);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky) 30%, transparent);
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-signal) 45%, transparent);
-    color: var(--color-text);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
-  /* Firefox. Keeps the bar out of the OS light theme on a dark page. */
+  input,
+  textarea {
+    caret-color: var(--color-sky);
+  }
+
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-line) var(--color-ink);
+    scrollbar-color: var(--color-line) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -169,36 +195,217 @@
     height: 10px;
   }
 
-  ::-webkit-scrollbar-track {
-    background: var(--color-ink);
-  }
-
   ::-webkit-scrollbar-thumb {
     background: var(--color-line);
-    border: 2px solid var(--color-ink);
+    border: 2px solid transparent;
+    background-clip: padding-box;
     border-radius: 999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--color-line) 70%, var(--color-haze));
-  }
-
-  ::-webkit-scrollbar-corner {
-    background: var(--color-ink);
   }
 }
 
-/*
- * §5 / §14.11 — reduced motion is enforced at the stylesheet level as well as
- * in JS, so a component that forgets the hook still cannot animate.
- */
+/* ── Overlays: native dialogs, so focus, Escape and the page behind are the browser's job ── */
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog.sheet {
+  --from: translateX(100%);
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(30rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-panel);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+  transform: var(--from);
+  transition:
+    transform 320ms var(--ease-out),
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  transform: none;
+}
+
+dialog.sheet::backdrop {
+  background: rgb(8 15 31 / 0.45);
+  opacity: 0;
+  transition:
+    opacity 240ms var(--ease-out),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+
+dialog.sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.sheet[open] {
+    transform: var(--from);
+  }
+  dialog.sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* On a phone the same panel comes from the bottom, under the thumb. */
+@media (max-width: 639px) {
+  dialog.sheet {
+    --from: translateY(100%);
+    inset: auto 0 0;
+    width: 100vw;
+    height: auto;
+    max-height: 90dvh;
+    border-radius: var(--radius-stage) var(--radius-stage) 0 0;
+  }
+
+  dialog.sheet-tall {
+    height: 90dvh;
+  }
+}
+
+@media (min-width: 640px) {
+  dialog.sheet {
+    border-radius: var(--radius-stage) 0 0 var(--radius-stage);
+  }
+}
+
+dialog.ask-box {
+  width: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+}
+
+dialog.ask-box::backdrop {
+  background: rgb(8 15 31 / 0.45);
+}
+
+dialog.menu {
+  position: fixed;
+  inset: 4.5rem var(--menu-right, 1rem) auto auto;
+  margin: 0;
+  width: 20rem;
+  max-height: min(34rem, calc(100dvh - 6rem));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+
+dialog.menu[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+}
+
+dialog.menu::backdrop {
+  background: transparent;
+}
+
+@starting-style {
+  dialog.menu[open] {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 639px) {
+  dialog.menu {
+    inset: auto 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    max-height: 80dvh;
+  }
+
+  dialog.menu::backdrop {
+    background: rgb(8 15 31 / 0.45);
+  }
+}
+
+/* ── Moving between screens: only the page changes, the frame around it stays put ── */
+
+.page-enter {
+  animation: page-in 200ms var(--ease-out);
+}
+
+/* While an avatar travels the browser fades the two screens itself. */
+:root:active-view-transition .page-enter {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* The person you pressed travels to the top of their own page. */
+::view-transition-group(person) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The theme changes in one step: thousands of colours fading separately smear. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 120ms !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .meter > * {
+    background: CanvasText !important;
   }
 }

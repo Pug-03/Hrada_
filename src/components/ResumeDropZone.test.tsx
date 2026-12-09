@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Candidate } from '@/data/types'
-import { useLocaleStore } from '@/lib/i18n'
+import { translate, useLocaleStore } from '@/lib/i18n'
 
 import { ResumeDropZone } from './ResumeDropZone'
 
@@ -22,9 +22,7 @@ describe('ResumeDropZone', () => {
     expect(screen.getByText('Drop a resume/CV here, or click to browse')).toBeTruthy()
     expect(screen.getByText('PDF or DOCX')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Try a sample resume' })).toBeTruthy()
-    expect(
-      screen.getByText('Demo simulation — production version connects to a real AI resume parser'),
-    ).toBeTruthy()
+    expect(screen.getByText(translate('en', 'recruit.dropzone.disclaimer'))).toBeTruthy()
   })
 
   it('plays the themed loading state, then resolves to a candidate for the given job', async () => {
@@ -66,7 +64,7 @@ describe('ResumeDropZone', () => {
     const onResult = vi.fn<(c: Candidate) => void>()
     render(<ResumeDropZone jobId={JOB_ID} draw={0} onResult={onResult} />)
 
-    fireEvent.drop(screen.getByRole('button', { name: 'Drop a resume/CV here, or click to browse' }))
+    fireEvent.drop(screen.getByRole('button', { name: 'Drop a resume/CV here, or click to browse' }), { dataTransfer: { files: [new File([''], 'cv.pdf')] } })
 
     await waitFor(() => expect(onResult).toHaveBeenCalledTimes(1), { timeout: 5000 })
     expect(onResult.mock.calls[0][0].appliedJobId).toBe(JOB_ID)
@@ -80,7 +78,7 @@ describe('ResumeDropZone', () => {
       const fresh = await import('./ResumeDropZone')
       const onResult = vi.fn<(c: Candidate) => void>()
       const { unmount } = render(<fresh.ResumeDropZone jobId={JOB_ID} draw={0} onResult={onResult} />)
-      fireEvent.drop(screen.getAllByRole('button')[0])
+      fireEvent.drop(screen.getAllByRole('button')[0], { dataTransfer: { files: [new File([''], 'cv.pdf')] } })
       await waitFor(() => expect(onResult).toHaveBeenCalledTimes(1), { timeout: 5000 })
       unmount()
       return onResult.mock.calls[0][0].id

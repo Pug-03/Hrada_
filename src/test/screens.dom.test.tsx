@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -96,7 +96,7 @@ describe('Manager sees a team-scoped product', () => {
 
   it('renders the dashboard scoped to the department', () => {
     renderAt('/dashboard')
-    expect(screen.getByText(/ทีม Product เท่านั้น/)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'ตัวเลขของทีม' })).toBeTruthy()
     expectClean('/dashboard')
   })
 
@@ -143,7 +143,7 @@ describe('Employee sees only themselves', () => {
 
   it('reaches their own Learning Path', () => {
     renderAt('/learning')
-    expect(screen.getByRole('heading', { name: 'Personalized Learning' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'แผนพัฒนา' })).toBeTruthy()
     expectClean('/learning')
   })
 })
@@ -153,7 +153,7 @@ describe('CEO sees the org without the hiring pipeline', () => {
 
   it('opens Workforce Insights', () => {
     renderAt('/insights')
-    expect(screen.getByRole('heading', { name: 'AI Workforce Insights' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'เรื่องที่ควรรู้' })).toBeTruthy()
     expectClean('/insights')
   })
 
@@ -168,7 +168,7 @@ describe('signed out', () => {
 
   it('sends a protected route back to the role picker', () => {
     renderAt('/dashboard')
-    expect(screen.getByRole('heading', { name: 'HRADA' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /รู้ว่าใครเก่งอะไร/ })).toBeTruthy()
   })
 })
 
@@ -177,13 +177,13 @@ describe('planted cases are visible on screen, not just in the data', () => {
 
   it('shows the AI Tools critical gap on Insights', () => {
     renderAt('/insights')
-    expect(screen.getByText(withText(/^ไม่มีใครทำ AI Tools ได้ถึงระดับ/))).toBeTruthy()
+    expect(screen.getByText(withText(/^ยังไม่มีใครเก่ง AI Tools/))).toBeTruthy()
   })
 
   it('shows Nicha’s low-outcome learning warning', () => {
     useSession.getState().signInAsEmployee('emp-08')
     renderAt('/learning')
-    expect(screen.getAllByText(withText(/ยังไม่เห็นผลที่วัดได้/)).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(withText(/ยังไม่เห็นผลชัด/)).length).toBeGreaterThan(0)
   })
 
 })
@@ -211,7 +211,10 @@ describe('Insights grouping (§11 Screen 8)', () => {
         ownerId: 'emp-02',
         ownerLevel: 4.7,
         secondBestId: 'emp-11',
+        growId: 'emp-11',
         secondBestLevel: 3.4 - i * 0.1,
+        urgent: false,
+        team: false,
       },
     }))
     const group = { kind: 'at-risk-skill' as const, titleKey: 'insights.group.atRisk' as const, hintKey: 'insights.group.atRisk.hint' as const, cap: 5, capNoteKey: 'insights.group.atRisk.note' as const }
@@ -236,14 +239,14 @@ describe('Insights grouping (§11 Screen 8)', () => {
     const health = calcWorkforceHealth()
     const expectedTop = health.atRiskSkills.slice(0, 5).map((s) => s.skillName)
     for (const skillName of expectedTop) {
-      expect(screen.getByText(withText(new RegExp(`^${skillName} มีคนเดียว`)))).toBeTruthy()
+      expect(screen.getByText(withText(new RegExp(`^มีคนเดียวที่ทำ ${skillName} ได้`)))).toBeTruthy()
     }
   })
 
   it('keeps Workload Risk visible instead of hiding it behind the At-Risk cap', () => {
     renderAt('/insights')
-    expect(screen.getByText(withText(/^ปิยะ ส\. รับงานอยู่ 92% /))).toBeTruthy()
-    expect(screen.getByText(withText(/^วิชัย พ\. รับงานอยู่ 88% /))).toBeTruthy()
+    expect(screen.getByText(withText(/^ปิยะ\sส\. รับงานอยู่ 92% /))).toBeTruthy()
+    expect(screen.getByText(withText(/^วิชัย\sพ\. รับงานอยู่ 88% /))).toBeTruthy()
   })
 })
 
@@ -253,9 +256,9 @@ describe('the type scale survives className merging', () => {
   it('keeps both the size and the tone on a rendered Badge', () => {
     // Badge composes a scale class with a tone colour through cn(). Before
     // tailwind-merge was taught the scale, the size was silently dropped.
-    const { container } = renderAt('/insights')
+    const { container } = renderAt('/recruit')
     const badges = [...container.querySelectorAll('span')].filter((el) =>
-      el.className.includes('rounded-md'),
+      el.className.includes('rounded-full') && el.className.includes('text-micro'),
     )
     expect(badges.length).toBeGreaterThan(0)
     for (const badge of badges) {
@@ -264,32 +267,14 @@ describe('the type scale survives className merging', () => {
   })
 })
 
-describe('Entry backdrop (§3.3 — texture, not a second hero)', () => {
+describe('the entry screen shows the product, not a description of it', () => {
   beforeEach(() => useSession.getState().signOut())
 
-  it('sits behind the entry screen, hidden from assistive tech', () => {
-    const { container } = renderAt('/')
-    const backdrop = container.querySelector('[data-entry-backdrop]')
-    expect(backdrop).toBeTruthy()
-    expect(backdrop!.getAttribute('aria-hidden')).toBe('true')
-    expect(backdrop!.querySelectorAll('circle').length).toBeGreaterThan(20)
-    expect(backdrop!.querySelectorAll('line').length).toBeGreaterThan(0)
-  })
-
-  it('is static — no animated element anywhere in it', () => {
-    const { container } = renderAt('/')
-    const backdrop = container.querySelector('[data-entry-backdrop]')!
-    expect(backdrop.querySelectorAll('animate, animateTransform')).toHaveLength(0)
-    for (const node of backdrop.querySelectorAll('*')) {
-      expect(node.getAttribute('style') ?? '').not.toContain('transition')
-    }
-  })
-
-  it('appears only on the entry screen', () => {
-    cleanup()
-    useSession.getState().signInAsHR()
-    const { container } = renderAt('/dashboard')
-    expect(container.querySelector('[data-entry-backdrop]')).toBeNull()
+  it('shows a real answer from the sample company beside the headline', () => {
+    renderAt('/')
+    const example = screen.getByRole('region', { name: /ตัวอย่างจากบริษัทสมมติ/ })
+    expect(within(example).getAllByRole('listitem')).toHaveLength(3)
+    expect(example.textContent).toContain('AI Tools')
   })
 })
 
@@ -298,16 +283,16 @@ describe('Tracking has two modes and both render (§11 Screen 7)', () => {
 
   it('defaults to the team view and switches to the individual view', () => {
     renderAt('/tracking')
-    expect(screen.getByText('Internal Mobility Rate')).toBeTruthy()
+    expect(screen.getByText('คนที่ทักษะตรงกับตำแหน่งอื่น')).toBeTruthy()
 
     fireEvent.click(screen.getByText('รายบุคคล'))
-    expect(screen.getByText('Learning Impact')).toBeTruthy()
-    expect(screen.getByText('Career Development')).toBeTruthy()
+    expect(screen.getByText('ผลของการเรียน')).toBeTruthy()
+    expect(screen.getByText('เส้นทางอาชีพ')).toBeTruthy()
     // §10.11 — the four extra KPIs the brief insists on keeping.
-    expect(screen.getByText('Skill Completion Rate')).toBeTruthy()
-    expect(screen.getByText('Employee Engagement in Development Plan')).toBeTruthy()
-    expect(screen.getByText('Time to Competency')).toBeTruthy()
-    expect(screen.getByText('Manager Satisfaction')).toBeTruthy()
+    expect(screen.getByText('ทำแผนพัฒนาไปแล้ว')).toBeTruthy()
+    expect(screen.getByText('เริ่มทำตามแผนแล้ว')).toBeTruthy()
+    expect(screen.getByText(/^ใช้เวลากี่เดือนจึงทำ/)).toBeTruthy()
+    expect(screen.getByText('ความพอใจของหัวหน้า (ค่าประมาณ)')).toBeTruthy()
     expectClean('/tracking (individual)')
   })
 })

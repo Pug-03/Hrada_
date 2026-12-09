@@ -1,17 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-/**
- * §5 — a button that triggers an analysis holds a named loading state for
- * 600–900ms. Long enough for the user to read what is being computed, short
- * enough not to feel like theatre.
- */
+/** The short pause while a sample résumé is "read". Leaving the screen cancels it. */
 export function useAnalysis(durationMs = 750) {
   const [running, setRunning] = useState(false)
-  const run = (then?: () => void) => {
+  const timer = useRef(0)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const run = (then: () => void) => {
     setRunning(true)
-    window.setTimeout(() => {
+    timer.current = window.setTimeout(() => {
       setRunning(false)
-      then?.()
+      then()
     }, durationMs)
   }
   return { running, run }

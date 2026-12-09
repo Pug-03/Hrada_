@@ -1,34 +1,40 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { Link } from 'react-router-dom'
-import { useMemo } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
-import { CoverageBarChart } from '@/components/charts/LazyCharts'
-import { SkillConstellation } from '@/components/SkillConstellation/SkillConstellation'
-import { Badge } from '@/components/ui/Badge'
-import { Card, CardHeader } from '@/components/ui/Card'
-import { NumericText } from '@/components/ui/NumericText'
+import { SkillMap } from '@/components/SkillMap'
+import { ButtonLink } from '@/components/ui/Button'
+import { Meter } from '@/components/ui/Meter'
 import { Num } from '@/components/ui/Num'
-import { Tooltip } from '@/components/ui/Tooltip'
-import { useI18n } from '@/lib/i18n'
+import { NumericText } from '@/components/ui/NumericText'
+import { SKILLS } from '@/data/skills'
+import type { SkillId } from '@/data/types'
+import { useI18n, useName } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
-import { insightScope, visibleEmployees, type Session } from '@/lib/permissions'
+import { canOpen, canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
 import {
   calcWorkforceHealth,
   generateInsights,
-  skillCoverageByDepartment,
   OWNERSHIP_BAR,
+  personToGrow,
+  skillCoverageByDepartment,
+  type Insight,
 } from '@/lib/scoring'
 import { useSession } from '@/store/session'
 
+const skillOf = (insight?: Insight): SkillId | null =>
+  insight && 'skillId' in insight.payload ? insight.payload.skillId : null
+
 /**
- * §11 Screen 2 — the KPI row, the constellation as the hero, coverage by
- * department, and the auto-generated insights. A Manager sees the same screen
- * scoped to their own team (§8), and the scope is stated rather than implied.
+ * Opens on the one thing to deal with first, as a sentence. The map under it
+ * shows the same finding as people, and then the rest follows in order of
+ * urgency. A manager sees the same screen for their own team.
  */
 export default function Dashboard() {
   const session = useSession() as unknown as Session
-  const reduced = useReducedMotion()
   const { t, locale } = useI18n()
+  const name = useName()
+  const [params, setParams] = useSearchParams()
   const employees = useMemo(() => visibleEmployees(session), [session])
   const scope = insightScope(session)
 
@@ -36,21 +42,31 @@ export default function Dashboard() {
   const coverage = useMemo(() => skillCoverageByDepartment(employees), [employees])
   const insights = useMemo(() => generateInsights(employees), [employees])
 
+  const [lead, ...rest] = insights
+  const rendered = lead ? renderInsight(lead, t, locale) : null
+  const leadSkill = skillOf(lead)
+  // Hiring is one answer to a missing skill. Growing whoever is closest is the other.
+  const closest =
+    leadSkill && lead.kind === 'critical-skill-gap'
+      ? personToGrow(leadSkill, employees)
+      : undefined
+
+  // Pointing at the plan button rings that person on the map.
+  const [pointing, setPointing] = useState(false)
+  const asked = params.get('skill')
+  const skill =
+    asked === 'all' ? null : ((SKILLS.find((s) => s.id === asked)?.id as SkillId | undefined) ?? leadSkill)
+
   const kpis = [
     {
       label: t('dashboard.kpi.employees'),
       value: health.headcount,
-      decimals: 0,
-      explain:
-        scope === 'team'
-          ? t('dashboard.kpi.employees.explainTeam')
-          : t('dashboard.kpi.employees.explainOrg'),
+      explain: t(scope === 'team' ? 'dashboard.kpi.employees.explainTeam' : 'dashboard.kpi.employees.explainOrg'),
     },
     {
       label: t('dashboard.kpi.coverage'),
       value: health.skillCoverage * 100,
       suffix: '%',
-      decimals: 0,
       explain: t('dashboard.kpi.coverage.explain', {
         covered: health.coveredSkills.length,
         total: health.demand.length,
@@ -59,151 +75,179 @@ export default function Dashboard() {
     {
       label: t('dashboard.kpi.critical'),
       value: health.criticalSkillGaps.length,
-      decimals: 0,
-      tone: health.criticalSkillGaps.length > 0 ? 'critical' : undefined,
-      explain: t('dashboard.kpi.critical.explain'),
-    },
-    {
-      label: t('dashboard.kpi.highPotential'),
-      value: health.highPotential.length,
-      decimals: 0,
-      explain: t('dashboard.kpi.highPotential.explain'),
+      explain: t(scope === 'team' ? 'dashboard.kpi.critical.explainTeam' : 'dashboard.kpi.critical.explain'),
     },
     {
       label: t('dashboard.kpi.atRisk'),
       value: health.atRiskSkills.length,
-      decimals: 0,
-      tone: health.atRiskSkills.length > 0 ? 'warn' : undefined,
-      explain: t('dashboard.kpi.atRisk.explain', { bar: OWNERSHIP_BAR.toFixed(1) }),
+      explain: t(scope === 'team' ? 'dashboard.kpi.atRisk.explainTeam' : 'dashboard.kpi.atRisk.explain', {
+        bar: OWNERSHIP_BAR.toFixed(1),
+      }),
+      note: t('dashboard.kpi.atRisk.urgent', { count: health.atRiskSkills.filter((s) => s.urgent).length }),
+    },
+    {
+      label: t('dashboard.kpi.highPotential'),
+      value: health.highPotential.length,
+      explain: t('dashboard.kpi.highPotential.explain'),
     },
     {
       label: t('dashboard.kpi.mobility'),
       value: health.internalMobilityRate * 100,
       suffix: '%',
-      decimals: 0,
       explain: t('dashboard.kpi.mobility.explain'),
     },
   ]
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-title leading-tight font-semibold">{t('nav.dashboard')}</h1>
-          <p className="mt-1 text-small text-haze">
-            {scope === 'team'
-              ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
-              : t('common.scopeOrg')}
-          </p>
-        </div>
-        <Badge tone="sky">{t('dashboard.liveBadge')}</Badge>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {kpis.map((kpi, i) => (
-          <motion.div
-            key={kpi.label}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: reduced ? 0 : i * 0.045, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Tooltip content={<NumericText>{kpi.explain}</NumericText>} className="w-full">
-              <Card className="w-full px-4 py-3.5 text-left" tone="flat">
-                <p className="text-micro text-haze">{kpi.label}</p>
-                <p
-                  className={
-                    kpi.tone === 'critical'
-                      ? 'mt-1 text-critical'
-                      : kpi.tone === 'warn'
-                        ? 'mt-1 text-warn'
-                        : 'mt-1 text-sky'
-                  }
+    <div className="space-y-16">
+      <section className="space-y-8">
+        <div className="max-w-4xl pt-2 @3xl:pt-6">
+          <h1 className="text-display leading-[1.2] font-semibold tracking-[-0.02em]">
+            {rendered ? <NumericText>{rendered.title}</NumericText> : t('dashboard.insights.empty')}
+          </h1>
+          {rendered ? (
+            <p className="mt-4 max-w-2xl text-body text-haze">
+              <NumericText>{rendered.computedFrom}</NumericText>
+            </p>
+          ) : null}
+          {lead && rendered ? (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {/* Growing someone comes first: no applicant has the missing skill at the level needed either. */}
+              {closest && canOpen(session, 'learning') ? (
+                <ButtonLink
+                  variant="primary"
+                  to={`/learning?person=${closest.id}&skill=${leadSkill}`}
+                  className="min-h-12 px-6 text-body"
+                  onPointerEnter={() => setPointing(true)}
+                  onPointerLeave={() => setPointing(false)}
+                  onFocus={() => setPointing(true)}
+                  onBlur={() => setPointing(false)}
                 >
-                  <Num
-                    value={kpi.value}
-                    decimals={kpi.decimals}
-                    suffix={kpi.suffix}
-                    animate
-                    className="text-display leading-none font-medium"
-                  />
-                </p>
-              </Card>
-            </Tooltip>
-          </motion.div>
-        ))}
-      </div>
-
-      <Card tone="flat" className="overflow-hidden">
-        <CardHeader
-          title="Skill Constellation"
-          hint={t('dashboard.constellation.hint')}
-          right={
-            <Badge tone="muted">
-              <span className="num">{employees.length}</span> {t('common.peopleUnit')}
-            </Badge>
-          }
-        />
-        <div className="bg-gradient-to-b from-signal/[0.07] to-transparent px-3 pb-4">
-          <SkillConstellation employees={employees} />
+                  {t('ask.link.plan', { name: name(closest) })}
+                </ButtonLink>
+              ) : null}
+              <ButtonLink
+                variant={closest && canOpen(session, 'learning') ? undefined : 'primary'}
+                to={canOpenPath(session, lead.to) ? lead.to : '/insights'}
+                className="min-h-12 px-6 text-body"
+              >
+                {canOpenPath(session, lead.to) ? rendered.actionLabel : t('ask.link.insights')}
+              </ButtonLink>
+            </div>
+          ) : null}
         </div>
-      </Card>
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card tone="flat" className="lg:col-span-2">
-          <CardHeader title={t('dashboard.coverage.title')} hint={t('dashboard.coverage.hint')} />
-          <div className="px-3 pb-4">
-            <CoverageBarChart data={coverage} />
-          </div>
-        </Card>
-
-        <Card tone="flat" className="lg:col-span-3">
-          <CardHeader
-            title={t('dashboard.insights.title')}
-            hint={t('dashboard.insights.hint')}
-            right={
-              <Link to="/insights" className="text-small text-sky hover:underline">
-                {t('common.viewAll')}
-              </Link>
-            }
+        <div data-guide="1" className="scroll-mt-20">
+          <SkillMap
+            employees={employees}
+            skill={skill}
+            spotlight={pointing && skill === leadSkill ? closest?.id : null}
+            onSkill={(next) => setParams({ skill: next ?? 'all' }, { replace: true, preventScrollReset: true })}
           />
-          <ul className="space-y-2 px-5 pb-4">
-            {insights.slice(0, 5).map((insight) => {
-              const rendered = renderInsight(insight, t, locale)
+        </div>
+      </section>
+
+      {rest.length ? (
+        <section aria-labelledby="others">
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="others" className="text-title font-semibold">
+              {t('dashboard.others')}
+            </h2>
+            <Link
+              to="/insights"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-lg text-small font-semibold text-sky hover:underline"
+            >
+              {t('common.viewAll')}
+            </Link>
+          </div>
+          <ul className="mt-3 divide-y divide-line border-y border-line">
+            {rest.slice(0, 4).map((insight) => {
+              const row = renderInsight(insight, t, locale)
               return (
-                <li
-                  key={insight.id}
-                  className="rounded-lg border border-line bg-panel-raised/60 px-3.5 py-2.5"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-small leading-relaxed">
-                      <NumericText>{rendered.title}</NumericText>
-                    </p>
-                    <Badge
-                      tone={
-                        insight.severity === 'critical'
-                          ? 'critical'
-                          : insight.severity === 'warn'
-                            ? 'warn'
-                            : 'sky'
-                      }
-                    >
-                      {t(`kind.${insight.kind}`)}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-micro leading-relaxed text-haze">
-                    <NumericText>{rendered.computedFrom}</NumericText>
-                  </p>
+                <li key={insight.id}>
+                  <Link
+                    to={canOpenPath(session, insight.to) ? insight.to : '/insights'}
+                    className="group flex items-center gap-4 py-5"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-section leading-snug font-semibold transition-colors duration-150 group-hover:text-sky">
+                        <NumericText>{row.title}</NumericText>
+                      </span>
+                      <span className="mt-1 block text-small text-haze">
+                        <NumericText>{row.computedFrom}</NumericText>
+                      </span>
+                    </span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-panel-raised transition-[background-color,color,translate] duration-200 ease-out group-hover:translate-x-1 group-hover:bg-signal group-hover:text-on-signal">
+                      <ArrowRight size={18} aria-hidden />
+                      <span className="sr-only">{row.actionLabel}</span>
+                    </span>
+                  </Link>
                 </li>
               )
             })}
-            {insights.length === 0 ? (
-              <li className="py-6 text-center text-small text-haze">
-                {t('dashboard.insights.empty')}
-              </li>
-            ) : null}
           </ul>
-        </Card>
-      </div>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="numbers">
+        <h2 id="numbers" className="text-title font-semibold">
+          {t(scope === 'team' ? 'dashboard.numbersTeam' : 'dashboard.numbers')}
+        </h2>
+        <p className="mt-1 text-small text-haze">
+          {scope === 'team'
+            ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
+            : t('common.scopeOrg')}
+        </p>
+        <dl className="mt-8 grid gap-x-10 gap-y-12 @lg:grid-cols-2 @4xl:grid-cols-3">
+          {kpis.map((kpi) => (
+            <div key={kpi.label} className="flex flex-col">
+              <dt className="order-2 mt-2 text-body font-semibold">
+                <NumericText>{kpi.label}</NumericText>
+                {kpi.note ? (
+                  <span className="ml-2 font-semibold text-warn">
+                    <NumericText>{kpi.note}</NumericText>
+                  </span>
+                ) : null}
+              </dt>
+              <dd className="order-1">
+                <Num
+                  value={kpi.value}
+                  suffix={kpi.suffix}
+                  className="text-[4rem] leading-none tracking-[-0.03em]"
+                />
+              </dd>
+              <dd className="order-3 mt-1 text-small text-haze">
+                <NumericText>{kpi.explain}</NumericText>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="coverage" className="rounded-stage bg-panel p-5 @2xl:p-8">
+        <h2 id="coverage" className="text-title leading-tight font-semibold">
+          {t('dashboard.coverage.title')}
+        </h2>
+        <p className="mt-2 max-w-2xl text-small text-haze"><NumericText>{t('dashboard.coverage.hint')}</NumericText></p>
+        <ul className="mt-6 space-y-1">
+          {[...coverage]
+            .sort((a, b) => b.coverage - a.coverage)
+            .map((row) => (
+              <li key={row.department}>
+                <Link
+                  to={`/employees?department=${row.department}`}
+                  className="-mx-3 grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 rounded-field px-3 py-3 transition-colors duration-150 hover:bg-panel-raised @2xl:grid-cols-[9rem_1fr_auto]"
+                >
+                  <span className="text-body font-semibold">{row.department}</span>
+                  <Meter value={row.coverage} className="@max-2xl:order-3 @max-2xl:col-span-2" />
+                  <span className="num text-right text-small">
+                    {t('common.of', { done: row.coveredCount, total: row.demandCount })}
+                  </span>
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </section>
     </div>
   )
 }

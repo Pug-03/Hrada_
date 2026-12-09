@@ -1,34 +1,86 @@
 /**
  * Design tokens, mirrored from the @theme block in src/index.css so TypeScript
- * (charts, SVG, canvas) can reach the same values Tailwind uses.
- *
- * The palette is closed — §3.1 lists these ten colours and nothing else ships.
- * `sky` carries meaning rather than style: it marks a number a scoring function
- * produced. Using it to make something look nice breaks the association the
- * whole interface depends on, so growth and positive movement use it too
- * (never green), and decoration uses none of it.
+ * (charts, SVG) can reach the same values Tailwind uses. The palette is closed.
  */
+export const palettes = {
+  light: {
+    ink: '#F4F7FB',
+    panel: '#FFFFFF',
+    'panel-raised': '#E9EFF7',
+    line: '#D3DCE9',
+    'line-strong': '#74839B',
+    signal: '#1D4FA8',
+    'on-signal': '#FFFFFF',
+    sky: '#1D56C0',
+    haze: '#4A5A73',
+    text: '#0F1B33',
+    warn: '#8A5200',
+    critical: '#9B1035',
+    brand: '#14294F',
+    'on-brand': '#FFFFFF',
+    'brand-muted': '#C6D5EF',
+    'brand-raised': '#213A68',
+    dot: '#3D64A8',
+    amber: '#FFC766',
+    accent: '#BFD7FF',
+    'on-accent': '#0F1B33',
+    'dept-1': '#1D56C0',
+    'dept-2': '#14294F',
+    'dept-3': '#5B4BC4',
+    'dept-4': '#0B6B7D',
+    'dept-5': '#5A6A84',
+  },
+  dark: {
+    ink: '#0B1220',
+    panel: '#121C2E',
+    'panel-raised': '#1B2840',
+    line: '#2C3B56',
+    'line-strong': '#7587A8',
+    signal: '#9CC2FF',
+    'on-signal': '#0B1220',
+    sky: '#9CC2FF',
+    haze: '#A6B4CC',
+    text: '#E8EEF8',
+    warn: '#FFC766',
+    critical: '#FF8A80',
+    brand: '#16284C',
+    'on-brand': '#FFFFFF',
+    'brand-muted': '#C6D5EF',
+    'brand-raised': '#24406F',
+    dot: '#3D64A8',
+    amber: '#FFC766',
+    accent: '#BFD7FF',
+    'on-accent': '#0B1220',
+    'dept-1': '#7FB0FF',
+    'dept-2': '#C6D5EF',
+    'dept-3': '#B3A6FF',
+    'dept-4': '#5FC9DC',
+    'dept-5': '#9FB0CB',
+  },
+} as const
+
+/** What SVG and charts paint with: the variables, so a theme switch repaints them. */
 export const colors = {
-  ink: '#070B12',
-  panel: '#0F1826',
-  panelRaised: '#141F30',
-  line: '#1C2C42',
-  signal: '#2563EB',
-  sky: '#38BDF8',
-  haze: '#8AA2C0',
-  text: '#E6EEF9',
-  warn: '#F59E0B',
-  critical: '#F87171',
+  ink: 'var(--color-ink)',
+  panel: 'var(--color-panel)',
+  panelRaised: 'var(--color-panel-raised)',
+  line: 'var(--color-line)',
+  signal: 'var(--color-signal)',
+  sky: 'var(--color-sky)',
+  haze: 'var(--color-haze)',
+  text: 'var(--color-text)',
+  warn: 'var(--color-warn)',
+  critical: 'var(--color-critical)',
 } as const
 
 /** §3.2 — the only type sizes in the system. */
 export const typeScale = {
-  display: 40,
-  title: 28,
-  section: 20,
-  body: 15,
-  small: 13,
-  micro: 11,
+  display: 56,
+  title: 36,
+  section: 22,
+  body: 17,
+  small: 16,
+  micro: 15,
 } as const
 
 /**
@@ -48,81 +100,20 @@ export const motion = {
 
 /**
  * A palette colour at a given alpha. The only sanctioned way to soften a
- * token: the hue is never redefined, only its opacity, so nothing can drift
- * outside §3.1 by degrees.
+ * token: the hue is never redefined, only its opacity.
  */
 export function withAlpha(color: string, alpha: number): string {
-  const hex = color.replace('#', '')
-  const r = parseInt(hex.slice(0, 2), 16)
-  const g = parseInt(hex.slice(2, 4), 16)
-  const b = parseInt(hex.slice(4, 6), 16)
-  return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`
+  return `color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent)`
 }
 
-
-interface Hsl {
-  h: number
-  s: number
-  l: number
-}
-
-function hexToHsl(hex: string): Hsl {
-  const raw = hex.replace('#', '')
-  const r = parseInt(raw.slice(0, 2), 16) / 255
-  const g = parseInt(raw.slice(2, 4), 16) / 255
-  const b = parseInt(raw.slice(4, 6), 16) / 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const l = (max + min) / 2
-  if (max === min) return { h: 0, s: 0, l: l * 100 }
-  const d = max - min
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-  let h: number
-  if (max === r) h = (g - b) / d + (g < b ? 6 : 0)
-  else if (max === g) h = (b - r) / d + 2
-  else h = (r - g) / d + 4
-  return { h: h * 60, s: s * 100, l: l * 100 }
-}
-
-function hslString({ h, s, l }: Hsl, alpha: number): string {
-  return `hsla(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%, ${alpha.toFixed(3)})`
-}
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-
-const SKY_HSL = hexToHsl(colors.sky)
-const SIGNAL_HSL = hexToHsl(colors.signal)
-
-/**
- * Order the constellation clusters render in — Marketing sits at the `sky`
- * end of the blend, Sales at the `signal` end, the other three spaced evenly
- * between. Kept in one place so the legend and the layout agree on it.
- */
+/** Order the constellation clusters render in, so the legend and the layout agree. */
 export const DEPARTMENT_ORDER = ['Marketing', 'Data', 'Product', 'Operations', 'Sales']
 
-/**
- * Five department identities, and still zero new hues.
- *
- * Each one is a point on the straight line between the `sky` and `signal`
- * tokens in HSL space — never a hue outside that segment. Interpolating
- * lightness and saturation alongside hue (rather than only varying opacity,
- * as an earlier version of this did) is what makes five points actually
- * distinguishable at a glance instead of five shades of the same translucent
- * blue.
- */
-function departmentHsl(department: string): Hsl {
-  const index = DEPARTMENT_ORDER.indexOf(department)
-  const steps = DEPARTMENT_ORDER.length - 1
-  const t = index === -1 ? 0.5 : index / steps
-  return {
-    h: lerp(SKY_HSL.h, SIGNAL_HSL.h, t),
-    s: lerp(SKY_HSL.s, SIGNAL_HSL.s, t),
-    l: lerp(SKY_HSL.l, SIGNAL_HSL.l, t),
-  }
-}
-
+/** Five departments, five hues that also differ in lightness, so they can be told apart. */
 export function departmentColor(department: string, alpha = 1): string {
-  return hslString(departmentHsl(department), alpha)
+  const index = DEPARTMENT_ORDER.indexOf(department)
+  const base = index === -1 ? colors.haze : `var(--color-dept-${index + 1})`
+  return alpha >= 1 ? base : withAlpha(base, alpha)
 }
 
 /** The ambient ring behind a node — present but soft at rest. */
@@ -142,9 +133,9 @@ export function departmentSwatch(department: string): string {
  */
 export const talentColor = {
   'Core Expert': colors.sky,
-  'Bridge Member': colors.signal,
+  'Bridge Member': colors.text,
   'Developing Talent': colors.haze,
 } as const
 
-/** Multi-series charts cycle the palette, never a new colour. */
-export const seriesPalette = [colors.sky, colors.signal, colors.haze] as const
+/** Multi-series charts: brand blue first, then two hues that differ in lightness. */
+export const seriesPalette = [colors.sky, 'var(--color-dept-4)', 'var(--color-dept-3)'] as const

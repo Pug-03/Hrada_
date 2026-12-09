@@ -76,9 +76,9 @@ for (const locale of ['th', 'en'] as Locale[]) {
     it('shows the tagline and nav in the language that was picked', () => {
       renderAt('/dashboard')
       if (locale === 'en') {
-        expect(screen.getByRole('heading', { name: 'Workforce Dashboard' })).toBeTruthy()
+        expect(screen.getByRole('heading', { level: 1, name: 'Nobody is at the AI Tools level the work needs' })).toBeTruthy()
       } else {
-        expect(screen.getByText('ขอบเขตข้อมูล: ทั้งองค์กร')).toBeTruthy()
+        expect(screen.getByText('แสดงข้อมูลทั้งบริษัท')).toBeTruthy()
       }
     })
   })
@@ -90,9 +90,9 @@ describe('switching locale at runtime', () => {
   it('re-renders the same screen in the other language without navigating', () => {
     useLocaleStore.getState().setLocale('th')
     renderAt('/dashboard')
-    expect(screen.getByText('ขอบเขตข้อมูล: ทั้งองค์กร')).toBeTruthy()
+    expect(screen.getByText('แสดงข้อมูลทั้งบริษัท')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'English', pressed: false }))
+    fireEvent.click(screen.getByRole('button', { name: 'EN English', pressed: false }))
     expect(screen.getByText(/Scope: the whole organisation/)).toBeTruthy()
   })
 
@@ -102,19 +102,19 @@ describe('switching locale at runtime', () => {
     expect(screen.getByRole('heading', { name: 'เจนจิรา ว.' })).toBeTruthy()
     expect(screen.getByText(/Jenjira W\./)).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'English', pressed: false }))
+    fireEvent.click(screen.getByRole('button', { name: 'EN English', pressed: false }))
     expect(screen.getByRole('heading', { name: 'Jenjira W.' })).toBeTruthy()
     expect(screen.getByText(/เจนจิรา ว\./)).toBeTruthy()
   })
 
-  it('keeps HR terminology in English in Thai mode (§6)', () => {
+  it('uses plain Thai', () => {
     useLocaleStore.getState().setLocale('th')
     renderAt('/employees/emp-01')
-    expect(screen.getAllByText(/Promotion Readiness/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/ความพร้อมเลื่อนตำแหน่ง/).length).toBeGreaterThan(0)
 
     cleanup()
-    renderAt('/learning')
-    expect(screen.getAllByText(/Skill Gap/).length).toBeGreaterThan(0)
+    renderAt('/recruit')
+    expect(screen.getByRole('heading', { level: 1, name: 'หาคนใหม่' })).toBeTruthy()
   })
 })
 
@@ -125,9 +125,13 @@ describe('no raw translation key ever reaches the screen', () => {
     it(`${locale}: dashboard and insights show no unresolved dotted key`, () => {
       useLocaleStore.getState().setLocale(locale)
       const { container } = renderAt('/dashboard')
-      const suspects = (container.textContent ?? '')
-        .split(/\s+/)
-        .filter((word) => RAW_KEY_PATTERN.test(word) && !word.includes('scoring.ts'))
+      // Node by node: joined text would run two sentences into what looks like a key.
+      const suspects: string[] = []
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const text = walker.currentNode.textContent ?? ''
+        suspects.push(...text.split(/\s+/).filter((word) => RAW_KEY_PATTERN.test(word)))
+      }
       expect(suspects, locale).toEqual([])
     })
   }

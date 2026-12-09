@@ -14,17 +14,17 @@ export function ToastHost() {
   const reduced = useReducedMotion()
 
   return (
-    <div className="pointer-events-none fixed top-4 right-4 z-50 flex flex-col gap-2">
+    <div className="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col items-center gap-2">
       <AnimatePresence initial={false}>
         {toasts.map((toast) => (
           <motion.div
             key={toast.id}
             layout={!reduced}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.96 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, x: 16, scale: 0.98 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={reduced ? { duration: 0.12 } : { type: 'spring', stiffness: 300, damping: 26 }}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-lg border border-line bg-panel-raised px-3.5 py-2.5 text-small shadow-lg shadow-black/40"
+            className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-brand py-3 pr-6 pl-4 text-small font-semibold text-on-brand shadow-float"
             onClick={() => dismiss(toast.id)}
             role="status"
           >
@@ -32,7 +32,7 @@ export function ToastHost() {
               initial={reduced ? false : { scale: 0.4 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 500, damping: 14, delay: 0.05 }}
-              className="grid size-5 place-items-center rounded-full bg-sky/15 text-sky"
+              className="grid size-5 place-items-center rounded-full bg-accent text-on-accent"
             >
               <Check size={12} strokeWidth={3} />
             </motion.span>

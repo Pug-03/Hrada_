@@ -79,65 +79,14 @@ describe('reduced motion', () => {
     })
   }
 
-  it('keeps the constellation hover highlight but sends no edge pulses', () => {
+  it('opens a profile from the map at once', async () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/dashboard']}>
         <App />
       </MemoryRouter>,
     )
-    const node = container.querySelector('[data-node-id="emp-02"]')!
-    fireEvent.mouseEnter(node)
-
-    // The meaning survives — hovering still says who this is …
-    expect(screen.getByText('Data Lead')).toBeTruthy()
-    // … the decoration does not.
-    expect(container.querySelector('[data-constellation-pulses]')).toBeNull()
-  })
-
-  it('never tilts the constellation canvas', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <App />
-      </MemoryRouter>,
-    )
-    expect(container.querySelector('[data-tilt]')!.getAttribute('data-tilt')).toBe('off')
-  })
-
-  it('opens a profile on click with no ring to wait for', async () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <App />
-      </MemoryRouter>,
-    )
-    fireEvent.click(container.querySelector('[data-node-id="emp-02"]')!)
-    // No RIPPLE_MS wait to sit through: the only delay is React's own.
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'ปิยะ ส.' })).toBeTruthy())
-  })
-
-  it('renders the idle glow at a fixed opacity, with no twinkle loop', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <App />
-      </MemoryRouter>,
-    )
-    const glow = container.querySelector('[data-idle-glow="emp-02"]') as SVGElement
-    // Framer Motion writes the resolved value straight to the inline style
-    // when there is nothing to loop; an active twinkle would instead leave a
-    // requestAnimationFrame-driven transform with no single resting value.
-    expect(glow.style.opacity).toBe('0.3')
-  })
-
-  it('keeps the decorative starfield and department colours static either way', () => {
-    // Neither is animated in the first place, so reduced motion changes
-    // nothing about them — this just confirms they still render.
-    const { container } = render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <App />
-      </MemoryRouter>,
-    )
-    expect(
-      container.querySelector('[data-constellation-starfield]')?.querySelectorAll('circle').length,
-    ).toBeGreaterThan(20)
+    fireEvent.click(container.querySelector('[data-person="emp-02"]')!)
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'ปิยะ ส.' })).toBeTruthy())
   })
 
   it('strips non-essential motion in the stylesheet as a backstop', () => {

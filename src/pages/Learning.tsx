@@ -1,15 +1,19 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import { Check, TriangleAlert } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { EmployeePicker } from '@/components/EmployeePicker'
+import { PageHeader } from '@/components/PageHeader'
 import { Badge } from '@/components/ui/Badge'
 import { Card, CardHeader } from '@/components/ui/Card'
+import { Figure, Figures } from '@/components/ui/Figure'
 import { LevelBar } from '@/components/ui/LevelBar'
-import { NumericText } from '@/components/ui/NumericText'
+import { Meter } from '@/components/ui/Meter'
 import { Num } from '@/components/ui/Num'
-import { skillName } from '@/data/skills'
-import { useI18n, useMessage, useName } from '@/lib/i18n'
+import { NumericText } from '@/components/ui/NumericText'
+import { SKILLS, skillName } from '@/data/skills'
+import { cn } from '@/lib/cn'
+import { formatDate, useI18n, useMessage, useName } from '@/lib/i18n'
 import { visibleEmployees, type Session } from '@/lib/permissions'
 import {
   calcEngagementInDevelopmentPlan,
@@ -25,184 +29,185 @@ import { useLearning } from '@/store/learning'
 import { useSession } from '@/store/session'
 
 /**
- * §11 Screen 6. The path always ends with real project work and a manager
- * reassessment, and the screen explains why: Nicha's two completed courses on
- * this very screen moved her Client Handling by 0.1 (§9.4 case 6), which is
- * the argument for learning in the flow of work in one concrete number.
+ * One person's plan. The address says who, and for which skill when the visitor
+ * came from a gap the work has, so a link always opens the plan it promised.
  */
 export default function Learning() {
   const session = useSession() as unknown as Session
-  const reduced = useReducedMotion()
-  const { t } = useI18n()
+  const isGuest = useSession((state) => state.isGuest)
+  const { t, locale } = useI18n()
   const name = useName()
   const renderMsg = useMessage()
   const renderTitle = (title: string | Msg) => (typeof title === 'string' ? title : renderMsg(title))
   const employees = useMemo(() => visibleEmployees(session), [session])
-  const [selectedId, setSelectedId] = useState(employees[0]?.id ?? '')
+  const [params, setParams] = useSearchParams()
 
-  const employee = employees.find((e) => e.id === selectedId) ?? employees[0]
+  const employee = employees.find((e) => e.id === params.get('person')) ?? employees[0]
+  const focus = SKILLS.find((s) => s.id === params.get('skill'))?.id ?? null
 
   const completedByEmployee = useLearning((s) => s.completed)
   const startedByEmployee = useLearning((s) => s.started)
   const toggleCompleted = useLearning((s) => s.toggleCompleted)
   const toggleStarted = useLearning((s) => s.toggleStarted)
 
-  const path = useMemo(() => (employee ? generateLearningPath(employee) : null), [employee])
-  const gap = useMemo(
-    () => (employee ? calcSkillGap(employee, targetRoleOf(employee)) : null),
-    [employee],
+  const path = useMemo(
+    () => (employee ? generateLearningPath(employee, undefined, focus) : null),
+    [employee, focus],
   )
+  const gap = useMemo(() => (employee ? calcSkillGap(employee, targetRoleOf(employee)) : null), [employee])
   const outcomes = useMemo(() => (employee ? learningOutcomes(employee) : []), [employee])
 
   if (!employee || !path || !gap) {
-    return <p className="text-small text-haze">{t('learning.noEmployees')}</p>
+    return <p className="text-body text-haze">{t('learning.noEmployees')}</p>
   }
 
+  // Asking for a skill the person already has shows the career plan instead.
+  const planFocus = path.targetSkill === focus ? focus : null
   const completed = completedByEmployee[employee.id] ?? []
   const started = startedByEmployee[employee.id] ?? []
-  const completion = calcSkillCompletionRate(employee, completed)
-  const engagement = calcEngagementInDevelopmentPlan(employee, started)
+  const completion = calcSkillCompletionRate(employee, completed, path)
+  const engagement = calcEngagementInDevelopmentPlan(employee, started, path)
   const role = targetRoleOf(employee)
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-title leading-tight font-semibold">{t('nav.learning')}</h1>
-          <p className="mt-1 text-small text-haze">{t('learning.hint')}</p>
-        </div>
-        <EmployeePicker employees={employees} value={employee.id} onChange={setSelectedId} />
-      </div>
-
-      <div className="grid gap-3 md:grid-cols-4">
-        <Card tone="flat" className="px-4 py-3.5">
-          <p className="text-micro text-haze">{t('learning.currentSkills')}</p>
-          <Num value={employee.skills.length} className="text-title text-sky" />
-          <p className="mt-1 text-micro text-haze">
-            <NumericText>{t('learning.highest', { level: peakSkillLevel(employee).toFixed(1) })}</NumericText>
-          </p>
-        </Card>
-        <Card tone="flat" className="px-4 py-3.5">
-          <p className="text-micro text-haze">{t('learning.primaryGap')}</p>
-          <p className="mt-0.5 text-body">{path.targetSkillName ?? t('common.none')}</p>
-          {path.targetSkill ? (
-            <p className="mt-1 text-micro text-warn">
-              <span className="num">{path.fromLevel.toFixed(1)}</span> →{' '}
-              <span className="num">{path.toLevel.toFixed(1)}</span>
-            </p>
-          ) : null}
-        </Card>
-        <Card tone="flat" className="px-4 py-3.5">
-          <p className="text-micro text-haze">{t('learning.targetRole')}</p>
-          <p className="mt-0.5 text-body">{role.title}</p>
-          <p className="mt-1 text-micro text-haze">
-            <NumericText>
-              {t('learning.rolePassed', { met: gap.metCount, total: gap.requiredCount })}
-            </NumericText>
-          </p>
-        </Card>
-        <Card tone="flat" className="px-4 py-3.5">
-          <p className="text-micro text-haze">{t('learning.completionRate')}</p>
-          <Num value={completion.rate * 100} suffix="%" className="text-title text-sky" />
-          <p className="mt-1 text-micro text-haze">
-            <NumericText>
-              {t('learning.completionNote', {
-                completed: completion.completed,
-                assigned: completion.assigned,
-                started: engagement.started,
-              })}
-            </NumericText>
-          </p>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card tone="flat" className="lg:col-span-3">
-          <CardHeader
-            title={t('learning.pathTitle')}
-            hint={renderMsg(path.method)}
-            right={
-              <span className="text-micro text-haze">
-                <span className="num">{completion.completed}</span>/
-                <span className="num">{completion.assigned}</span>
-              </span>
-            }
+    <div className="space-y-10">
+      <PageHeader
+        title={t('nav.learning')}
+        summary={t('learning.hint')}
+        action={
+          <EmployeePicker
+            employees={employees}
+            value={employee.id}
+            onChange={(person) => setParams({ person }, { replace: true })}
           />
-          <div className="px-5 pb-4">
-            <div className="h-1.5 w-full rounded-full bg-line/70">
-              <motion.div
-                className="h-full rounded-full bg-sky"
-                animate={{ width: `${completion.rate * 100}%` }}
-                transition={{ duration: reduced ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] }}
-              />
-            </div>
+        }
+      />
 
+      <div className="max-w-4xl">
+        <p aria-live="polite" className="text-title leading-snug font-semibold tracking-[-0.01em]">
+          <NumericText>
+            {path.targetSkillName
+              ? t('learning.lead', {
+                  name: name(employee),
+                  skill: path.targetSkillName,
+                  from: path.fromLevel.toFixed(1),
+                  to: path.toLevel.toFixed(1),
+                })
+              : t('learning.leadMet', { name: name(employee), role: role.title })}
+          </NumericText>
+        </p>
+        {focus ? (
+          <p className="mt-2 text-body text-haze">
+            {planFocus
+              ? t('learning.focus', { skill: skillName(focus) })
+              : t('learning.focusMet', { name: name(employee), skill: skillName(focus) })}{' '}
+            <Link
+              to={`/learning?person=${employee.id}`}
+              className="inline-flex min-h-11 items-center rounded-lg text-small font-semibold text-sky hover:underline"
+            >
+              {t('learning.focusClear')}
+            </Link>
+          </p>
+        ) : null}
+      </div>
+
+      {isGuest ? <p className="text-small text-warn">{t('demo.example')}</p> : null}
+
+      <Figures>
+        <Figure
+          label={focus && path.targetSkill === focus ? t('learning.focusSkill') : t('learning.primaryGap')}
+          value={<span className="block pt-1 text-section leading-snug">{path.targetSkillName ?? t('common.none')}</span>}
+          note={path.targetSkill ? `${path.fromLevel.toFixed(1)} → ${path.toLevel.toFixed(1)}` : undefined}
+        />
+        <Figure
+          label={t('learning.completionRate')}
+          value={<Num value={completion.rate * 100} suffix="%" />}
+          note={t('learning.completionNote', {
+            completed: completion.completed,
+            assigned: completion.assigned,
+            started: engagement.started,
+          })}
+        />
+        <Figure
+          label={t('learning.targetRole')}
+          value={<span className="block pt-1 text-section leading-snug">{role.title}</span>}
+          note={t('learning.rolePassed', { met: gap.metCount, total: gap.requiredCount })}
+        />
+        <Figure
+          label={t('learning.currentSkills')}
+          value={<Num value={employee.skills.length} />}
+          note={t('learning.highest', { level: peakSkillLevel(employee).toFixed(1) })}
+        />
+      </Figures>
+
+      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card>
+          <CardHeader title={t('learning.pathTitle')} hint={renderMsg(path.method)} />
+          <div className="px-5 pb-5 sm:px-7">
+            <Meter value={completion.rate} />
+            {completion.assigned > 0 && completion.completed === completion.assigned ? (
+              <div role="status" className="mt-5 rounded-field bg-panel-raised p-5">
+                <p className="text-body font-semibold">{t('learning.done')}</p>
+                <Link
+                  to={`/tracking?person=${employee.id}`}
+                  className="mt-1 inline-flex min-h-11 items-center rounded-lg text-small font-semibold text-sky hover:underline"
+                >
+                  {t('learning.toTracking', { name: name(employee) })}
+                </Link>
+              </div>
+            ) : null}
             {path.steps.length === 0 ? (
-              <p className="mt-4 text-small text-haze">
-                <NumericText>
-                  {t('learning.pathComplete', { name: name(employee), role: role.title })}
-                </NumericText>
+              <p className="mt-5 text-body text-haze">
+                <NumericText>{t('learning.pathComplete', { name: name(employee), role: role.title })}</NumericText>
               </p>
             ) : (
-              <ol className="mt-4 space-y-2">
-                {path.steps.map((step, index) => {
-                  const isDone = completed.includes(step.id)
-                  const isStarted = started.includes(step.id)
+              <ol className="mt-2 divide-y divide-line">
+                {path.steps.map((step) => {
+                  const done = completed.includes(step.id)
                   const title = renderTitle(step.title)
                   return (
-                    <li key={step.id}>
-                      <div
-                        className={`rounded-lg border px-3.5 py-3 transition-colors duration-150 ${
-                          isDone ? 'border-sky/40 bg-sky/[0.06]' : 'border-line bg-panel-raised/50'
-                        }`}
+                    <li key={step.id} className="flex gap-3 py-5">
+                      <button
+                        onClick={() => toggleCompleted(employee.id, step.id, planFocus)}
+                        aria-pressed={done}
+                        aria-label={t('learning.markDone', { title })}
+                        className="group -m-2 grid size-11 shrink-0 place-items-center self-start rounded-full"
                       >
-                        <div className="flex items-start gap-3">
-                          <button
-                            onClick={() => toggleCompleted(employee.id, step.id)}
-                            aria-pressed={isDone}
-                            aria-label={t('learning.markDone', { title })}
-                            className={`pointer-coarse:size-9 mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition-colors duration-150 ${
-                              isDone ? 'border-sky bg-sky text-ink' : 'border-line hover:border-haze'
-                            }`}
-                          >
-                            <motion.span
-                              initial={false}
-                              animate={isDone ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
-                              transition={
-                                reduced
-                                  ? { duration: 0.12 }
-                                  : { type: 'spring', stiffness: 520, damping: 16 }
-                              }
+                        <span
+                          className={cn(
+                            'grid size-7 place-items-center rounded-full border-2 transition-[background-color,border-color,scale] duration-200 ease-out group-active:scale-90',
+                            done ? 'border-sky bg-sky text-panel' : 'border-line-strong group-hover:border-sky',
+                          )}
+                        >
+                          <Check
+                            size={16}
+                            strokeWidth={3}
+                            aria-hidden
+                            className={cn(
+                              'transition-[opacity,scale] duration-200 ease-out',
+                              done ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
+                            )}
+                          />
+                        </span>
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <p className={cn('text-body leading-snug font-semibold', done && 'text-haze')}>{title}</p>
+                        <p className="mt-1.5 text-small text-haze">
+                          <NumericText>{renderMsg(step.rationale)}</NumericText>
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                          <Badge tone={step.synthesized ? 'sky' : 'muted'}>{step.type}</Badge>
+                          <span className="num text-small text-haze">
+                            {t('common.hours', { count: step.durationHours })}
+                          </span>
+                          {!done ? (
+                            <button
+                              onClick={() => toggleStarted(employee.id, step.id, planFocus)}
+                              className="min-h-11 rounded-lg text-small font-semibold text-sky hover:underline"
                             >
-                              <Check size={12} strokeWidth={3} />
-                            </motion.span>
-                          </button>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <p className="text-small">
-                                <span className="num mr-2 text-haze">{index + 1}</span>
-                                {title}
-                              </p>
-                              <span className="flex items-center gap-2">
-                                <Badge tone={step.synthesized ? 'sky' : 'muted'}>{step.type}</Badge>
-                                <span className="num text-micro text-haze">
-                                  {t('common.hours', { count: step.durationHours })}
-                                </span>
-                              </span>
-                            </div>
-                            <p className="mt-1 text-micro leading-relaxed text-haze">
-                              <NumericText>{renderMsg(step.rationale)}</NumericText>
-                            </p>
-                            {!isDone ? (
-                              <button
-                                onClick={() => toggleStarted(employee.id, step.id)}
-                                className="mt-2 text-micro text-haze underline-offset-2 hover:text-sky hover:underline"
-                              >
-                                {isStarted ? t('learning.unmarkStarted') : t('learning.markStarted')}
-                              </button>
-                            ) : null}
-                          </div>
+                              {started.includes(step.id) ? t('learning.unmarkStarted') : t('learning.markStarted')}
+                            </button>
+                          ) : null}
                         </div>
                       </div>
                     </li>
@@ -213,84 +218,68 @@ export default function Learning() {
           </div>
         </Card>
 
-        <div className="space-y-4 lg:col-span-2">
-          <Card tone="flat">
+        <div className="space-y-4">
+          <div data-guide="5" className="scroll-mt-20">
+            <Card>
+              <CardHeader title={t('learning.outcomeTitle')} hint={t('learning.outcomeHint')} />
+              <div className="divide-y divide-line px-5 pb-3 sm:px-7">
+                {outcomes.length === 0 ? (
+                  <p className="pb-4 text-small text-haze">{t('learning.noHistory')}</p>
+                ) : (
+                  outcomes.map(({ record, outcome }) => (
+                    <div key={record.title} className="py-5 first:pt-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="text-body leading-snug font-semibold">{record.title}</p>
+                        <span
+                          className={cn('num shrink-0 text-section leading-none font-semibold', outcome.lowOutcomeFlag ? 'text-warn' : 'text-sky')}
+                        >
+                          {outcome.delta >= 0 ? '+' : ''}
+                          {outcome.delta.toFixed(2)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-small text-haze">
+                        <NumericText>
+                          {`${record.type} · ${t('learning.completedOn', {
+                            skill: skillName(record.targetSkill),
+                            date: formatDate(record.completedOn, locale),
+                          })}`}
+                        </NumericText>
+                      </p>
+                      <p className="num mt-2 text-small">
+                        {outcome.before.toFixed(2)} → {outcome.after.toFixed(2)}
+                      </p>
+                      <LevelBar level={outcome.after} required={outcome.before} className="mt-2" />
+                      <p className={cn('mt-2 flex items-start gap-2 text-small', outcome.lowOutcomeFlag ? 'text-warn' : 'text-haze')}>
+                        {outcome.lowOutcomeFlag ? <TriangleAlert size={18} aria-hidden className="mt-1 shrink-0" /> : null}
+                        <span>
+                          <NumericText>{renderMsg(outcome.message)}</NumericText>
+                        </span>
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Card>
+          </div>
+
+          <Card>
             <CardHeader title={t('learning.gapTitle')} hint={t('learning.gapHint', { role: role.title })} />
-            <ul className="space-y-3 px-5 pb-4">
+            <ul className="space-y-5 px-5 pb-6 sm:px-7">
               {gap.gaps.map((item) => (
                 <li key={item.skillId}>
                   <div className="flex items-baseline justify-between gap-3 text-small">
-                    <span className={item.gap > 0 ? '' : 'text-haze'}>{item.skillName}</span>
-                    <span className="num">
-                      <span className={item.gap > 0 ? 'text-warn' : 'text-sky'}>{item.current.toFixed(1)}</span>
-                      <span className="text-haze"> / {item.required.toFixed(1)}</span>
+                    <span className="font-semibold">{item.skillName}</span>
+                    <span className="shrink-0">
+                      <span className={cn('num font-semibold', item.gap > 0 && 'text-warn')}>{item.current.toFixed(1)}</span>{' '}
+                      <span className="text-haze">
+                        <NumericText>{t('level.target', { level: item.required.toFixed(1) })}</NumericText>
+                      </span>
                     </span>
                   </div>
-                  <LevelBar level={item.current} required={item.required} className="mt-1.5" />
+                  <LevelBar level={item.current} required={item.required} className="mt-2" />
                 </li>
               ))}
             </ul>
-          </Card>
-
-          <Card tone="flat">
-            <CardHeader title={t('learning.outcomeTitle')} hint={t('learning.outcomeHint')} />
-            <div className="space-y-3 px-5 pb-4">
-              {outcomes.length === 0 ? (
-                <p className="text-small text-haze">{t('learning.noHistory')}</p>
-              ) : (
-                outcomes.map(({ record, outcome }) => (
-                  <div
-                    key={record.title}
-                    className={`rounded-lg border px-3.5 py-3 ${
-                      outcome.lowOutcomeFlag ? 'border-warn/40 bg-warn/[0.07]' : 'border-line bg-panel-raised/50'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-small">{record.title}</p>
-                      <Badge tone="muted">{record.type}</Badge>
-                    </div>
-                    <p className="mt-1 text-micro text-haze">
-                      <NumericText>
-                        {t('learning.completedOn', {
-                          skill: skillName(record.targetSkill),
-                          date: record.completedOn,
-                        })}
-                      </NumericText>
-                    </p>
-
-                    <div className="mt-2.5 flex items-center gap-2">
-                      <span className="num text-micro text-haze">{outcome.before.toFixed(2)}</span>
-                      <div className="relative h-1.5 flex-1 rounded-full bg-line/70">
-                        <motion.div
-                          className={`absolute inset-y-0 left-0 rounded-full ${
-                            outcome.lowOutcomeFlag ? 'bg-warn' : 'bg-sky'
-                          }`}
-                          initial={reduced ? false : { width: `${(outcome.before / 5) * 100}%` }}
-                          animate={{ width: `${(outcome.after / 5) * 100}%` }}
-                          transition={{ duration: reduced ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
-                        />
-                      </div>
-                      <span
-                        className={`num text-micro ${outcome.lowOutcomeFlag ? 'text-warn' : 'text-sky'}`}
-                      >
-                        {outcome.after.toFixed(2)}
-                      </span>
-                    </div>
-
-                    {outcome.lowOutcomeFlag ? (
-                      <p className="mt-2 flex items-start gap-1.5 text-micro leading-relaxed text-warn">
-                        <TriangleAlert size={12} className="mt-0.5 shrink-0" />
-                        <NumericText>{renderMsg(outcome.message)}</NumericText>
-                      </p>
-                    ) : (
-                      <p className="mt-2 text-micro text-haze">
-                        <NumericText>{renderMsg(outcome.message)}</NumericText>
-                      </p>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
           </Card>
         </div>
       </div>

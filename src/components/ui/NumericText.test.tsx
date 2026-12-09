@@ -27,3 +27,10 @@ describe('NumericText', () => {
     expect(container.textContent).toBe(text)
   })
 })
+
+describe('NumericText spacing', () => {
+  it('leaves the space after a number in the sentence', () => {
+    const { container } = render(<NumericText>50 คน</NumericText>)
+    expect(container.querySelector('.num')?.textContent).toBe('50')
+  })
+})

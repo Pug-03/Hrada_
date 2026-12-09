@@ -1,34 +1,36 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { AlertTriangle, Minus, Plus, Users } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { AlertTriangle, Check, Minus, Plus, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
-import { AnalysisLoader } from '@/components/ui/AnalysisLoader'
+import { PageHeader } from '@/components/PageHeader'
+import { Avatar, carryAvatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { Button, ButtonLink } from '@/components/ui/Button'
+import { Choice, Choices } from '@/components/ui/Choice'
 import { ScoreBreakdown } from '@/components/ui/Explain'
-import { NumericText } from '@/components/ui/NumericText'
 import { Num } from '@/components/ui/Num'
+import { NumericText } from '@/components/ui/NumericText'
 import { SlidePanel } from '@/components/ui/SlidePanel'
 import { EMPLOYEES } from '@/data/employees'
-import { getProject, PROJECTS } from '@/data/projects'
+import { JOBS } from '@/data/jobs'
+import { PROJECTS } from '@/data/projects'
 import { skillName } from '@/data/skills'
-import { useAnalysis } from '@/hooks/useAnalysis'
-import { useI18n, useMessage, useName, useNameResolver, useText } from '@/lib/i18n'
-import { canViewEmployee, type Session } from '@/lib/permissions'
-import { requirementCovered, selectTeam, type TeamMember } from '@/lib/scoring'
-import { motion as motionTokens, talentColor } from '@/lib/theme'
+import type { Employee, SkillId } from '@/data/types'
+import { cn } from '@/lib/cn'
+import { useI18n, useMessage, useName, useText } from '@/lib/i18n'
+import { canOpen, canViewEmployee, canViewPerformance, visibleEmployees, type Session } from '@/lib/permissions'
+import { isOverloaded, personToGrow, requirementCovered, selectTeam, skillLevelOf, type TeamMember } from '@/lib/scoring'
+import { motion as motionTokens } from '@/lib/theme'
 import { useSession } from '@/store/session'
 
+const strongestIn = (people: Employee[], skill: SkillId): Employee | undefined =>
+  [...people].sort((a, b) => skillLevelOf(b, skill) - skillLevelOf(a, skill))[0]
+
 /**
- * §11 Screen 5. The team is assembled by greedy coverage (§10.4), not by
- * taking the highest scores, and the screen says so: each card states which
- * open requirement that person was picked to close.
- *
- * Proposals draw on the whole company — finding someone in another department
- * is the point of the product — while a Manager can still only open the full
- * profile of their own team (§8).
+ * A team for a project, picked by which missing skill each person adds rather
+ * than by who scores highest. Proposals draw on the whole company, while a
+ * manager can still only open the profiles of their own team.
  */
 export default function TeamMatching() {
   const session = useSession() as unknown as Session
@@ -36,287 +38,297 @@ export default function TeamMatching() {
   const { t } = useI18n()
   const name = useName()
   const text = useText()
-  const nameOf = useNameResolver()
   const renderMsg = useMessage()
-  const [projectId, setProjectId] = useState(PROJECTS[0].id)
-  const project = getProject(projectId)
-  const [teamSize, setTeamSize] = useState(project.teamSize)
+  const [params, setParams] = useSearchParams()
   const [explaining, setExplaining] = useState<TeamMember | null>(null)
-  const { running, run } = useAnalysis(880)
 
-  const team = useMemo(
-    () => selectTeam(project, EMPLOYEES, teamSize),
-    [project, teamSize],
-  )
+  const project = PROJECTS.find((p) => p.id === params.get('project')) ?? PROJECTS[0]
+  const asked = Number(params.get('size'))
+  const teamSize = asked >= 2 && asked <= 6 ? Math.round(asked) : project.teamSize
+  const resize = (size: number) => setParams({ project: project.id, size: String(size) }, { replace: true })
 
-  useEffect(() => {
-    setTeamSize(getProject(projectId).teamSize)
-    run()
-    // Keyed on the project alone, for the same reason as Recruit: `run` is a
-    // fresh closure each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId])
+  const team = useMemo(() => selectTeam(project, EMPLOYEES, teamSize), [project, teamSize])
+  const people = team.members.map((m) => m.employee)
+
+  // The next step for a gap goes to the job asking for that skill, and to the plan of whoever is closest to it.
+  const gap = team.teamGaps[0]
+  const jobForGap = gap && JOBS.find((j) => j.requiredSkills.some((r) => r.skillId === gap.skillId))
+  const visible = visibleEmployees(session)
+  const learner = gap && personToGrow(gap.skillId, visible)
+  const busy = people.filter((p) => isOverloaded(p) && canViewPerformance(session, p.id))
+
+  /** Who could take an overloaded member's part, and whether they fully can. */
+  const backupNote = (member: TeamMember) => {
+    const backup = EMPLOYEES.find((e) => e.id === member.backupId)
+    if (!backup) return ''
+    const short = project.requiredSkills.find(
+      (r) => member.covers.includes(r.skillId) && skillLevelOf(backup, r.skillId) < r.level,
+    )
+    return short
+      ? t('team.backupPartly', {
+          name: name(backup),
+          skill: skillName(short.skillId),
+          level: skillLevelOf(backup, short.skillId).toFixed(1),
+          needed: short.level.toFixed(1),
+        })
+      : t('team.backupFull', { name: name(backup) })
+  }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-title leading-tight font-semibold">{t('nav.teamMatching')}</h1>
-        <p className="mt-1 text-small text-haze">{t('team.hint')}</p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader title={t('nav.teamMatching')} summary={t('team.hint')} />
 
-      <div className="flex flex-wrap gap-2">
+      <Choices label={t('team.pickProject')}>
         {PROJECTS.map((option) => (
-          <button
+          <Choice
             key={option.id}
-            onClick={() => setProjectId(option.id)}
-            className={`pointer-coarse:min-h-11 rounded-lg border px-3.5 py-2 text-left text-small transition-[background-color,transform] duration-150 hover:-translate-y-0.5 ${
-              option.id === projectId
-                ? 'border-signal/60 bg-signal/15'
-                : 'border-line bg-panel hover:bg-panel-raised'
-            }`}
-          >
-            <span className="block">{option.name}</span>
-            <span className="block text-micro text-haze">
+            selected={option.id === project.id}
+            onSelect={() => setParams({ project: option.id }, { replace: true })}
+            title={option.name}
+            note={
               <NumericText>
                 {t('team.projectMeta', { size: option.teamSize, months: option.durationMonths })}
               </NumericText>
-            </span>
-          </button>
+            }
+          />
         ))}
-      </div>
+      </Choices>
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card tone="flat" className="lg:col-span-2">
-          <CardHeader title={project.name} hint={text(project.description)} />
-          <div className="px-5 pb-4">
-            <p className="text-micro text-haze">{t('team.requiredSkills')}</p>
-            <ul className="mt-1.5 space-y-1 text-small">
+      <section className="on-brand rounded-stage bg-brand p-5 text-on-brand @2xl:p-8">
+        <div className="grid gap-x-12 gap-y-8 @4xl:grid-cols-2">
+          <div>
+            <h2 aria-live="polite" className="text-title leading-snug font-semibold">
+              <NumericText>
+                {t(team.teamGaps.length ? 'ask.team.gap' : 'ask.team', {
+                  count: team.members.length,
+                  project: project.name,
+                  gaps: team.teamGaps.map((g) => g.skillName).join(', '),
+                })}
+              </NumericText>
+            </h2>
+            {busy.length ? (
+              <p className="mt-3 text-body font-semibold text-amber">
+                <NumericText>
+                  {t('team.busy', { list: busy.map((p) => `${name(p)} ${p.workload}%`).join(', ') })}
+                </NumericText>
+              </p>
+            ) : null}
+            <p className="mt-3 text-body text-brand-muted">{text(project.description)}</p>
+
+            <div className="mt-6 flex items-center gap-4">
+              <span className="text-small font-semibold">{t('team.size')}</span>
+              <span className="flex items-center gap-1 rounded-full bg-brand-raised p-1">
+                <SizeButton label={t('team.sizeDown')} disabled={teamSize <= 2} onClick={() => resize(teamSize - 1)}>
+                  <Minus size={18} aria-hidden />
+                </SizeButton>
+                <Num value={teamSize} className="w-8 text-center text-section" />
+                <SizeButton label={t('team.sizeUp')} disabled={teamSize >= 6} onClick={() => resize(teamSize + 1)}>
+                  <Plus size={18} aria-hidden />
+                </SizeButton>
+              </span>
+            </div>
+            <p className="mt-3 text-small text-brand-muted">
+              <NumericText>{t('team.sizeNote')}</NumericText>
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-small font-semibold">{t('team.requiredSkills')}</h3>
+            <ul className="mt-2 divide-y divide-on-brand/20">
               {project.requiredSkills.map((req) => {
                 const covered = requirementCovered(team.members, req.skillId, req.level)
+                const best = strongestIn(people, req.skillId)
                 return (
-                  <li key={req.skillId} className="flex items-center justify-between gap-3">
-                    <span>{skillName(req.skillId)}</span>
-                    <span className="flex items-center gap-2">
-                      <span className="num text-haze">{req.level.toFixed(1)}</span>
-                      <Badge tone={covered ? 'sky' : 'warn'}>
-                        {covered ? t('team.covered') : t('team.notCovered')}
-                      </Badge>
+                  <li key={req.skillId} className="flex items-center gap-4 py-3">
+                    <span
+                      className={cn(
+                        'grid size-8 shrink-0 place-items-center rounded-full',
+                        covered ? 'bg-accent text-on-accent' : 'bg-amber text-on-accent',
+                      )}
+                    >
+                      {covered ? <Check size={18} aria-hidden /> : <X size={18} aria-hidden />}
+                      <span className="sr-only">{covered ? t('team.covered') : t('team.notCovered')}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-body leading-snug font-semibold">{skillName(req.skillId)}</span>
+                      {best ? (
+                        <span className="block text-small text-brand-muted">
+                          <NumericText>
+                            {t('team.bestIs', { name: name(best), level: skillLevelOf(best, req.skillId).toFixed(1) })}
+                          </NumericText>
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="shrink-0 text-small text-brand-muted">
+                      <NumericText>{t('map.need', { level: req.level.toFixed(1) })}</NumericText>
                     </span>
                   </li>
                 )
               })}
             </ul>
-
-            <div className="mt-5 border-t border-line/70 pt-4">
-              <div className="flex items-center justify-between">
-                <span className="text-small">{t('team.size')}</span>
-                <span className="flex items-center gap-2">
-                  <Button
-                    variant="secondary"
-                    aria-label={t('team.sizeDown')}
-                    onClick={() => setTeamSize((n) => Math.max(2, n - 1))}
-                    disabled={teamSize <= 2}
-                    className="px-2 py-1"
-                  >
-                    <Minus size={13} />
-                  </Button>
-                  <Num value={teamSize} className="w-6 text-center text-section text-sky" />
-                  <Button
-                    variant="secondary"
-                    aria-label={t('team.sizeUp')}
-                    onClick={() => setTeamSize((n) => Math.min(6, n + 1))}
-                    disabled={teamSize >= 6}
-                    className="px-2 py-1"
-                  >
-                    <Plus size={13} />
-                  </Button>
-                </span>
-              </div>
-              <p className="mt-2 text-micro leading-relaxed text-haze">
-                <NumericText>{t('team.sizeNote')}</NumericText>
-              </p>
-            </div>
-
-            <div className="mt-5 border-t border-line/70 pt-4">
-              <p className="text-micro text-haze">{t('team.steps')}</p>
-              <ol className="mt-1.5 space-y-1.5 text-micro leading-relaxed text-haze">
-                {team.steps.map((step, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="num shrink-0 text-sky">{i + 1}</span>
-                    <span>
-                      <NumericText>{renderMsg(step)}</NumericText>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
           </div>
-        </Card>
+        </div>
+      </section>
 
-        <div className="space-y-3 lg:col-span-3">
-          {running ? (
-            <AnalysisLoader
-              message={t('team.analysing', {
-                count: EMPLOYEES.length,
-                skills: project.requiredSkills.length,
-              })}
-              rows={teamSize}
-            />
-          ) : (
-            <>
-              {team.developingTalentSwap ? (
-                <Card tone="quiet" className="border-sky/30 px-4 py-3">
-                  <p className="text-micro leading-relaxed text-sky">
-                    <NumericText>{renderMsg(team.developingTalentSwap.reason)}</NumericText>
-                  </p>
-                </Card>
-              ) : null}
+      {gap ? (
+        <section className="flex flex-col gap-5 @3xl:flex-row @3xl:items-end @3xl:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-section font-semibold">{t('team.gapsTitle')}</h2>
+            <ul className="mt-2 space-y-1 text-body">
+              {team.teamGaps.map((item) => (
+                <li key={item.skillId}>
+                  <NumericText>
+                    {t('team.gapItem', {
+                      skill: item.skillName,
+                      current: item.current.toFixed(1),
+                      required: item.required.toFixed(1),
+                    })}
+                  </NumericText>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-small text-haze">
+              {t(canOpen(session, 'recruit') ? 'team.gapsChoice' : 'team.gapsHandOff')}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {canOpen(session, 'learning') && learner ? (
+              <ButtonLink variant="primary" to={`/learning?person=${learner.id}&skill=${gap.skillId}`}>
+                {t('ask.link.plan', { name: name(learner) })}
+              </ButtonLink>
+            ) : null}
+            {canOpen(session, 'recruit') ? (
+              <ButtonLink to={jobForGap ? `/recruit?job=${jobForGap.id}` : '/recruit'}>{t('team.openRole')}</ButtonLink>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
-              <ul className="space-y-3">
-                <AnimatePresence initial={false} mode="popLayout">
-                  {team.members.map((member) => (
-                    <motion.li
-                      key={member.employee.id}
-                      layout={!reduced}
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-                      transition={reduced ? { duration: 0.12 } : motionTokens.reorder}
-                    >
-                      <Card tone="flat" className="p-4">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-body font-semibold">
-                              {canViewEmployee(session, member.employee.id) ? (
-                                <Link to={`/employees/${member.employee.id}`} className="hover:text-sky">
-                                  {name(member.employee)}
-                                </Link>
-                              ) : (
-                                name(member.employee)
-                              )}
-                            </p>
-                            <p className="mt-0.5 text-micro text-haze">
-                              {member.employee.title} · {member.employee.department}
-                            </p>
-                          </div>
-                          <div className="flex items-start gap-3">
-                            <Badge
-                              tone="muted"
-                              className="mt-1"
-                              // Talent type is the one place a non-palette hue appears,
-                              // and it is meaning, not decoration.
-                            >
-                              <span style={{ color: member.talent.qualified ? talentColor[member.talent.type] : undefined }}>
-                                {member.talent.qualified ? member.talent.type : t('team.unclassified')}
-                              </span>
-                            </Badge>
-                            <div className="text-right">
-                              <p className="text-micro text-haze">Fit</p>
-                              <Num value={member.fit.total} decimals={1} suffix="%" className="text-section text-sky" />
-                            </div>
-                          </div>
-                        </div>
+      <section aria-labelledby="members">
+        <h2 id="members" className="text-title font-semibold">
+          {t('team.members')}
+        </h2>
+        {team.developingTalentSwap ? (
+          <p className="mt-2 max-w-3xl text-small text-haze">
+            <NumericText>{renderMsg(team.developingTalentSwap.reason)}</NumericText>
+          </p>
+        ) : null}
 
-                        <p className="mt-3 text-micro leading-relaxed text-haze">
-                          <NumericText>{renderMsg(member.reason)}</NumericText>
-                        </p>
-
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {member.fit.brings.map((s) => (
-                            <Badge key={s.skillId} tone="sky">
-                              {s.skillName} <span className="num">{s.current.toFixed(1)}</span>
-                            </Badge>
-                          ))}
-                          <Badge tone={member.employee.workload > 85 ? 'warn' : 'muted'}>
-                            {t('tracking.col.workload')} <span className="num">{member.employee.workload}%</span>
-                          </Badge>
-                        </div>
-
-                        {member.workloadRisk ? (
-                          <div className="mt-3 flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2">
-                            <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
-                            <div className="text-micro leading-relaxed text-warn">
-                              <p>
-                                <NumericText>
-                                  {t('team.workloadRisk', {
-                                    name: name(member.employee),
-                                    workload: member.employee.workload,
-                                  })}
-                                </NumericText>
-                                {member.backupId ? (
-                                  <NumericText>
-                                    {t('team.workloadBackup', { name: nameOf(member.backupId) })}
-                                  </NumericText>
-                                ) : null}
-                              </p>
-                              {/* What the % is made of — same data the Profile's
-                                  WorkloadBreakdown draws from, condensed to fit
-                                  this warning box rather than a stacked bar. */}
-                              {member.employee.activeWork ? (
-                                <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-warn/80">
-                                  {member.employee.activeWork.map((item) => (
-                                    <li key={item.project}>
-                                      <NumericText>{item.project}</NumericText>{' '}
-                                      <span className="num">{item.loadPct}%</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              ) : null}
-                            </div>
-                          </div>
-                        ) : null}
-
-                        <div className="mt-3">
-                          <Button variant="ghost" onClick={() => setExplaining(member)}>
-                            {t('team.why')}
-                          </Button>
-                        </div>
-                      </Card>
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
-              </ul>
-
-              {team.teamGaps.length > 0 ? (
-                <Card tone="flat" className="border-warn/40 p-4">
-                  <div className="flex items-start gap-2">
-                    <Users size={15} className="mt-0.5 shrink-0 text-warn" />
-                    <div>
-                      <p className="text-small text-warn">{t('team.gapsTitle')}</p>
-                      <ul className="mt-1.5 space-y-1 text-micro text-haze">
-                        {team.teamGaps.map((gap) => (
-                          <li key={gap.skillId}>
-                            <NumericText>
-                              {t('team.gapItem', {
-                                skill: gap.skillName,
-                                current: gap.current.toFixed(1),
-                                required: gap.required.toFixed(1),
-                              })}
-                            </NumericText>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mt-2 text-micro leading-relaxed text-haze">{t('team.gapsChoice')}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Link to="/recruit">
-                          <Button variant="primary">{t('team.openRole')}</Button>
-                        </Link>
-                        <Link to="/learning">
-                          <Button variant="secondary">{t('team.viewLearning')}</Button>
-                        </Link>
-                      </div>
+        <ul className="mt-5 grid gap-4 @3xl:grid-cols-2">
+          <AnimatePresence initial={false} mode="popLayout">
+            {team.members.map((member, index) => {
+              const { employee } = member
+              const open = canViewEmployee(session, employee.id)
+              const personal = canViewPerformance(session, employee.id)
+              return (
+                <motion.li
+                  key={employee.id}
+                  data-guide={index === 0 ? 4 : undefined}
+                  layout={reduced ? false : 'position'}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={reduced ? { duration: 0.12 } : motionTokens.reorder}
+                  className="flex flex-col rounded-card bg-panel p-5 @2xl:p-6"
+                >
+                  <div className="flex items-start gap-3">
+                    <Avatar person={employee} />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-body leading-snug font-semibold">
+                        {open ? (
+                          <Link
+                            to={`/employees/${employee.id}`}
+                            onClick={(e) => carryAvatar(e.currentTarget.closest('li')!)}
+                            className="rounded-lg hover:text-sky hover:underline pointer-coarse:-my-2.5 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                          >
+                            {name(employee)}
+                          </Link>
+                        ) : (
+                          name(employee)
+                        )}
+                      </h3>
+                      <p className="text-small leading-snug text-haze">
+                        {employee.title} · {employee.department}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <Num value={member.fit.total} suffix="%" className="text-title leading-none text-sky" />
+                      <p className="mt-1 ml-auto max-w-24 text-micro leading-snug text-haze">{t('term.teamFit')}</p>
                     </div>
                   </div>
-                </Card>
-              ) : (
-                <Card tone="quiet" className="px-4 py-3">
-                  <p className="text-micro text-sky">{t('team.complete')}</p>
-                </Card>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+
+                  <p className="mt-4 text-body">
+                    <NumericText>{renderMsg(member.reason)}</NumericText>
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {member.fit.brings.map((s) => (
+                      <Badge key={s.skillId} tone="sky">
+                        {s.skillName} <span className="num">{s.current.toFixed(1)}</span>
+                      </Badge>
+                    ))}
+                    <Badge tone="muted">
+                      {member.talent.qualified ? t(`talent.type.${member.talent.type}`) : t('team.unclassified')}
+                    </Badge>
+                    {personal ? (
+                      <Badge tone={isOverloaded(employee) ? 'warn' : 'muted'}>
+                        {t('tracking.col.workload')} <span className="num">{employee.workload}%</span>
+                      </Badge>
+                    ) : null}
+                  </div>
+
+                  {member.workloadRisk && personal ? (
+                    <div className="mt-4 flex items-start gap-2 text-small text-warn">
+                      <AlertTriangle size={18} aria-hidden className="mt-1 shrink-0" />
+                      <div>
+                        <p>
+                          <NumericText>
+                            {t('team.workloadRisk', { name: name(employee), workload: employee.workload }) +
+                              backupNote(member)}
+                          </NumericText>
+                        </p>
+                        {employee.activeWork ? (
+                          <ul className="mt-1 text-haze">
+                            {employee.activeWork.map((item) => (
+                              <li key={item.project}>
+                                <NumericText>{`${item.project} ${item.loadPct}%`}</NumericText>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="mt-auto pt-4">
+                    {/* The breakdown carries performance and workload. */}
+                    {personal ? (
+                      <Button variant="ghost" className="-ml-5" onClick={() => setExplaining(member)}>
+                        {t('team.why')}
+                      </Button>
+                    ) : (
+                      <p className="text-small text-haze">{t('team.private')}</p>
+                    )}
+                  </div>
+                </motion.li>
+              )
+            })}
+          </AnimatePresence>
+        </ul>
+
+        <details className="mt-6">
+          <summary className="flex min-h-11 w-fit items-center rounded-lg text-small font-semibold text-sky hover:underline">
+            {t('team.steps')}
+          </summary>
+          <ol className="mt-2 max-w-3xl list-decimal space-y-2 pl-6 text-small text-haze">
+            {team.steps.map((step, i) => (
+              <li key={i}>
+                <NumericText>{renderMsg(step)}</NumericText>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </section>
 
       <SlidePanel
         open={explaining !== null}
@@ -326,23 +338,46 @@ export default function TeamMatching() {
       >
         {explaining ? (
           <>
-            <ScoreBreakdown components={explaining.fit.components} total={explaining.fit.total} totalLabel="Team Fit" />
-            <div className="mt-5 rounded-lg border border-line bg-panel-raised/60 p-3.5">
-              <p className="text-micro text-haze">{t('team.panel.order')}</p>
+            <ScoreBreakdown components={explaining.fit.components} total={explaining.fit.total} totalLabel={t('term.teamFit')} />
+            <div className="mt-5 rounded-field bg-panel-raised p-5">
+              <p className="text-small font-semibold">{t('team.panel.order')}</p>
               <p className="mt-1 text-small leading-relaxed">
                 <NumericText>{renderMsg(explaining.reason)}</NumericText>
               </p>
             </div>
-            <div className="mt-4 rounded-lg border border-line bg-panel-raised/60 p-3.5">
-              <p className="text-micro text-haze">{t('team.panel.talent')}</p>
+            <div className="mt-4 rounded-field bg-panel-raised p-5">
+              <p className="text-small font-semibold">{t('team.panel.talent')}</p>
               <p className="mt-1 text-small leading-relaxed">
                 <NumericText>{renderMsg(explaining.talent.reason)}</NumericText>
               </p>
             </div>
-            <p className="mt-5 text-micro leading-relaxed text-haze">{t('team.panel.caveat')}</p>
+            <p className="mt-5 text-small text-haze">{t('team.panel.caveat')}</p>
           </>
         ) : null}
       </SlidePanel>
     </div>
+  )
+}
+
+function SizeButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid size-11 place-items-center rounded-full transition-[background-color,scale] duration-150 enabled:hover:bg-dot enabled:active:scale-90 disabled:opacity-40"
+    >
+      {children}
+    </button>
   )
 }

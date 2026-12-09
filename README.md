@@ -15,13 +15,14 @@ data feeding back into RECRUIT.
 
 ## Screenshots
 
-### Entry & Role Selection
+### First screen
 
-![Entry screen — role and department picker](docs/screenshots/01-entry-role-picker.png)
+![First screen with a one-press trial](docs/screenshots/01-entry-role-picker.png)
 
-Four ways into the same dataset — org-wide (HR/CEO), scoped to one department (Manager), or
-signed in as one specific person (Employee) — with a searchable, department-grouped picker
-instead of a flat name list.
+**Try it now** goes straight in as HR with made-up example data and a five-step tour; nothing to
+fill in. Registration is second, simulated, and kept on the device: a nickname and a role, no
+email or password. **Start over** clears a visitor's activity for the next one. Light and dark
+themes, Thai and English, phone to television widths.
 
 ### HR Workforce Dashboard
 
@@ -96,8 +97,9 @@ internal mobility — sortable by whoever is closest to ready.
 ![AI Workforce Insights grouped by severity](docs/screenshots/08-insights-grouped.png)
 
 Insights are grouped by what kind of problem they are (critical gap, at-risk skill, workload
-risk), capped at five per group with the rest behind an expand, so the list stays readable at
-any dataset size.
+risk). At-risk skills are split into urgent (an open job or active project needs the skill and
+at most one person is at the level it asks for) and watch. At-risk groups are capped at five
+with the rest behind an expand, so the list stays readable at any dataset size.
 
 ## Quick Start
 
@@ -132,7 +134,7 @@ There is no backend, no database, and no LLM call at runtime — all data lives 
 - **React 19.2** + **TypeScript** + **Vite 8** (rolldown-vite)
 - **React Router 7** — real routes, not tab state, so permissions are enforced at navigation
   time and the browser's back button works
-- **Tailwind CSS 4** — design tokens declared in an `@theme` block in `src/index.css`
+- **Tailwind CSS 4** — design tokens declared in an `@theme` block in `src/index.css`, with a dark override
 - **Framer Motion 13** — every animation in the app, including the Skill Constellation's
   layout, drift, and shared-layout page transitions
 - **Recharts 3** — the radar and line charts
@@ -215,7 +217,7 @@ rule for a static SPA's clean routes.
 npm test
 ```
 
-298 tests across 18 files, covering:
+383 tests across 26 files, covering:
 
 - **Every scoring function** in `src/lib/scoring.ts` — one describe block per spec section,
   each asserting the actual formula, not just "it runs."

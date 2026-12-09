@@ -62,6 +62,20 @@ literal reading was untestable against the spec's own worked example.
 
 ---
 
+## At-Risk urgency: split the list instead of shrinking it
+
+**Decided:** Every skill with exactly one owner at `OWNERSHIP_BAR` still counts as At-Risk. It
+is additionally marked urgent when an open job or active project needs the skill and at most one
+person meets the level that work asks for. The Dashboard shows the total with the urgent count
+under it, and Insights lists urgent and watch separately.
+
+**Why:** Eight warnings of equal weight, out of eighteen skills, did not say which to act on first.
+
+**Rejected:** Counting only skills with current demand. It lowers the number, but hides real
+key-person risks such as Financial Analysis, which no open work needs today.
+
+---
+
 ## The 50-person department distribution: proportionally scaled down from 114 for performance
 
 **Decided:** The org models 50 people (14 hand-authored + 36 generated) across
@@ -241,3 +255,31 @@ resume-parsing library was also out of scope for the same "no real backend or LL
 the rest of the product holds to — and would have meant shipping parsing quality as a real
 product concern rather than a described-but-simulated one, which the honest "Demo simulation"
 disclaimer next to the drop-zone exists specifically to avoid overclaiming.
+
+---
+
+## Booth redesign: plain language over the original §6 terminology
+
+**Decided:** Screens use everyday Thai, keeping the HR term in brackets where a professional
+looks for it. This replaces §6's "HR terminology stays in English" and §3.1's single dark
+palette: there are now two themes, light by default, and the smallest type is 13px.
+
+**Why:** The audience at a booth is judges and the public. A first-round reviewer playing a
+visitor averaged about 5 out of 10 for understanding.
+
+**Rejected:** Keeping English terms with tooltips (touch screens cannot hover), and a separate
+demo page (two interfaces to maintain).
+
+---
+
+## Registration is simulated and asks for no credentials
+
+**Decided:** A nickname (optional) and a role, stored in the browser. A one-press trial is the
+primary action.
+
+**Why:** There is no server. Asking for an email or password would collect data nothing here can
+protect, and would suggest an account exists.
+
+**Rejected:** Real authentication through a hosted service: needs accounts, network at the booth
+and personal-data duties, for a prototype.
+

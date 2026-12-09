@@ -45,6 +45,11 @@ export function canOpen(session: Session, screen: Screen): boolean {
   return SCREEN_ACCESS[screen].includes(session.role)
 }
 
+/** Whether a link to `path` would reach its screen rather than the refusal page. */
+export function canOpenPath(session: Session, path: string): boolean {
+  return canOpen(session, path.split(/[/?]/)[1] as Screen)
+}
+
 /**
  * Why a screen was refused — shown on the not-authorized page.
  *
@@ -115,6 +120,32 @@ const NAV: NavItem[] = [
   { screen: 'tracking', to: '/tracking', labelKey: 'nav.tracking' },
   { screen: 'insights', to: '/insights', labelKey: 'nav.insights' },
 ]
+
+export type NavGroupKey = 'overview' | 'people' | 'hiring' | 'teams' | 'growth'
+
+export interface NavGroup {
+  key: NavGroupKey
+  labelKey: TranslationKey
+  items: NavItem[]
+}
+
+/** The questions people arrive with, over the same screens. */
+const GROUPS: { key: NavGroupKey; labelKey: TranslationKey; screens: Screen[] }[] = [
+  { key: 'overview', labelKey: 'group.overview', screens: ['dashboard', 'insights'] },
+  { key: 'people', labelKey: 'group.people', screens: ['employees'] },
+  { key: 'hiring', labelKey: 'group.hiring', screens: ['recruit'] },
+  { key: 'teams', labelKey: 'group.teams', screens: ['team-matching'] },
+  { key: 'growth', labelKey: 'group.growth', screens: ['learning', 'tracking'] },
+]
+
+/** Only groups holding a screen this session may open. */
+export function navGroupsFor(session: Session): NavGroup[] {
+  return GROUPS.map(({ key, labelKey, screens }) => ({
+    key,
+    labelKey,
+    items: screens.flatMap((screen) => NAV.filter((n) => n.screen === screen && canOpen(session, screen))),
+  })).filter((group) => group.items.length > 0)
+}
 
 export function navFor(session: Session): NavItem[] {
   return NAV.filter((item) => canOpen(session, item.screen))

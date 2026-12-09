@@ -1,14 +1,15 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { persistedStorage } from './storage'
+import { isRecord, persistedStorage, restoreWhenValid } from './storage'
 
 /**
  * HR's decisions on candidates. Nothing here is ever set by the system —
  * §12 forbids the product deciding anything about a person, so every value in
  * this store arrives from a human pressing a button.
  */
-export type CandidateDecision = 'interview' | 'pass' | 'reject'
+const DECISIONS = ['interview', 'pass', 'reject'] as const
+export type CandidateDecision = (typeof DECISIONS)[number]
 
 interface DecisionState {
   decisions: Record<string, CandidateDecision>
@@ -31,6 +32,12 @@ export const useDecisions = create<DecisionState>()(
         }),
       reset: () => set({ decisions: {} }),
     }),
-    { name: 'hrada-decisions', storage: persistedStorage<DecisionState>() },
+    {
+      name: 'hrada-decisions',
+      storage: persistedStorage<DecisionState>(),
+      merge: restoreWhenValid<DecisionState>({
+        decisions: (v) => isRecord(v) && Object.values(v as object).every((d) => DECISIONS.includes(d)),
+      }),
+    },
   ),
 )

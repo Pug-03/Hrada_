@@ -186,6 +186,17 @@ interface DepartmentShape {
   careerGoalRoleIds: string[]
 }
 
+/** The most senior tier a first-rung role is still a promotion for. */
+const FIRST_RUNG: Record<string, Tier[]> = {
+  'marketing-executive': ['junior'],
+  'data-analyst': ['junior'],
+  'senior-sales-executive': ['junior', 'mid'],
+}
+
+function isStepUp(tier: Tier, roleId: string): boolean {
+  return FIRST_RUNG[roleId]?.includes(tier) ?? true
+}
+
 const DEPARTMENT_SHAPE: Record<Department, DepartmentShape> = {
   Marketing: {
     titles: {
@@ -396,7 +407,10 @@ function generateEmployee(index: number, department: Department, rng: Rng): Empl
   const yearsExperience = round1(yearsInRole + rng.float(0, 4))
 
   const title = rng.pick(shape.titles[tier])
-  const careerGoalRoleId = rng.pick(shape.careerGoalRoleIds)
+  const drawnGoal = rng.pick(shape.careerGoalRoleIds)
+  // A goal has to be a step up. First-rung roles are no promotion for someone
+  // already on that rung, so those people aim at the department's lead role.
+  const careerGoalRoleId = isStepUp(tier, drawnGoal) ? drawnGoal : shape.careerGoalRoleIds[0]
 
   const topSkills = [...skills].sort((a, b) => b.level - a.level).slice(0, 3)
   const skillHistory: Employee['skillHistory'] = {}
