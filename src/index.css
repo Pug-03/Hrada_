@@ -124,6 +124,8 @@
   /* The words that carry the point: blue, and italic where the script has one. */
   h1 em {
     font-style: normal;
+    /* "good at" is one idea, so it never parts at a line end. */
+    white-space: nowrap;
     color: var(--color-sky);
   }
 
@@ -416,11 +418,6 @@ dialog.menu::backdrop {
 
 .page-enter {
   animation: page-in 200ms var(--ease-out);
-}
-
-/* While an avatar travels the browser fades the two screens itself. */
-:root:active-view-transition .page-enter {
-  animation: none;
 }
 
 ::view-transition-old(root),

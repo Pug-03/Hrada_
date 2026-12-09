@@ -4,7 +4,7 @@ import { Route, Routes, useLocation, useNavigationType, type Location } from 're
 
 import { Layout } from '@/components/Layout'
 import { RequireAccess } from '@/components/RequireAccess'
-import { NavigationKind } from '@/lib/navigation'
+import { markCarried, NavigationKind } from '@/lib/navigation'
 import Dashboard from '@/pages/Dashboard'
 import EmployeeList from '@/pages/EmployeeList'
 import EmployeeProfile from '@/pages/EmployeeProfile'
@@ -42,7 +42,9 @@ function useShownLocation(): Location {
     // Waits a task: flushSync may not run while React is committing this one.
     const transition = document.startViewTransition(
       () => new Promise<void>((done) => setTimeout(() => {
+        markCarried(true)
         flushSync(() => setShown(latest.current))
+        markCarried(false)
         done()
       })),
     )
