@@ -186,7 +186,7 @@ export default function EmployeeProfile() {
             {sortedSkills.map((skill, i) => {
               const required = requiredById.get(skill.skillId)
               return (
-                <li key={skill.skillId} data-guide={i === 0 ? 2 : undefined}>
+                <li key={skill.skillId} data-guide={i === 0 ? 3 : undefined}>
                   <details className="group">
                     <summary className="block rounded-lg py-4">
                       <span className="flex flex-wrap items-baseline justify-between gap-x-3">

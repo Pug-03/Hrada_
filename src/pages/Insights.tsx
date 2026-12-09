@@ -4,10 +4,10 @@ import { useMemo, useState } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import { NumericText } from '@/components/ui/NumericText'
-import { useI18n, type TranslationKey } from '@/lib/i18n'
+import { keepTogether, useI18n, useName, type TranslationKey } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
-import { canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
-import { generateInsights, OWNERSHIP_BAR, type Insight, type InsightKind } from '@/lib/scoring'
+import { canOpen, canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
+import { generateInsights, OWNERSHIP_BAR, personToGrow, type Insight, type InsightKind } from '@/lib/scoring'
 import { useSession } from '@/store/session'
 
 /**
@@ -64,10 +64,21 @@ const GROUPS: {
 
 export default function Insights() {
   const session = useSession() as unknown as Session
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const name = useName()
   const employees = useMemo(() => visibleEmployees(session), [session])
   const insights = useMemo(() => generateInsights(employees), [employees])
   const scope = insightScope(session)
+
+  // The most urgent finding opens the screen as a sentence, with what to do.
+  const lead = insights[0]
+  const rendered = lead ? renderInsight(lead, t, locale) : null
+  const leadSkill = lead && 'skillId' in lead.payload ? lead.payload.skillId : null
+  // Hiring is one answer to a missing skill. Growing whoever is closest is the other.
+  const closest =
+    leadSkill && lead.kind === 'critical-skill-gap' && canOpen(session, 'learning')
+      ? personToGrow(leadSkill, employees)
+      : undefined
 
   return (
     <div className="space-y-14">
@@ -81,6 +92,33 @@ export default function Insights() {
           } · ${t('insights.hint')}`}
         />
       </div>
+
+      {lead && rendered ? (
+        <section aria-labelledby="lead" data-guide="2" className="max-w-4xl scroll-mt-20 border-t border-line-strong pt-8">
+          <h2 id="lead" className="font-display text-[clamp(1.75rem,1.2rem+2.4vw,2.75rem)] leading-[1.2] font-medium tracking-[-0.01em] text-balance">
+            <NumericText>{keepTogether(rendered.title)}</NumericText>
+          </h2>
+          <p className="mt-4 max-w-2xl text-body text-haze">
+            <NumericText>{rendered.computedFrom}</NumericText>
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {closest ? (
+              <ButtonLink
+                variant="primary"
+                to={`/learning?person=${closest.id}&skill=${leadSkill}`}
+                className="min-h-12 px-6 text-body"
+              >
+                {keepTogether(t('ask.link.plan', { name: name(closest) }))}
+              </ButtonLink>
+            ) : null}
+            {canOpenPath(session, lead.to) ? (
+              <ButtonLink variant={closest ? undefined : 'primary'} to={lead.to} className="min-h-12 px-6 text-body">
+                {rendered.actionLabel}
+              </ButtonLink>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       {GROUPS.map((group) => {
         const items = insights.filter(

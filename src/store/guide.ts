@@ -5,6 +5,8 @@ import { useSession } from './session'
 /** The tour's position. Not persisted: a reload should not resume half way. */
 export const GUIDE_STEPS = [
   '/dashboard',
+  // The most urgent finding, and what to do about it.
+  '/insights',
   '/employees/emp-01',
   '/recruit',
   '/team-matching',

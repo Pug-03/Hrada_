@@ -32,7 +32,7 @@ describe('the first screen', () => {
     open('/')
     fireEvent.click(screen.getByRole('button', { name: 'Try it now' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Nobody is at the AI Tools level the work needs' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Company overview' })).toBeTruthy()
     expect(useSession.getState()).toMatchObject({ role: 'HR', isGuest: true })
     expect(Object.keys(useLearning.getState().completed).length).toBeGreaterThan(3)
   })
@@ -46,7 +46,7 @@ describe('the first screen', () => {
   it('lets someone register with no nickname', async () => {
     open('/register')
     fireEvent.click(screen.getByRole('button', { name: 'HR / HR Manager' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Nobody is at the AI Tools level the work needs' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Company overview' })).toBeTruthy()
     expect(useSession.getState()).toMatchObject({ isGuest: false, nickname: '' })
   })
 
@@ -81,11 +81,11 @@ describe('start again for the next visitor', () => {
 describe('the guide', () => {
   const guide = () => screen.queryByRole('region', { name: 'Guided tour' })
 
-  it('starts for a guest and walks five steps', async () => {
+  it('starts for a guest and walks six steps', async () => {
     open('/')
     fireEvent.click(screen.getByRole('button', { name: 'Try it now' }))
     expect(await screen.findByRole('region', { name: 'Guided tour' })).toBeTruthy()
-    for (let step = 1; step < 5; step++) {
+    for (let step = 1; step < 6; step++) {
       fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     }
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))

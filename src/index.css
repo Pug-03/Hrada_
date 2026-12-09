@@ -538,3 +538,7 @@ dialog.menu::backdrop {
 .rule-top {
   position: relative;
 }
+/* The grid clips at its edges, so a focus ring there is drawn inside. */
+.ruled :focus-visible {
+  outline-offset: -2px;
+}
