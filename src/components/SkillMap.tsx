@@ -1,17 +1,18 @@
 import { ChevronDown } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { SKILLS, skillName } from '@/data/skills'
 import type { Employee, SkillId } from '@/data/types'
 import { useCoarsePointer } from '@/hooks/useCoarsePointer'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { useName, useT } from '@/lib/i18n'
 import { calcWorkforceHealth, isOverloaded, OWNERSHIP_BAR, personToGrow, sharedSkillEdges, skillLevelOf } from '@/lib/scoring'
 import { byDepartment, byLevel, levelX } from '@/lib/skillMap'
 
-import { carryAvatar, initialOf } from './ui/Avatar'
+import { photoOf } from '@/data/avatars'
+
+import { carryAvatar, initialOf, Portrait } from './ui/Avatar'
 import { NumericText } from './ui/NumericText'
 
 const round1 = (n: number) => Math.round(n * 10) / 10
@@ -37,13 +38,10 @@ export function SkillMap({
   const name = useName()
   const navigate = useNavigate()
   const coarse = useCoarsePointer()
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const field = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const [active, setActive] = useState<string | null>(null)
   const [cursor, setCursor] = useState(0)
-  // The first sight is the whole company; the chosen skill then sorts it.
-  const [settled, setSettled] = useState(false)
 
   useLayoutEffect(() => {
     const node = field.current
@@ -55,12 +53,7 @@ export function SkillMap({
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(true), reduced ? 0 : 650)
-    return () => clearTimeout(timer)
-  }, [reduced])
-
-  const shown = settled ? skill : null
+  const shown = skill
   const space = width || 880
   const health = useMemo(() => calcWorkforceHealth(employees), [employees])
   const edges = useMemo(() => sharedSkillEdges(employees), [employees])
@@ -208,7 +201,7 @@ export function SkillMap({
       <div
         ref={field}
         className="relative mt-4 transition-[height,margin] duration-500 ease-out"
-        style={{ height: layout.height, marginTop: shown && settled ? 16 + headroom : undefined }}
+        style={{ height: layout.height, marginTop: shown ? 16 + headroom : undefined }}
         onPointerLeave={() => !coarse && setActive(null)}
         onClick={() => coarse && setActive(null)}
       >
@@ -280,7 +273,7 @@ export function SkillMap({
               </span>
             ))}
             <p className="absolute right-0 text-micro text-brand-muted" style={{ top: levelled.baseline + 34 }}>
-              {t('map.axis')}
+              <NumericText>{t('map.axis')}</NumericText>
             </p>
             {passing === 0 ? (
               <p
@@ -308,6 +301,7 @@ export function SkillMap({
             const level = shown ? skillLevelOf(e, shown) : 0
             const pass = shown !== null && level >= needed
             const dimmed = !shown && linked !== null && !linked.has(e.id) && e.id !== active
+            const photo = photoOf(e.id)
             return (
               <button
                 key={e.id}
@@ -331,7 +325,7 @@ export function SkillMap({
                   navigate(`/employees/${e.id}`)
                 }}
                 className={cn(
-                  'absolute top-0 left-0 rounded-full transition-[transform,opacity] duration-600 ease-out',
+                  'absolute top-0 left-0 animate-[dot-in_420ms_var(--ease-out)_backwards] rounded-full transition-[transform,opacity] duration-600 ease-out',
                   e.id === active && 'z-10',
                 )}
                 style={{
@@ -339,13 +333,14 @@ export function SkillMap({
                   height: layout.dot,
                   transform: `translate(${at.x - layout.dot / 2}px, ${at.y - layout.dot / 2}px) scale(${at.scale})`,
                   opacity: dimmed ? 0.25 : 1,
-                  transitionDelay: settled && shown && width ? `${Math.min(index, 24) * 8}ms` : undefined,
+                  // On arrival the dots sweep in along the scale, without moving the page.
+                  animationDelay: `${Math.round((at.x / space) * 360)}ms`,
                 }}
               >
                 <span
                   data-avatar
                   className={cn(
-                    'grid size-full place-items-center rounded-full text-small leading-none font-semibold transition-[background-color,color,scale] duration-200',
+                    'grid size-full place-items-center overflow-hidden rounded-full text-small leading-none font-semibold transition-[background-color,color,scale,filter] duration-200',
                     pass
                       ? 'bg-on-brand text-brand'
                       : shown && level === 0
@@ -353,20 +348,23 @@ export function SkillMap({
                         : shown
                           ? 'bg-dot text-on-brand'
                           : 'bg-accent text-on-accent',
+                    // A face hides the fill colour, so the same states are told by ring and tone.
+                    photo && pass && 'ring-2 ring-on-brand',
+                    photo && shown && level === 0 && 'opacity-60 grayscale',
                     e.id === active && 'scale-120',
                     spotlight === e.id && 'scale-125 ring-4 ring-accent ring-offset-2 ring-offset-brand',
                     tags.some((tag) => tag.grow && tag.person.id === e.id) && shown && 'ring-2 ring-accent ring-offset-2 ring-offset-brand',
                     isOverloaded(e) && 'ring-2 ring-amber ring-offset-2 ring-offset-brand',
                   )}
                 >
-                  {initialOf(name(e))}
+                  {photo ? <Portrait src={photo} /> : initialOf(name(e))}
                 </span>
               </button>
             )
           })}
         </div>
 
-        {shown && levelled && settled
+        {shown && levelled
           ? tags.map(({ person: who, grow }) => {
               const at = levelled.spots.get(who.id)
               if (!at) return null

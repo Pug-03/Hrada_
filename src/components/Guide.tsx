@@ -77,14 +77,17 @@ export function Guide() {
   return (
     <section
       aria-label={t('guide.label')}
-      className="fixed inset-x-2 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 rounded-card bg-panel px-4 py-3 shadow-float sm:p-5 md:inset-x-auto md:bottom-5 md:left-29 md:w-92"
+      className="fixed inset-x-2 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 rounded-card bg-panel px-4 py-3 shadow-float sm:p-5 transition-[opacity,translate] duration-300 ease-(--ease-out) starting:translate-y-3 starting:opacity-0 md:inset-x-auto md:bottom-5 md:left-29 md:w-92"
     >
       <p className="num float-right text-micro text-haze">
         {step + 1} / {GUIDE_STEPS.length}
       </p>
       <div aria-live="polite">
-        <h2 className="text-body leading-snug font-semibold">{t(COPY[step].title)}</h2>
-        <p className="mt-1 text-small leading-snug text-haze sm:leading-relaxed">{t(COPY[step].body)}</p>
+        {/* Keyed by step so each new step fades in rather than swapping in place. */}
+        <div key={step} className="animate-[page-in_240ms_var(--ease-out)]">
+          <h2 className="text-body leading-snug font-semibold">{t(COPY[step].title)}</h2>
+          <p className="mt-1 text-small leading-snug text-haze sm:leading-relaxed">{t(COPY[step].body)}</p>
+        </div>
       </div>
       <div className="mt-2 flex justify-between gap-2">
         <Button variant="ghost" onClick={close}>

@@ -1,3 +1,4 @@
+import { photoOf } from '@/data/avatars'
 import type { Employee } from '@/data/types'
 import { cn } from '@/lib/cn'
 import { useName } from '@/lib/i18n'
@@ -20,19 +21,20 @@ export function Avatar({
   className,
   travels = false,
 }: {
-  person: Pick<Employee, 'name' | 'nameLatin'> & { department?: string }
+  person: Pick<Employee, 'name' | 'nameLatin'> & { id?: string; department?: string }
   size?: keyof typeof sizes
   className?: string
   /** The one on the person's own page, which the pressed dot or card moves into. */
   travels?: boolean
 }) {
   const name = useName()
+  const photo = photoOf(person.id)
   return (
     <span
       aria-hidden
       data-avatar
       className={cn(
-        'grid shrink-0 place-items-center rounded-full leading-none font-semibold text-panel',
+        'grid shrink-0 place-items-center overflow-hidden rounded-full leading-none font-semibold text-panel',
         sizes[size],
         className,
       )}
@@ -41,9 +43,14 @@ export function Avatar({
         viewTransitionName: travels ? 'person' : undefined,
       }}
     >
-      {initialOf(name(person))}
+      {photo ? <Portrait src={photo} /> : initialOf(name(person))}
     </span>
   )
+}
+
+/** A face filling its circle; the circle's colour shows until it loads. */
+export function Portrait({ src }: { src: string }) {
+  return <img src={src} alt="" width={256} height={256} decoding="async" className="size-full object-cover" />
 }
 
 /** Marks the pressed avatar, so the page change carries it across. */

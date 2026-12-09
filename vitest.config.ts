@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['./src/test/setup.ts'],
+    // Whole-app screens in jsdom take about 1.5 s alone and can pass 5 s when every file runs at once.
+    testTimeout: 15000,
   },
 })

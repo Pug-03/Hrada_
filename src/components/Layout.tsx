@@ -138,7 +138,7 @@ export function Layout() {
                     <button
                       id="ask-open"
                       onClick={() => toggleDocked(true)}
-                      className="flex h-11 items-center gap-2 rounded-full bg-signal px-5 text-small font-semibold text-on-signal transition-[opacity,scale] duration-150 hover:opacity-90 active:scale-[0.97] max-md:hidden"
+                      className="flex h-11 items-center gap-2 rounded-full bg-signal px-5 text-small font-semibold text-on-signal transition-[opacity,scale] duration-200 ease-(--ease-out) hover:opacity-90 active:scale-[0.97] max-md:hidden starting:scale-90 starting:opacity-0"
                     >
                       <MessageCircle size={18} aria-hidden />
                       {t('ask.open')}
@@ -172,12 +172,12 @@ export function Layout() {
         </main>
       </div>
 
-      {docked ? (
-        <aside
-          aria-label={t('ask.title')}
-          className="sticky top-0 flex h-dvh w-92 shrink-0 flex-col border-l border-line bg-panel"
-        >
-          <Ask onClose={() => toggleDocked(false)} />
+      {signedIn && roomy ? (
+        // Stays mounted so it can slide open and shut; inert while shut.
+        <aside aria-label={t('ask.title')} data-open={docked} inert={!docked} className="ask-dock">
+          <div className="flex h-full w-92 flex-col">
+            <Ask onClose={() => toggleDocked(false)} />
+          </div>
         </aside>
       ) : null}
       {signedIn && !roomy ? (
@@ -192,7 +192,7 @@ export function Layout() {
           {touring ? null : (
             <button
               onClick={() => setOpen(true)}
-              className="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 flex h-14 items-center gap-2 rounded-full bg-signal px-6 text-body font-semibold text-on-signal shadow-float transition-[scale] duration-150 active:scale-95 md:hidden"
+              className="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 flex h-14 items-center gap-2 rounded-full bg-signal px-6 text-body font-semibold text-on-signal shadow-float transition-[opacity,scale] duration-200 ease-(--ease-out) active:scale-95 md:hidden starting:scale-90 starting:opacity-0"
             >
               <MessageCircle size={20} aria-hidden />
               {t('ask.open')}
