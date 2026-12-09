@@ -142,7 +142,8 @@ export default function Recruit() {
                     <div className="flex items-start justify-between gap-5">
                       <div className="min-w-0 pt-1">
                         <h2 className="text-section leading-snug font-semibold">
-                          <span className="num mr-2 font-normal text-haze">{index + 1}</span>
+                          <span className="num font-normal text-haze">{index + 1}</span>
+                          <span aria-hidden className="mx-3 inline-block h-[0.9em] w-px bg-line-strong align-[-0.1em]" />
                           {name(candidate)}
                           {candidate.id.startsWith('cand-resume-') ? (
                             <Badge tone="warn" className="ml-2 align-middle">
