@@ -13,10 +13,11 @@ const COPY: { title: TranslationKey; body: TranslationKey }[] = [
   { title: 'guide.3.title', body: 'guide.3.body' },
   { title: 'guide.4.title', body: 'guide.4.body' },
   { title: 'guide.5.title', body: 'guide.5.body' },
+  { title: 'guide.6.title', body: 'guide.6.body' },
 ]
 
 /**
- * A short tour that moves the visitor through five screens. It is a card in the
+ * A short tour that moves the visitor through six screens. It is a card in the
  * corner, not a modal: what it describes stays usable behind it.
  */
 export function Guide() {

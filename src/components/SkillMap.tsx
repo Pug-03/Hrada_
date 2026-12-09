@@ -172,7 +172,11 @@ export function SkillMap({
         </p>
       </div>
 
-      <div role="group" aria-label={t('map.pick')} className="mt-4 flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={t('map.pick')}
+        className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] @xl:mx-0 @xl:flex-wrap @xl:overflow-visible @xl:px-0"
+      >
         <Chip pressed={skill === null} onClick={() => onSkill(null)}>
           {t('map.all')}
         </Chip>
@@ -183,7 +187,7 @@ export function SkillMap({
         ))}
         <label
           className={cn(
-            'relative inline-flex items-center rounded-full',
+            'relative inline-flex shrink-0 items-center rounded-full',
             skill && !choices.includes(skill) ? 'bg-accent text-on-accent' : 'bg-brand-raised text-on-brand',
           )}
         >
@@ -224,7 +228,7 @@ export function SkillMap({
           <span aria-hidden className="size-5 rounded-full bg-dot ring-2 ring-amber ring-offset-1 ring-offset-brand" />
           <NumericText>{t('map.legend.over')}</NumericText>
         </li>
-        {shown ? null : <li>{t(coarse ? 'map.legend.tap' : 'map.legend.hover')}</li>}
+        {shown ? null : <li className="max-[480px]:hidden">{t(coarse ? 'map.legend.tap' : 'map.legend.hover')}</li>}
       </ul>
 
       <div
@@ -417,7 +421,7 @@ export function SkillMap({
                             <button
                               data-person={e.id}
                               onClick={(event) => open(event, e.id)}
-                              className="-mx-2 flex min-h-14 w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors duration-150 hover:bg-brand-raised"
+                              className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left transition-colors duration-150 hover:bg-brand-raised"
                             >
                               {face(e, 'size-10')}
                               <span className="min-w-0 flex-1">
@@ -445,7 +449,7 @@ export function SkillMap({
                     </ul>
                   ) : null}
                   {faces.length ? (
-                    <ul className="mt-4 flex flex-wrap gap-2">
+                    <ul className="mt-4 flex flex-wrap gap-2 px-1">
                       {faces.map((e, i) => (
                         <li
                           key={e.id}
@@ -503,7 +507,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       onClick={onClick}
       aria-pressed={pressed}
       className={cn(
-        'min-h-11 rounded-full px-5 text-small font-semibold transition-[background-color,color,scale] duration-150 active:scale-[0.97]',
+        'min-h-11 shrink-0 rounded-full px-5 text-small font-semibold transition-[background-color,color,scale] duration-150 active:scale-[0.97]',
         pressed ? 'bg-accent text-on-accent' : 'bg-brand-raised text-on-brand hover:bg-dot',
       )}
     >

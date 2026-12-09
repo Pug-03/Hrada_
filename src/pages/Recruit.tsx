@@ -131,7 +131,7 @@ export default function Recruit() {
                 return (
                   <motion.li
                     key={candidate.id}
-                    data-guide={index === 0 ? 3 : undefined}
+                    data-guide={index === 0 ? 4 : undefined}
                     layout={reduced ? false : 'position'}
                     transition={reduced ? { duration: 0.12 } : motionTokens.reorder}
                     initial={{ opacity: 0 }}

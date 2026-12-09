@@ -37,7 +37,7 @@ describe('the tour does not hold the visitor', () => {
   it('lets them go elsewhere while it is open, and stay there', async () => {
     open('/')
     fireEvent.click(screen.getByRole('button', { name: 'Try it now' }))
-    await h1('Nobody is at the AI Tools level the work needs')
+    await h1('Company overview')
     fireEvent.click(screen.getAllByRole('link', { name: 'Hiring' })[0])
     await h1('Hiring')
     await new Promise((resolve) => setTimeout(resolve, 400))
@@ -49,7 +49,7 @@ describe('the tour does not hold the visitor', () => {
     open('/')
     fireEvent.click(screen.getByRole('button', { name: 'Try it now' }))
     // One press per screen, as a person would: wait for each to arrive.
-    for (const arrived of ['Nobody is at the AI Tools level the work needs', 'Jenjira W.', 'Hiring', 'Build a team']) {
+    for (const arrived of ['Company overview', 'What to act on', 'Jenjira W.', 'Hiring', 'Build a team']) {
       await h1(arrived)
       fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     }
@@ -167,11 +167,10 @@ describe('what is on the screen is true and reachable', () => {
 
   it('links every item on the overview to where it can be acted on', () => {
     open('/dashboard')
-    expect(main().getByRole('link', { name: 'See open roles' }).getAttribute('href')).toContain('/recruit?job=')
-    const others = within(main().getByRole('region', { name: 'Also worth a look' }))
+    const others = within(main().getByRole('region', { name: 'Worth knowing' }))
     const links = others.getAllByRole('listitem').map((item) => within(item).getByRole('link').getAttribute('href'))
     expect(links).toHaveLength(4)
-    for (const href of links) expect(href).toMatch(/person=.+&skill=|employees\//)
+    for (const href of links) expect(href).toMatch(/person=.+&skill=|employees\/|recruit\?job=/)
   })
 
   it('shows each insight’s action without opening it first', () => {

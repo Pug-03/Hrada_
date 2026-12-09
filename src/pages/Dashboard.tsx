@@ -1,39 +1,34 @@
 import { ArrowRight } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
+import { PageHeader } from '@/components/PageHeader'
 import { SkillMap } from '@/components/SkillMap'
-import { ButtonLink } from '@/components/ui/Button'
 import { Meter } from '@/components/ui/Meter'
 import { Num } from '@/components/ui/Num'
 import { NumericText } from '@/components/ui/NumericText'
 import { SKILLS } from '@/data/skills'
 import type { SkillId } from '@/data/types'
-import { keepTogether, useI18n, useName } from '@/lib/i18n'
+import { useI18n } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
-import { canOpen, canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
+import { canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
 import {
   calcWorkforceHealth,
   generateInsights,
   OWNERSHIP_BAR,
-  personToGrow,
   skillCoverageByDepartment,
-  type Insight,
 } from '@/lib/scoring'
 import { useSession } from '@/store/session'
 
-const skillOf = (insight?: Insight): SkillId | null =>
-  insight && 'skillId' in insight.payload ? insight.payload.skillId : null
-
 /**
- * Opens on the one thing to deal with first, as a sentence. The map under it
- * shows the same finding as people, and then the rest follows in order of
- * urgency. A manager sees the same screen for their own team.
+ * The company at a glance: its numbers, everyone on the skill map, and the
+ * top few things worth knowing. The single most urgent finding, with what to
+ * do about it, opens the Insights screen instead, so the overview stays
+ * general. A manager sees the same screen for their own team.
  */
 export default function Dashboard() {
   const session = useSession() as unknown as Session
   const { t, locale } = useI18n()
-  const name = useName()
   const [params, setParams] = useSearchParams()
   const employees = useMemo(() => visibleEmployees(session), [session])
   const scope = insightScope(session)
@@ -42,20 +37,9 @@ export default function Dashboard() {
   const coverage = useMemo(() => skillCoverageByDepartment(employees), [employees])
   const insights = useMemo(() => generateInsights(employees), [employees])
 
-  const [lead, ...rest] = insights
-  const rendered = lead ? renderInsight(lead, t, locale) : null
-  const leadSkill = skillOf(lead)
-  // Hiring is one answer to a missing skill. Growing whoever is closest is the other.
-  const closest =
-    leadSkill && lead.kind === 'critical-skill-gap'
-      ? personToGrow(leadSkill, employees)
-      : undefined
-
-  // Pointing at the plan button rings that person on the map.
-  const [pointing, setPointing] = useState(false)
+  // The overview stays general: the map opens on everyone, by department.
   const asked = params.get('skill')
-  const skill =
-    asked === 'all' ? null : ((SKILLS.find((s) => s.id === asked)?.id as SkillId | undefined) ?? leadSkill)
+  const skill = (SKILLS.find((s) => s.id === asked)?.id as SkillId | undefined) ?? null
 
   const kpis = [
     {
@@ -100,54 +84,58 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-16">
-      <section className="space-y-8">
-        <div className="max-w-4xl pt-2 @3xl:pt-6">
-          <h1 className="text-display leading-[1.2] font-medium tracking-[-0.01em]">
-            {rendered ? <NumericText>{keepTogether(rendered.title)}</NumericText> : t('dashboard.insights.empty')}
-          </h1>
-          {rendered ? (
-            <p className="mt-4 max-w-2xl text-body text-haze">
-              <NumericText>{rendered.computedFrom}</NumericText>
-            </p>
-          ) : null}
-          {lead && rendered ? (
-            <div className="mt-6 flex flex-wrap gap-2">
-              {/* Growing someone comes first: no applicant has the missing skill at the level needed either. */}
-              {closest && canOpen(session, 'learning') ? (
-                <ButtonLink
-                  variant="primary"
-                  to={`/learning?person=${closest.id}&skill=${leadSkill}`}
-                  className="min-h-12 px-6 text-body"
-                  onPointerEnter={() => setPointing(true)}
-                  onPointerLeave={() => setPointing(false)}
-                  onFocus={() => setPointing(true)}
-                  onBlur={() => setPointing(false)}
-                >
-                  {keepTogether(t('ask.link.plan', { name: name(closest) }))}
-                </ButtonLink>
-              ) : null}
-              <ButtonLink
-                variant={closest && canOpen(session, 'learning') ? undefined : 'primary'}
-                to={canOpenPath(session, lead.to) ? lead.to : '/insights'}
-                className="min-h-12 px-6 text-body"
-              >
-                {canOpenPath(session, lead.to) ? rendered.actionLabel : t('ask.link.insights')}
-              </ButtonLink>
-            </div>
-          ) : null}
-        </div>
+      <section className="space-y-6">
+        <PageHeader
+          title={t(scope === 'team' ? 'dashboard.titleTeam' : 'dashboard.title')}
+          summary={
+            scope === 'team'
+              ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
+              : t('common.scopeOrg')
+          }
+        />
+
+        <section aria-labelledby="numbers">
+          <h2 id="numbers" className="sr-only">
+            {t(scope === 'team' ? 'dashboard.numbersTeam' : 'dashboard.numbers')}
+          </h2>
+          {/* One compact row, so the skill map is in view without scrolling. */}
+          <dl className="ruled grid grid-cols-3 [--rule-gap:1rem] [--rule-row:0.75rem] @2xl:[--rule-gap:1.5rem] @5xl:grid-cols-6">
+            {kpis.map((kpi) => (
+              <div key={kpi.label} className="flex flex-col border-t border-line-strong pt-3" title={kpi.explain}>
+                <dt className="order-2 mt-1 text-micro leading-snug font-semibold text-pretty @2xl:text-small">
+                  {/* A zero-width space marks where a Thai label may break; each piece stays whole. */}
+                  {kpi.label.split('\u200b').map((piece) => (
+                    <span key={piece} className="inline-block">
+                      <NumericText>{piece}</NumericText>
+                    </span>
+                  ))}
+                  {kpi.note ? (
+                    <span className="ml-1.5 font-semibold text-warn">
+                      <NumericText>{kpi.note}</NumericText>
+                    </span>
+                  ) : null}
+                </dt>
+                <dd className="order-1">
+                  <Num value={kpi.value} suffix={kpi.suffix} className="text-[1.75rem] leading-none tracking-[-0.02em] @2xl:text-[2.25rem]" />
+                </dd>
+                <dd className="sr-only">
+                  <NumericText>{kpi.explain}</NumericText>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <div data-guide="1" className="scroll-mt-20">
           <SkillMap
             employees={employees}
             skill={skill}
-            spotlight={pointing && skill === leadSkill ? closest?.id : null}
             onSkill={(next) => setParams({ skill: next ?? 'all' }, { replace: true, preventScrollReset: true })}
           />
         </div>
       </section>
 
-      {rest.length ? (
+      {insights.length ? (
         <section aria-labelledby="others">
           <div className="flex items-center justify-between gap-4">
             <h2 id="others" className="text-title font-semibold">
@@ -161,7 +149,7 @@ export default function Dashboard() {
             </Link>
           </div>
           <ul className="mt-3 divide-y divide-line border-y border-line">
-            {rest.slice(0, 4).map((insight) => {
+            {insights.slice(0, 4).map((insight) => {
               const row = renderInsight(insight, t, locale)
               return (
                 <li key={insight.id}>
@@ -188,41 +176,6 @@ export default function Dashboard() {
           </ul>
         </section>
       ) : null}
-
-      <section aria-labelledby="numbers">
-        <h2 id="numbers" className="text-title font-semibold">
-          {t(scope === 'team' ? 'dashboard.numbersTeam' : 'dashboard.numbers')}
-        </h2>
-        <p className="mt-1 text-small text-haze">
-          {scope === 'team'
-            ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
-            : t('common.scopeOrg')}
-        </p>
-        <dl className="ruled mt-8 grid [--rule-row:3rem] @lg:grid-cols-2 @4xl:grid-cols-3">
-          {kpis.map((kpi) => (
-            <div key={kpi.label} className="flex flex-col border-t border-line-strong pt-4">
-              <dt className="order-2 mt-2 text-body font-semibold">
-                <NumericText>{kpi.label}</NumericText>
-                {kpi.note ? (
-                  <span className="ml-2 font-semibold text-warn">
-                    <NumericText>{kpi.note}</NumericText>
-                  </span>
-                ) : null}
-              </dt>
-              <dd className="order-1">
-                <Num
-                  value={kpi.value}
-                  suffix={kpi.suffix}
-                  className="text-[4rem] leading-none tracking-[-0.03em]"
-                />
-              </dd>
-              <dd className="order-3 mt-1 text-small text-haze">
-                <NumericText>{kpi.explain}</NumericText>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
 
       <section aria-labelledby="coverage" className="border-t border-line-strong pt-6 @2xl:pt-8">
         <h2 id="coverage" className="text-title leading-tight font-semibold">

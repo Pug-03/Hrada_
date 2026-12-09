@@ -219,7 +219,7 @@ export default function Learning() {
         </Card>
 
         <div className="space-y-4">
-          <div data-guide="5" className="scroll-mt-20">
+          <div data-guide="6" className="scroll-mt-20">
             <Card>
               <CardHeader title={t('learning.outcomeTitle')} hint={t('learning.outcomeHint')} />
               <div className="divide-y divide-line pb-3">

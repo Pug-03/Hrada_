@@ -115,7 +115,7 @@ export default function EmployeeList() {
                 <Link
                   to={`/employees/${employee.id}`}
                   onClick={(e) => carryAvatar(e.currentTarget)}
-                  className="flex h-full flex-col border-t border-line-strong py-5 transition-[border-color] duration-200 ease-out hover:border-text"
+                  className="rule-top flex h-full flex-col border-t border-line-strong py-5 transition-[border-color] duration-200 ease-out hover:border-text"
                 >
                   <span className="flex items-center gap-3">
                     <Avatar person={employee} />

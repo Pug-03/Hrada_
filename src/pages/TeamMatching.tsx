@@ -223,7 +223,7 @@ export default function TeamMatching() {
               return (
                 <motion.li
                   key={employee.id}
-                  data-guide={index === 0 ? 4 : undefined}
+                  data-guide={index === 0 ? 5 : undefined}
                   layout={reduced ? false : 'position'}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}

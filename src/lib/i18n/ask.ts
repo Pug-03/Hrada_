@@ -242,7 +242,9 @@ const COPY = {
   'map.over': ['วงสีเหลือง = ภาระงานเกิน 85%', 'Yellow ring = workload above 85%'],
   'map.shares': ['มีทักษะร่วมกับ {count} คน', 'Shares skills with {count} people'],
 
-  'dashboard.others': ['เรื่องอื่นที่ควรดู', 'Also worth a look'],
+  'dashboard.others': ['เรื่องที่ควรรู้', 'Worth knowing'],
+  'dashboard.title': ['ภาพรวมบริษัท', 'Company overview'],
+  'dashboard.titleTeam': ['ภาพรวมทีม', 'Team overview'],
   'dashboard.numbers': ['ตัวเลขของบริษัท', 'The company in numbers'],
   'dashboard.numbersTeam': ['ตัวเลขของทีม', 'The team in numbers'],
   'learning.focus': ['แผนนี้สร้างเพื่อทักษะ {skill} ที่งานต้องการ', 'This plan is built for {skill}, which the work needs'],
