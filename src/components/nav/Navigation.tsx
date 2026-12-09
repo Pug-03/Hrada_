@@ -1,4 +1,4 @@
-import { GraduationCap, LayoutDashboard, UserPlus, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { GraduationCap, LayoutDashboard, MessageCircle, UserPlus, Users, UsersRound, type LucideIcon } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { ORG } from '@/data/employees'
@@ -76,7 +76,16 @@ export function SideNav({ groups, compact }: { groups: NavGroup[]; compact: bool
 }
 
 /** Under 768px: the same groups, under the thumb. */
-export function BottomNav({ groups }: { groups: NavGroup[] }) {
+export function BottomNav({
+  groups,
+  onAsk,
+  asking,
+}: {
+  groups: NavGroup[]
+  /** The question panel sits in the same bar as the screens, not floating over the page. */
+  onAsk: () => void
+  asking: boolean
+}) {
   const t = useT()
   const active = useActive()
   return (
@@ -102,6 +111,19 @@ export function BottomNav({ groups }: { groups: NavGroup[] }) {
           </Link>
         )
       })}
+      <button
+        type="button"
+        onClick={onAsk}
+        aria-haspopup="dialog"
+        aria-expanded={asking}
+        className={cn(
+          'flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.125rem] text-center text-[0.8125rem] leading-tight transition-colors duration-150',
+          asking ? 'bg-signal font-semibold text-on-signal' : 'text-sky',
+        )}
+      >
+        <MessageCircle size={20} aria-hidden />
+        {t('ask.open')}
+      </button>
     </nav>
   )
 }

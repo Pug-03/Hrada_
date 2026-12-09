@@ -186,8 +186,12 @@ export function SkillMap({
 
       <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-micro text-brand-muted">
         <li className="flex items-center gap-2">
-          <span aria-hidden className="grid size-5 place-items-center rounded-full bg-dot text-[0.625rem] font-semibold text-on-brand">
-            {initialOf(name(employees[0] ?? { name: 'ก', nameLatin: 'K' }))}
+          <span aria-hidden className="grid size-5 place-items-center overflow-hidden rounded-full bg-dot text-[0.625rem] font-semibold text-on-brand">
+            {photoOf(employees[0]?.id) ? (
+              <Portrait src={photoOf(employees[0]?.id)!} />
+            ) : (
+              initialOf(name(employees[0] ?? { name: 'ก', nameLatin: 'K' }))
+            )}
           </span>
           <NumericText>{t('map.legend.dot')}</NumericText>
         </li>

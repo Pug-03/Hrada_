@@ -217,7 +217,7 @@ const COPY = {
     'ตอนนี้ยังไม่มีงานที่ต้องการทักษะนี้ คนที่ถึงระดับ {level} มี {count} คน',
     'No job or project needs this skill now. People at {level} or above: {count}',
   ],
-  'map.legend.dot': ['1 จุด = 1 คน (อักษรแรกของชื่อ)', 'One dot = one person (first letter of the name)'],
+  'map.legend.dot': ['1 วง = พนักงาน 1 คน', 'One circle = one person'],
   'map.legend.over': ['งานล้นมือ เกิน 85%', 'Overloaded, above 85%'],
   'map.legend.hover': ['ชี้ที่จุดเพื่อดูว่าเป็นใคร', 'Point at a dot to see who it is'],
   'map.legend.tap': ['แตะจุดเพื่อดูว่าเป็นใคร', 'Tap a dot to see who it is'],

@@ -1,4 +1,7 @@
 @import '@fontsource-variable/anuphan';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/noto-serif-thai';
 @import 'tailwindcss';
 
 /* Touch is a capability, not a width: a touch laptop with a mouse keeps mouse-sized targets. */
@@ -39,6 +42,8 @@
 
   --font-sans: 'Anuphan Variable', 'Anuphan', ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-sans);
+  /* Headlines: a serif with a true italic for Latin, and a looped Thai serif for Thai. */
+  --font-display: 'Newsreader Variable', 'Noto Serif Thai Variable', ui-serif, Georgia, serif;
 
   --text-display: clamp(2.125rem, 1.35rem + 2.6vw, 3.5rem);
   --text-title: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
@@ -67,7 +72,7 @@
 
   @media (max-width: 767px) {
     html {
-      scroll-padding-bottom: 10.5rem;
+      scroll-padding-bottom: 7.5rem;
     }
   }
 
@@ -106,6 +111,24 @@
     html {
       font-size: 112.5%;
     }
+  }
+
+  /* Every page title speaks in the display face; the body stays in Anuphan. */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    /* Thai and Latin share a line, so the Thai serif is sized to the Latin one's x-height. */
+    font-size-adjust: from-font;
+  }
+
+  /* The words that carry the point: blue, and italic where the script has one. */
+  h1 em {
+    font-style: normal;
+    color: var(--color-sky);
+  }
+
+  :lang(en) h1 em {
+    font-style: italic;
   }
 
   body {

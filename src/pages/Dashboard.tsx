@@ -102,7 +102,7 @@ export default function Dashboard() {
     <div className="space-y-16">
       <section className="space-y-8">
         <div className="max-w-4xl pt-2 @3xl:pt-6">
-          <h1 className="text-display leading-[1.2] font-semibold tracking-[-0.02em]">
+          <h1 className="text-display leading-[1.2] font-medium tracking-[-0.01em]">
             {rendered ? <NumericText>{rendered.title}</NumericText> : t('dashboard.insights.empty')}
           </h1>
           {rendered ? (
