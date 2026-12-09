@@ -1,3 +1,4 @@
+import { MessageCircle } from 'lucide-react'
 import { use, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
@@ -111,7 +112,7 @@ export function Layout() {
         {t('app.skip')}
       </a>
 
-      {signedIn ? <SideNav groups={groups} compact={docked} asking={asking} onAsk={() => toggleDocked(!asking)} /> : null}
+      {signedIn ? <SideNav groups={groups} compact={docked} /> : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 bg-ink/90 backdrop-blur-md">
@@ -132,6 +133,16 @@ export function Layout() {
                 <>
                   <RoleSwitcher />
                   <MoreMenu />
+                  {docked ? null : (
+                    <button
+                      id="ask-open"
+                      onClick={() => toggleDocked(true)}
+                      className="flex h-11 items-center gap-2 rounded-full bg-signal px-5 text-small font-semibold text-on-signal transition-[opacity,scale] duration-200 ease-(--ease-out) hover:opacity-90 active:scale-[0.97] max-md:hidden starting:scale-90 starting:opacity-0"
+                    >
+                      <MessageCircle size={18} aria-hidden />
+                      {t('ask.open')}
+                    </button>
+                  )}
                 </>
               ) : (
                 <ThemeSwitcher />
