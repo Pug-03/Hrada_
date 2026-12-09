@@ -26,7 +26,18 @@ function useActive() {
 }
 
 /** From 768px. Names sit under the icons until there is room for them alongside. */
-export function SideNav({ groups, compact }: { groups: NavGroup[]; compact: boolean }) {
+export function SideNav({
+  groups,
+  compact,
+  asking,
+  onAsk,
+}: {
+  groups: NavGroup[]
+  compact: boolean
+  /** The question panel opens from the same rail as the screens. */
+  asking: boolean
+  onAsk: () => void
+}) {
   const { t, locale } = useI18n()
   const active = useActive()
   // With the question panel open, the names wait for a wider screen.
@@ -63,6 +74,22 @@ export function SideNav({ groups, compact }: { groups: NavGroup[]; compact: bool
             </Link>
           )
         })}
+        <button
+          id="ask-open"
+          type="button"
+          onClick={onAsk}
+          aria-expanded={asking}
+          className={cn(
+            'mt-3 flex min-h-17 flex-col items-center justify-center gap-1 rounded-field text-center text-micro leading-tight transition-colors duration-150',
+            asking ? 'bg-signal font-semibold text-on-signal' : 'text-sky hover:bg-panel-raised',
+            wide.row,
+            'justify-center',
+            compact ? '2xl:justify-start' : 'xl:justify-start',
+          )}
+        >
+          <MessageCircle size={20} aria-hidden className="shrink-0" />
+          {t('ask.open')}
+        </button>
       </nav>
       <div className={cn('mt-auto hidden px-4 pt-6 text-micro leading-relaxed text-haze', wide.only)}>
         <p className="font-semibold text-text">{locale === 'th' ? ORG.name : ORG.nameLatin}</p>
