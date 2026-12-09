@@ -1,12 +1,12 @@
 import { MessageCircle } from 'lucide-react'
-import { use, useEffect, useLayoutEffect, useRef } from 'react'
+import { use, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { useT } from '@/lib/i18n'
-import { NavigationKind } from '@/lib/navigation'
+import { arrivedByCarry, NavigationKind } from '@/lib/navigation'
 import { navGroupsFor, type Session } from '@/lib/permissions'
 import { useChat } from '@/store/chat'
 import { useGuide } from '@/store/guide'
@@ -164,9 +164,9 @@ export function Layout() {
             <p className="mb-2 text-small text-haze">{t('app.hello', { name: nickname })}</p>
           ) : null}
           <ErrorBoundary key={pathname} fallback={<PageError />}>
-            <div className="page-enter">
+            <PageEnter>
               <Outlet />
-            </div>
+            </PageEnter>
           </ErrorBoundary>
         </main>
       </div>
@@ -194,4 +194,11 @@ export function Layout() {
       <ToastHost />
     </div>
   )
+}
+
+/** Each new page eases in, unless it arrived inside the avatar's own transition. */
+function PageEnter({ children }: { children: ReactNode }) {
+  // Decided once per page: a later render must not start the entrance.
+  const [eases] = useState(() => !arrivedByCarry())
+  return <div className={eases ? 'page-enter' : undefined}>{children}</div>
 }

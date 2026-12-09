@@ -26,6 +26,16 @@ const keepWhole = (text: string) =>
     .replaceAll('ไม่ต้องใช้อีเมล', 'ไม่\u2060ต้อง\u2060ใช้\u2060อีเมล')
     .replaceAll('ถ้าจะเป็น', 'ถ้า\u2060จะ\u2060เป็น')
 
+/**
+ * Keeps names whole at a line end: an English term inside a Thai sentence
+ * ("AI Tools"), and a name with its initial ("อนุชา ว.", "Piyapong H.").
+ * The English rule only runs on Thai text, or it would glue a whole sentence.
+ */
+export function keepTogether(text: string): string {
+  const named = text.replace(/ (?=[A-Z\u0E01-\u0E2E]\.)/g, '\u00a0')
+  return /[\u0E00-\u0E7F]/.test(named) ? named.replace(/([A-Za-z0-9.]) (?=[A-Za-z0-9])/g, '$1\u00a0') : named
+}
+
 const PLACEHOLDER = /\{(\w+)\}/g
 
 /**

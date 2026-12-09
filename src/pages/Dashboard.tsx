@@ -9,7 +9,7 @@ import { Num } from '@/components/ui/Num'
 import { NumericText } from '@/components/ui/NumericText'
 import { SKILLS } from '@/data/skills'
 import type { SkillId } from '@/data/types'
-import { useI18n, useName } from '@/lib/i18n'
+import { keepTogether, useI18n, useName } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
 import { canOpen, canOpenPath, insightScope, visibleEmployees, type Session } from '@/lib/permissions'
 import {
@@ -103,7 +103,7 @@ export default function Dashboard() {
       <section className="space-y-8">
         <div className="max-w-4xl pt-2 @3xl:pt-6">
           <h1 className="text-display leading-[1.2] font-medium tracking-[-0.01em]">
-            {rendered ? <NumericText>{rendered.title}</NumericText> : t('dashboard.insights.empty')}
+            {rendered ? <NumericText>{keepTogether(rendered.title)}</NumericText> : t('dashboard.insights.empty')}
           </h1>
           {rendered ? (
             <p className="mt-4 max-w-2xl text-body text-haze">
@@ -123,7 +123,7 @@ export default function Dashboard() {
                   onFocus={() => setPointing(true)}
                   onBlur={() => setPointing(false)}
                 >
-                  {t('ask.link.plan', { name: name(closest) })}
+                  {keepTogether(t('ask.link.plan', { name: name(closest) }))}
                 </ButtonLink>
               ) : null}
               <ButtonLink
