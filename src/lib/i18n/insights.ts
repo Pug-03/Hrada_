@@ -17,8 +17,10 @@ export interface RenderedInsight {
 }
 
 function sourceLabel(t: TFunction, source: DemandSource): string {
-  const name = `${source.name} ${source.level.toFixed(1)}`
-  return source.kind === 'job' ? t('source.job', { name }) : t('source.project', { name })
+  return t(source.kind === 'job' ? 'source.job' : 'source.project', {
+    name: source.name,
+    level: source.level.toFixed(1),
+  })
 }
 
 export function renderInsight(insight: Insight, t: TFunction, locale: Locale): RenderedInsight {
@@ -32,7 +34,7 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
           skill: payload.skillName,
         }),
         computedFrom: t(payload.team ? 'insight.critical.computedTeam' : 'insight.critical.computed', {
-          sources: payload.sources.map((s) => sourceLabel(t, s)).join(' · '),
+          sources: [...payload.sources].sort((a, b) => b.level - a.level).map((s) => sourceLabel(t, s)).join(t('source.and')),
           level: payload.requiredLevel.toFixed(1),
           headcount: payload.headcount,
         }),
@@ -55,7 +57,9 @@ export function renderInsight(insight: Insight, t: TFunction, locale: Locale): R
               level: payload.ownerLevel.toFixed(1),
             }),
         formula: t('insight.atRisk.formula', { bar: payload.bar.toFixed(1) }),
-        actionLabel: t('insight.atRisk.action'),
+        actionLabel: payload.growId
+          ? t('ask.link.plan', { name: name(payload.growId) })
+          : t('insight.atRisk.action'),
       }
 
     case 'workload-risk':

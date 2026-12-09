@@ -32,7 +32,7 @@ describe('the first screen', () => {
     open('/')
     fireEvent.click(screen.getByRole('button', { name: 'Try it now' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Nobody is at the AI Tools level the work needs' })).toBeTruthy()
     expect(useSession.getState()).toMatchObject({ role: 'HR', isGuest: true })
     expect(Object.keys(useLearning.getState().completed).length).toBeGreaterThan(3)
   })
@@ -46,7 +46,7 @@ describe('the first screen', () => {
   it('lets someone register with no nickname', async () => {
     open('/register')
     fireEvent.click(screen.getByRole('button', { name: 'HR / HR Manager' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Nobody is at the AI Tools level the work needs' })).toBeTruthy()
     expect(useSession.getState()).toMatchObject({ isGuest: false, nickname: '' })
   })
 
@@ -65,6 +65,7 @@ describe('start again for the next visitor', () => {
     useTheme.getState().setTheme('dark')
     open('/dashboard')
 
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     expect(useSession.getState().role).toBe('HR')
     fireEvent.click(screen.getByRole('button', { name: 'Yes, clear it' }))
@@ -97,6 +98,7 @@ describe('the guide', () => {
     open('/dashboard')
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(useGuide.getState().step).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     fireEvent.click(screen.getByRole('button', { name: 'Show the tour' }))
     expect(useGuide.getState().step).toBe(0)
   })

@@ -1162,18 +1162,11 @@ export function skillLevel(employee: Employee, skillId: SkillId): number {
   return employee.skills.find((s) => s.skillId === skillId)?.level ?? 0
 }
 
-/**
- * §9.1 named the company at 126 people with 14 shown, a small sample of a
- * bigger org. That ratio does not hold at any other modeled size — it was
- * calibrated to 14. At 50 modeled (14 hand-authored + 36 generated), 56
- * keeps the same "small, believable gap" framing (people on leave, recent
- * hires not yet onboarded) rather than a stale ratio or a total exactly
- * equal to what is modeled.
- */
+/** The headcount is the people in the data, so no screen can quote a different one. */
 export const ORG = {
   name: 'ธนาวัฒน์ ดิจิทัล',
   nameLatin: 'Thanawat Digital',
   industry: 'Digital Services',
-  totalHeadcount: 56,
+  totalHeadcount: EMPLOYEES.length,
   departments: ['Marketing', 'Sales', 'Data', 'Product', 'Operations'] as const,
 }

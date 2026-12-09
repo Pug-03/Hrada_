@@ -1,14 +1,15 @@
 import { ChevronDown, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { NumericText } from '@/components/ui/NumericText'
 import { EMPLOYEES, ORG } from '@/data/employees'
-import type { Department } from '@/data/types'
+import type { Department, Employee } from '@/data/types'
 import { useI18n, useName } from '@/lib/i18n'
 import { homeFor } from '@/lib/permissions'
+import { useChat } from '@/store/chat'
 import { useGuide } from '@/store/guide'
 import { useLearning } from '@/store/learning'
 import { useSession } from '@/store/session'
@@ -28,9 +29,7 @@ const EMPLOYEES_BY_DEPARTMENT: Record<Department, typeof EMPLOYEES> = ORG.depart
 export default function Register() {
   const navigate = useNavigate()
   const { t } = useI18n()
-  const name = useName()
   const [query, setQuery] = useState('')
-  const [openDept, setOpenDept] = useState<Department | null>(null)
   const [nickname, setNickname] = useState('')
 
   const matches = useMemo(() => {
@@ -43,14 +42,14 @@ export default function Register() {
         e.title.toLowerCase().includes(q) ||
         e.department.toLowerCase().includes(q),
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
   const enter = (fn: () => void) => {
-    // Changing role keeps what was decided; only the trial's example data goes.
+    // Changing role keeps what was decided. The trial's example data and its chat go.
     if (useSession.getState().isGuest) {
       useGuide.getState().close()
       useLearning.getState().reset()
+      useChat.getState().reset()
     }
     fn()
     useSession.getState().register(nickname)
@@ -58,149 +57,133 @@ export default function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl py-2">
-      <p className="text-small text-haze">
-        {ORG.name} · {ORG.industry} ·{' '}
-        <NumericText>{t('app.headcount', { count: ORG.totalHeadcount })}</NumericText>
-        <span>
-          {' '}
-          <NumericText>{t('entry.sample', { count: EMPLOYEES.length })}</NumericText>
-        </span>
-      </p>
-      <h1 className="mt-2 text-title leading-snug font-semibold">{t('register.title')}</h1>
-      <p className="mt-1.5 text-body text-haze">{t('register.simulated')}</p>
+    <div className="mx-auto max-w-3xl space-y-12 py-6 sm:py-10">
+      <header>
+        <h1 className="text-display leading-[1.2] font-semibold tracking-[-0.02em]">{t('register.title')}</h1>
+        <p className="mt-3 text-body text-haze">{t('register.simulated')}</p>
+        <label htmlFor="nickname" className="mt-8 block text-small font-semibold">
+          {t('register.nickname')}
+        </label>
+        <input
+          id="nickname"
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value)}
+          autoComplete="nickname"
+          maxLength={30}
+          className="focus-ring mt-2 h-13 w-full max-w-sm rounded-full border border-line-strong bg-panel px-5 text-body outline-none"
+        />
+      </header>
 
-      <label htmlFor="nickname" className="mt-6 block text-small font-semibold">
-        {t('register.nickname')}
-      </label>
-      <input
-        id="nickname"
-        value={nickname}
-        onChange={(e) => setNickname(e.target.value)}
-        autoComplete="nickname"
-        maxLength={30}
-        className="focus-ring mt-1.5 min-h-11 w-full max-w-sm rounded-xl border border-haze/50 bg-panel px-4 text-body outline-none"
-      />
-      <h2 className="mt-6 text-body font-semibold">{t('register.pickRole')}</h2>
+      <section aria-labelledby="pick-role">
+        <h2 id="pick-role" className="text-title font-semibold">
+          {t('register.pickRole')}
+        </h2>
+        <p className="mt-1 text-small text-haze">
+          <NumericText>{`${ORG.name}, ${t('app.headcount', { count: ORG.totalHeadcount })}`}</NumericText>
+        </p>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <Card className="p-4" tone="flat">
-          <h2 className="text-body font-semibold">{t('entry.org.title')}</h2>
-          <p className="mt-1 text-small text-haze">{t('entry.org.hint')}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => enter(useSession.getState().signInAsHR)}>
-              {t('role.hr')}
-            </Button>
-            <Button onClick={() => enter(useSession.getState().signInAsCEO)}>{t('role.ceo')}</Button>
-          </div>
-          <p className="mt-3 text-micro leading-relaxed text-haze">{t('entry.org.note')}</p>
-        </Card>
-
-        <Card className="p-4" tone="flat">
-          <h2 className="text-body font-semibold">{t('entry.manager.title')}</h2>
-          <p className="mt-1 text-small text-haze">{t('entry.manager.hint')}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {ORG.departments.map((department) => (
-              <Button
-                key={department}
-                onClick={() =>
-                  enter(() => useSession.getState().signInAsManager(department as Department))
-                }
-              >
-                {department}
+        <div className="mt-6 divide-y divide-line border-y border-line">
+          <RoleChoice title={t('entry.org.title')} hint={t('entry.org.hint')}>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="primary" onClick={() => enter(useSession.getState().signInAsHR)}>
+                {t('role.hr')}
               </Button>
-            ))}
-          </div>
-        </Card>
+              <Button onClick={() => enter(useSession.getState().signInAsCEO)}>{t('role.ceo')}</Button>
+            </div>
+            <p className="mt-3 text-small text-haze">{t('entry.org.note')}</p>
+          </RoleChoice>
 
-        <Card className="p-4 sm:col-span-2" tone="flat">
-          <h2 className="text-body font-semibold">{t('entry.employee.title')}</h2>
-          <p className="mt-1 text-small text-haze">{t('entry.employee.hint')}</p>
+          <RoleChoice title={t('entry.manager.title')} hint={t('entry.manager.hint')}>
+            <div className="flex flex-wrap gap-2">
+              {ORG.departments.map((department) => (
+                <Button
+                  key={department}
+                  onClick={() => enter(() => useSession.getState().signInAsManager(department as Department))}
+                >
+                  {department}
+                </Button>
+              ))}
+            </div>
+          </RoleChoice>
 
-          <label className="focus-ring-within mt-3 flex items-center gap-2 rounded-xl border border-haze/50 bg-panel px-4 py-2">
-            <Search size={14} className="shrink-0 text-haze" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label={t('employees.search')}
-                    placeholder={t('employees.search')}
-              className="w-full bg-transparent text-small outline-none placeholder:text-haze/70"
-            />
-          </label>
+          <RoleChoice title={t('entry.employee.title')} hint={t('entry.employee.hint')}>
+            <label className="focus-ring-within flex items-center gap-3 rounded-full border border-line-strong bg-panel px-5">
+              <Search size={20} aria-hidden className="shrink-0 text-haze" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={t('register.search')}
+                placeholder={t('register.search')}
+                className="h-13 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-haze"
+              />
+            </label>
 
-          {matches ? (
-            matches.length === 0 ? (
-              <p className="mt-3 text-small text-haze">{t('role.noMatches', { query })}</p>
+            {matches ? (
+              matches.length === 0 ? (
+                <p className="mt-4 text-small text-haze">{t('role.noMatches', { query })}</p>
+              ) : (
+                <People people={matches} onPick={enter} />
+              )
             ) : (
-              <div className="mt-3 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-                {matches.map((employee) => (
-                  <EmployeeButton key={employee.id} employee={employee} onPick={enter} name={name} />
-                ))}
-              </div>
-            )
-          ) : (
-            <div className="mt-3 space-y-1.5">
-              {ORG.departments.map((department) => {
-                const members = EMPLOYEES_BY_DEPARTMENT[department]
-                const isOpen = openDept === department
-                return (
-                  <div key={department} className="rounded-lg border border-line/70">
-                    <button
-                      onClick={() => setOpenDept(isOpen ? null : department)}
-                      className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-small transition-colors duration-150 hover:bg-panel-raised"
-                      aria-expanded={isOpen}
-                    >
-                      <span>{department}</span>
-                      <span className="flex items-center gap-2 text-micro text-haze">
-                        <NumericText>{t('common.people', { count: members.length })}</NumericText>
-                        {!isOpen ? (
-                          <span className="hidden truncate sm:inline">
-                            {members
-                              .slice(0, 4)
-                              .map((e) => name(e))
-                              .join(', ')}
-                          </span>
-                        ) : null}
+              <div className="mt-3 divide-y divide-line">
+                {ORG.departments.map((department) => (
+                  <details key={department} name="department" className="group">
+                    <summary className="flex min-h-13 items-center justify-between gap-3 rounded-lg text-body font-semibold">
+                      {department}
+                      <span className="flex items-center gap-2 text-small font-normal text-haze">
+                        <NumericText>
+                          {t('common.people', { count: EMPLOYEES_BY_DEPARTMENT[department].length })}
+                        </NumericText>
                         <ChevronDown
-                          size={13}
-                          className={`shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                          size={18}
+                          aria-hidden
+                          className="transition-[rotate] duration-200 ease-out group-open:rotate-180"
                         />
                       </span>
-                    </button>
-                    {isOpen ? (
-                      <div className="grid gap-1.5 border-t border-line/70 p-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {members.map((employee) => (
-                          <EmployeeButton key={employee.id} employee={employee} onPick={enter} name={name} />
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </Card>
-      </div>
+                    </summary>
+                    <People people={EMPLOYEES_BY_DEPARTMENT[department]} onPick={enter} />
+                  </details>
+                ))}
+              </div>
+            )}
+          </RoleChoice>
+        </div>
+      </section>
     </div>
   )
 }
 
-function EmployeeButton({
-  employee,
-  onPick,
-  name,
-}: {
-  employee: (typeof EMPLOYEES)[number]
-  onPick: (fn: () => void) => void
-  name: (employee: (typeof EMPLOYEES)[number]) => string
-}) {
+function RoleChoice({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
-    <button
-      onClick={() => onPick(() => useSession.getState().signInAsEmployee(employee.id))}
-      className="flex items-baseline justify-between gap-2 rounded-lg border border-line/70 px-3 py-2 text-left text-small transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-panel-raised"
-    >
-      <span className="truncate">{name(employee)}</span>
-      <span className="shrink-0 text-micro text-haze">{employee.title}</span>
-    </button>
+    <div className="grid gap-x-10 gap-y-4 py-8 sm:grid-cols-[14rem_minmax(0,1fr)]">
+      <div>
+        <h3 className="text-section leading-snug font-semibold">{title}</h3>
+        <p className="mt-1 text-small text-haze">{hint}</p>
+      </div>
+      <div>{children}</div>
+    </div>
+  )
+}
+
+function People({ people, onPick }: { people: Employee[]; onPick: (fn: () => void) => void }) {
+  const name = useName()
+  return (
+    <ul className="pt-2 pb-4">
+      {people.map((employee) => (
+        <li key={employee.id}>
+          <button
+            onClick={() => onPick(() => useSession.getState().signInAsEmployee(employee.id))}
+            className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-field px-3 py-2 text-left transition-colors duration-150 hover:bg-panel-raised"
+          >
+            <Avatar person={employee} />
+            <span className="min-w-0">
+              <span className="block text-body leading-snug font-semibold">{name(employee)}</span>
+              <span className="block text-small leading-snug text-haze">{employee.title}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }

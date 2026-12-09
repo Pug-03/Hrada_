@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { use, useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useT, type TranslationKey } from '@/lib/i18n'
+import { NavigationKind } from '@/lib/navigation'
 import { GUIDE_STEPS, useGuide } from '@/store/guide'
 
 import { Button } from './ui/Button'
@@ -24,6 +25,15 @@ export function Guide() {
   const t = useT()
   const nextButton = useRef<HTMLButtonElement>(null)
 
+  // The browser's back and forward buttons move the tour with them.
+  const { pathname } = useLocation()
+  const byHistory = use(NavigationKind) === 'POP'
+  useEffect(() => {
+    if (!byHistory || useGuide.getState().step === null) return
+    const at = GUIDE_STEPS.findIndex((to) => to.split('?')[0] === pathname)
+    if (at >= 0) useGuide.setState({ step: at })
+  }, [pathname, byHistory])
+
   // Each screen remounts this card; keep a keyboard user on it.
   useEffect(() => {
     if (step !== null && document.activeElement === document.body) {
@@ -33,11 +43,13 @@ export function Guide() {
 
   // Bring what the step talks about into view, once its screen has drawn it.
   useEffect(() => {
-    if (step === null) return
+    // The first step is about the headline, which is already in view.
+    if (!step) return
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let tries = 0
     const timer = window.setInterval(() => {
       const target = document.querySelector(`[data-guide="${step + 1}"]`)
-      if (target) target.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+      if (target) target.scrollIntoView?.({ block: 'start', behavior: calm ? 'auto' : 'smooth' })
       if (target || ++tries > 20) window.clearInterval(timer)
     }, 150)
     return () => window.clearInterval(timer)
@@ -47,7 +59,7 @@ export function Guide() {
     if (step === null) return
     // Escape belongs to an open panel first.
     const onKey = (e: KeyboardEvent) =>
-      e.key === 'Escape' && !document.querySelector('[role="dialog"]') && close()
+      e.key === 'Escape' && !document.querySelector('dialog[open]') && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [step, close])
@@ -65,16 +77,16 @@ export function Guide() {
   return (
     <section
       aria-label={t('guide.label')}
-      className="fixed inset-x-3 bottom-20 z-30 rounded-[1.25rem] border-2 border-signal bg-panel p-3 shadow-xl sm:p-4 shadow-black/20 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-96 lg:right-auto lg:bottom-3 lg:left-2 lg:w-56 lg:p-3"
+      className="fixed inset-x-2 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 rounded-card bg-panel px-4 py-3 shadow-float sm:p-5 md:inset-x-auto md:bottom-5 md:left-29 md:w-92"
     >
-      <p className="num text-micro text-haze">
+      <p className="num float-right text-micro text-haze">
         {step + 1} / {GUIDE_STEPS.length}
       </p>
       <div aria-live="polite">
-        <h2 className="mt-1 text-body font-semibold">{t(COPY[step].title)}</h2>
-        <p className="mt-1 text-small leading-relaxed text-haze">{t(COPY[step].body)}</p>
+        <h2 className="text-body leading-snug font-semibold">{t(COPY[step].title)}</h2>
+        <p className="mt-1 text-small leading-snug text-haze sm:leading-relaxed">{t(COPY[step].body)}</p>
       </div>
-      <div className="mt-3 flex justify-between gap-2">
+      <div className="mt-2 flex justify-between gap-2">
         <Button variant="ghost" onClick={close}>
           {t('guide.skip')}
         </Button>

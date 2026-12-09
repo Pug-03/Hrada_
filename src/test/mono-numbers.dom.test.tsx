@@ -40,7 +40,8 @@ function offendingText(root: HTMLElement): string[] {
     const text = node.textContent ?? ''
     const parent = node.parentElement
     if (DIGIT.test(text) && parent && !(parent instanceof SVGElement)) {
-      if (!parent.closest('.num')) offenders.push(text.trim())
+      // An option holds plain text only.
+      if (!parent.closest('.num, option')) offenders.push(text.trim())
     }
     node = walker.nextNode()
   }

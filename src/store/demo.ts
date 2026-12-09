@@ -1,6 +1,7 @@
 import { EMPLOYEES } from '@/data/employees'
 import { generateLearningPath } from '@/lib/scoring'
 
+import { useChat } from './chat'
 import { useDecisions } from './decisions'
 import { useGuide } from './guide'
 import { useLearning } from './learning'
@@ -10,6 +11,7 @@ import { useSession } from './session'
 /** Everything a visitor did. Theme and language belong to the booth, so they stay. */
 export function resetDemo() {
   useGuide.getState().close()
+  useChat.getState().reset()
   useSession.getState().signOut()
   useDecisions.getState().reset()
   useLearning.getState().reset()
@@ -28,7 +30,7 @@ function seedExampleProgress() {
     completed[employee.id] = ids.slice(0, i % 3)
     started[employee.id] = ids.slice(0, (i % 3) + 1)
   })
-  useLearning.setState({ started, completed })
+  useLearning.setState({ started, completed, focus: {} })
 }
 
 export function enterAsGuest() {

@@ -1,5 +1,6 @@
 import type { WorkItem, WorkItemStatus } from '@/data/types'
 import { cn } from '@/lib/cn'
+import { useT } from '@/lib/i18n'
 
 import { Badge } from './Badge'
 import { NumericText } from './NumericText'
@@ -29,6 +30,7 @@ const STATUS_BAR_COLOR: Record<WorkItemStatus, string> = {
  * drag targets, no per-item detail beyond what's here, nothing to reorder.
  */
 export function WorkloadBreakdown({ items }: { items: WorkItem[] }) {
+  const t = useT()
   return (
     <div>
       <div className="flex h-2 w-full overflow-hidden rounded-full bg-line/40">
@@ -48,7 +50,7 @@ export function WorkloadBreakdown({ items }: { items: WorkItem[] }) {
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <span className="num text-micro text-haze">{item.loadPct}%</span>
-              <Badge tone={STATUS_TONE[item.status]}>{item.status}</Badge>
+              <Badge tone={STATUS_TONE[item.status]}>{t(`status.${item.status}`)}</Badge>
             </span>
           </li>
         ))}

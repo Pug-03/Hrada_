@@ -34,8 +34,8 @@ function renderEntry() {
 /** The employee-section department row — distinct from the Manager sign-in
  * button that happens to share the same department name as its label. */
 function departmentRow(container: HTMLElement, department: string): HTMLElement {
-  const candidates = [...container.querySelectorAll('button')].filter(
-    (b) => b.textContent?.startsWith(department) && /\d/.test(b.textContent ?? ''),
+  const candidates = [...container.querySelectorAll<HTMLElement>('summary')].filter((row) =>
+    row.textContent?.startsWith(department),
   )
   if (candidates.length !== 1) {
     throw new Error(`expected exactly one department row for ${department}, found ${candidates.length}`)
@@ -43,30 +43,13 @@ function departmentRow(container: HTMLElement, department: string): HTMLElement 
   return candidates[0]
 }
 
-describe('Entry screen header line', () => {
-  beforeEach(() => useSession.getState().signOut())
-
-  it.each(['th', 'en'] as const)('wraps the sample size in one pair of parentheses (%s)', (locale) => {
-    useLocaleStore.getState().setLocale(locale)
-    const { container } = renderEntry()
-    const line = container.querySelector('h1')!.previousElementSibling!.textContent!
-
-    expect(line.match(/\(/g)).toHaveLength(1)
-    expect(line.match(/\)/g)).toHaveLength(1)
-  })
-})
-
 describe('Entry screen employee picker at scale', () => {
   beforeEach(() => useSession.getState().signOut())
 
-  it('shows a bounded sample per department, not all 50 names', () => {
+  it('keeps every department closed until someone opens it', () => {
     const { container } = renderEntry()
-    const nameLikeButtons = [...container.querySelectorAll('button')].filter((b) =>
-      EMPLOYEES.some((e) => b.textContent?.includes(e.title) && b.textContent === `${e.name}${e.title}`),
-    )
-    // Nobody has their own sign-in button rendered until a department opens —
-    // the default view is samples-in-text only, not per-person controls.
-    expect(nameLikeButtons).toHaveLength(0)
+    expect(container.querySelectorAll('details')).toHaveLength(5)
+    expect(container.querySelectorAll('details[open]')).toHaveLength(0)
   })
 
   it('shows a headcount for every department', () => {
@@ -82,18 +65,14 @@ describe('Entry screen employee picker at scale', () => {
     }
   })
 
-  it('expands a department to reveal individual sign-in buttons, and only that one', () => {
+  it('lists exactly the department’s own people under it', () => {
     const { container } = renderEntry()
-    fireEvent.click(departmentRow(container, 'Marketing'))
-    // A real per-person sign-in button pairs the name with the title right
-    // next to it — distinct from Sales' own (still collapsed) department
-    // row, whose accessible name also happens to mention Wichai's name as
-    // part of its comma-joined sample preview, with no title attached.
-    expect(screen.getByRole('button', { name: /เจนจิรา ว\..*Marketing Executive/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /วิชัย พ\..*Sales Manager/ })).toBeNull()
-
-    fireEvent.click(departmentRow(container, 'Marketing'))
-    expect(screen.queryByRole('button', { name: /เจนจิรา ว\..*Marketing Executive/ })).toBeNull()
+    const marketing = departmentRow(container, 'Marketing').closest('details')!
+    expect(marketing.querySelectorAll('li')).toHaveLength(10)
+    expect(marketing.textContent).toContain('เจนจิรา ว.')
+    expect(marketing.textContent).not.toContain('วิชัย พ.')
+    // One name for all of them: the browser closes the last when another opens.
+    expect(new Set([...container.querySelectorAll('details')].map((d) => d.getAttribute('name'))).size).toBe(1)
   })
 
   it('search finds a person by their Thai name', () => {
@@ -132,10 +111,7 @@ describe('Entry screen employee picker at scale', () => {
     const generated = EMPLOYEES[EMPLOYEES.length - 1]
     const { container } = renderEntry()
     fireEvent.click(departmentRow(container, generated.department))
-    const matches = screen.getAllByRole('button', {
-      name: new RegExp(generated.name.replaceAll('.', '\\.')),
-    })
-    expect(matches.length).toBeGreaterThanOrEqual(1)
+    expect(departmentRow(container, generated.department).closest('details')!.textContent).toContain(generated.name)
   })
 })
 
@@ -150,19 +126,13 @@ describe('header role switcher at scale', () => {
     )
   }
 
-  /**
-   * The dropdown's own container. Every query in this describe block scopes
-   * to it — the Dashboard behind it renders the Skill Constellation, whose
-   * SVG nodes are ALSO role="button" with an aria-label of "name — title",
-   * so an unscoped screen.getByRole(...) can match a node on the canvas as
-   * readily as an entry in the dropdown.
-   */
+  /** The open menu. Queries stay inside it: the people on the map behind it are buttons too. */
   function openSwitcher(container: HTMLElement): HTMLElement {
     const trigger = [...container.querySelectorAll('header button')].find((b) =>
       b.textContent?.includes('บทบาท'),
     )!
     fireEvent.click(trigger)
-    return container.querySelector<HTMLElement>('.absolute.right-0')!
+    return screen.getByRole('dialog')
   }
 
   it('groups the employee section by department instead of listing everyone', () => {

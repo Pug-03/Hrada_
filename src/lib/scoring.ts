@@ -62,6 +62,20 @@ import type {
  */
 export const OWNERSHIP_BAR = 4.0
 
+/** Above this workload, in percent, a person counts as overloaded and is given nothing new. */
+export const OVERLOAD = 85
+export const isOverloaded = (employee: Employee) => employee.workload > OVERLOAD
+
+/**
+ * Who to develop when the work lacks a skill: the highest level among people
+ * who are not overloaded. Every screen asks here, so they name the same person.
+ */
+export function personToGrow(skillId: SkillId, employees: Employee[]): Employee | undefined {
+  return employees
+    .filter((e) => !isOverloaded(e) && skillLevelOf(e, skillId) > 0)
+    .sort((a, b) => skillLevelOf(b, skillId) - skillLevelOf(a, skillId))[0]
+}
+
 /** Below this monthly rate, growth is noise rather than a trend (§10.5). */
 export const GROWTH_TREND_PER_MONTH = 0.15
 
@@ -538,7 +552,7 @@ export function selectTeam(
         list: best.covers.map(skillName).join(', '),
         fit: best.fit.total.toFixed(1),
       }),
-      workloadRisk: best.employee.workload > 90,
+      workloadRisk: isOverloaded(best.employee),
     })
     steps.push(
       msg('team.step.pick', {
@@ -550,7 +564,32 @@ export function selectTeam(
     uncovered = uncovered.filter((u) => !best.covers.includes(u.skillId))
   }
 
-  // 3. Any slot left over goes to the best fit who still has real capacity.
+  // 3. A skill nobody meets still needs someone to learn it: the person to
+  // develop for it takes a spare place, if they raise what the team can do.
+  const growing = new Set<string>()
+  for (const open of uncovered) {
+    if (picked.length >= teamSize) break
+    const person = personToGrow(open.skillId, employees)
+    const teamBest = Math.max(0, ...picked.map((m) => skillLevelOf(m.employee, open.skillId)))
+    if (!person || skillLevelOf(person, open.skillId) <= teamBest) continue
+    const details = {
+      skill: skillName(open.skillId),
+      level: skillLevelOf(person, open.skillId).toFixed(1),
+      needed: open.level.toFixed(1),
+    }
+    picked.push({
+      employee: person,
+      fit: calcTeamFit(person, project),
+      talent: classifyTalent(person),
+      covers: [],
+      reason: msg('team.reason.grow', details),
+      workloadRisk: false,
+    })
+    growing.add(person.id)
+    steps.push(msg('team.step.grow', { employeeId: person.id, ...details }))
+  }
+
+  // Any place left over goes to the best fit who still has real capacity.
   if (picked.length < teamSize) {
     const remaining = pool
       .filter((p) => !picked.some((m) => m.employee.id === p.employee.id))
@@ -564,7 +603,7 @@ export function selectTeam(
         talent: classifyTalent(p.employee),
         covers: [],
         reason: msg('team.reason.fill', { fit: p.fit.total.toFixed(1) }),
-        workloadRisk: p.employee.workload > 90,
+        workloadRisk: isOverloaded(p.employee),
       })
       steps.push(
         msg('team.step.fill', { employeeId: p.employee.id, fit: p.fit.total.toFixed(1) }),
@@ -584,10 +623,12 @@ export function selectTeam(
     // The weakest fit leaves, skipping anyone who is the only cover for a required skill.
     const outgoing = [...picked]
       .sort((a, b) => a.fit.total - b.fit.total)
-      .find((candidate) =>
-        candidate.covers.every((skillId) =>
-          picked.some((m) => m !== candidate && m.covers.includes(skillId)),
-        ),
+      .find(
+        (candidate) =>
+          !growing.has(candidate.employee.id) &&
+          candidate.covers.every((skillId) =>
+            picked.some((m) => m !== candidate && m.covers.includes(skillId)),
+          ),
       )
     if (incoming && outgoing) {
       picked[picked.indexOf(outgoing)] = {
@@ -596,7 +637,7 @@ export function selectTeam(
         talent: classifyTalent(incoming.employee),
         covers: [],
         reason: msg('team.reason.swap', { size: picked.length }),
-        workloadRisk: incoming.employee.workload > 90,
+        workloadRisk: isOverloaded(incoming.employee),
       }
       swap = {
         swappedOutId: outgoing.employee.id,
@@ -613,13 +654,19 @@ export function selectTeam(
     }
   }
 
-  // 5. Flag anyone already over 90% and name who could take the load instead.
+  // 5. Flag anyone overloaded and name who could take the load instead.
   for (const member of picked) {
     if (!member.workloadRisk) continue
+    // Whoever comes closest on what this member was picked for; overall fit
+    // only breaks a tie, or a strong generalist would be named for a skill
+    // they do not have.
+    const held = project.requiredSkills.filter((r) => member.covers.includes(r.skillId))
+    const closeness = (e: Employee) =>
+      held.reduce((sum, r) => sum + Math.min(1, skillLevelOf(e, r.skillId) / r.level), 0)
     const backup = pool
       .filter((p) => !picked.some((m) => m.employee.id === p.employee.id))
-      .filter((p) => p.employee.workload <= 85)
-      .sort((a, b) => b.fit.total - a.fit.total)[0]
+      .filter((p) => !isOverloaded(p.employee))
+      .sort((a, b) => closeness(b.employee) - closeness(a.employee) || b.fit.total - a.fit.total)[0]
     member.backupId = backup?.employee.id
   }
 
@@ -962,7 +1009,7 @@ export function calcWorkforceHealth(employees: Employee[] = EMPLOYEES): Workforc
     .sort((a, b) => b.readiness.score - a.readiness.score)
 
   const workloadRisk = employees
-    .filter((e) => e.workload > 85 && e.performance >= 4.0)
+    .filter((e) => isOverloaded(e) && e.performance >= 4.0)
     .sort((a, b) => b.workload - a.workload)
 
   // Internal Mobility — people who already meet 70% of a different role here.
@@ -1056,6 +1103,15 @@ export interface LearningPath {
   method: Msg
 }
 
+/** How far someone is from what the work needs of one skill; null when they already meet it. */
+function focusGap(employee: Employee, skillId: SkillId): SkillGapItem | null {
+  const demand = calcWorkforceHealth([employee]).demand.find((d) => d.skillId === skillId)
+  const required = Math.max(OWNERSHIP_BAR, demand?.requiredLevel ?? 0)
+  const current = skillLevelOf(employee, skillId)
+  if (current >= required) return null
+  return { skillId, skillName: skillName(skillId), required, current, gap: round1(required - current) }
+}
+
 /**
  * §10.8 — start from the primary gap, take the catalog items that target that
  * skill easiest-first, then always close with real project work and a manager
@@ -1066,10 +1122,16 @@ export interface LearningPath {
 export function generateLearningPath(
   employee: Employee,
   catalog: LearningItem[] = LEARNING_CATALOG,
+  /** Build the plan for this skill instead of the person's own career gap. */
+  focus?: SkillId | null,
 ): LearningPath {
   const role = targetRoleOf(employee)
   const gap = calcSkillGap(employee, role)
-  const primary = gap.primaryGap
+  const primary = (focus && focusGap(employee, focus)) || gap.primaryGap
+  // The closing steps of a plan for another skill are different work, so they
+  // keep their own ids and never share a tick with the career plan's.
+  const stepKey = primary && primary.skillId !== gap.primaryGap?.skillId ? `-${primary.skillId}` : ''
+  const taken = new Set(employee.learningHistory.map((record) => record.title))
 
   const method = msg('path.method')
 
@@ -1086,7 +1148,8 @@ export function generateLearningPath(
   }
 
   const matching = catalog
-    .filter((item) => item.targetSkill === primary.skillId)
+    // Nobody is sent back to a course they have already finished.
+    .filter((item) => item.targetSkill === primary.skillId && !taken.has(item.title))
     .sort((a, b) => a.difficulty - b.difficulty || a.durationHours - b.durationHours)
 
   const steps: LearningStep[] = matching.map((item) => ({
@@ -1106,7 +1169,7 @@ export function generateLearningPath(
 
   steps.push(
     {
-      id: `${employee.id}-real-project`,
+      id: `${employee.id}-real-project${stepKey}`,
       title: msg('path.realProject.title', { skill: primary.skillName }),
       type: 'Project',
       targetSkill: primary.skillId,
@@ -1116,7 +1179,7 @@ export function generateLearningPath(
       rationale: msg('path.realProject.rationale'),
     },
     {
-      id: `${employee.id}-manager-assessment`,
+      id: `${employee.id}-manager-assessment${stepKey}`,
       title: msg('path.assessment.title', { skill: primary.skillName }),
       type: 'On-the-job',
       targetSkill: primary.skillId,
@@ -1179,8 +1242,11 @@ export function learningOutcomes(employee: Employee) {
  * state rather than mock data, so the checked ids are passed in from the
  * Zustand store instead of being invented here.
  */
-export function calcSkillCompletionRate(employee: Employee, completedStepIds: string[]) {
-  const path = generateLearningPath(employee)
+export function calcSkillCompletionRate(
+  employee: Employee,
+  completedStepIds: string[],
+  path = generateLearningPath(employee),
+) {
   const assigned = path.steps.length
   const completed = path.steps.filter((s) => completedStepIds.includes(s.id)).length
   return {
@@ -1195,8 +1261,11 @@ export function calcSkillCompletionRate(employee: Employee, completedStepIds: st
  * started, which is a lower bar than completed and catches plans that were
  * opened and abandoned.
  */
-export function calcEngagementInDevelopmentPlan(employee: Employee, startedStepIds: string[]) {
-  const path = generateLearningPath(employee)
+export function calcEngagementInDevelopmentPlan(
+  employee: Employee,
+  startedStepIds: string[],
+  path = generateLearningPath(employee),
+) {
   const assigned = path.steps.length
   const started = path.steps.filter((s) => startedStepIds.includes(s.id)).length
   return {
@@ -1299,17 +1368,25 @@ export interface TeamRollup {
  */
 export function summariseTeam(
   employees: Employee[],
-  progress: { completed: Record<string, string[]>; started: Record<string, string[]> },
+  progress: {
+    completed: Record<string, string[]>
+    started: Record<string, string[]>
+    /** The skill each person's plan is for, when it is not their career plan. */
+    focus?: Record<string, SkillId>
+  },
 ): TeamRollup {
   const health = calcWorkforceHealth(employees)
-  const rows = employees.map((employee) => ({
-    employee,
-    readiness: calcPromotionReadiness(employee),
-    growth: avgMonthlyGrowth(employee),
-    completion: calcSkillCompletionRate(employee, progress.completed[employee.id] ?? []),
-    engagement: calcEngagementInDevelopmentPlan(employee, progress.started[employee.id] ?? []),
-    lowOutcomeCount: learningOutcomes(employee).filter((o) => o.outcome.lowOutcomeFlag).length,
-  }))
+  const rows = employees.map((employee) => {
+    const path = generateLearningPath(employee, undefined, progress.focus?.[employee.id])
+    return {
+      employee,
+      readiness: calcPromotionReadiness(employee),
+      growth: avgMonthlyGrowth(employee),
+      completion: calcSkillCompletionRate(employee, progress.completed[employee.id] ?? [], path),
+      engagement: calcEngagementInDevelopmentPlan(employee, progress.started[employee.id] ?? [], path),
+      lowOutcomeCount: learningOutcomes(employee).filter((o) => o.outcome.lowOutcomeFlag).length,
+    }
+  })
 
   const mean = (values: number[]) =>
     values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0
@@ -1365,6 +1442,8 @@ export type InsightPayload =
       ownerLevel: number
       secondBestId: string | null
       secondBestLevel: number
+      /** Who the linked plan is for: the next best person who is not overloaded. */
+      growId: string | null
       urgent: boolean
       team: boolean
     }
@@ -1432,12 +1511,14 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
   }
 
   for (const risk of health.atRiskSkills) {
+    const backup = personToGrow(risk.skillId, employees.filter((e) => e.id !== risk.ownerId))
     insights.push({
       id: `at-risk-${risk.skillId}`,
       severity: 'warn',
       kind: 'at-risk-skill',
-      // The person to grow is the next best one.
-      to: risk.secondBestId ? `/learning?person=${risk.secondBestId}` : '/learning',
+      to: backup
+        ? `/learning?person=${backup.id}&skill=${risk.skillId}`
+        : recruitFor(health.demand.find((d) => d.skillId === risk.skillId)?.sources ?? []),
       payload: {
         kind: 'at-risk-skill',
         skillId: risk.skillId,
@@ -1447,6 +1528,7 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
         ownerLevel: risk.ownerLevel,
         secondBestId: risk.secondBestId,
         secondBestLevel: risk.secondBestLevel,
+        growId: backup?.id ?? null,
         urgent: risk.urgent,
         team: employees.length < EMPLOYEES.length,
       },
@@ -1458,7 +1540,8 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
       id: `workload-${employee.id}`,
       severity: 'warn',
       kind: 'workload-risk',
-      to: '/team-matching',
+      // The profile is where the load is broken down by project.
+      to: `/employees/${employee.id}`,
       payload: {
         kind: 'workload-risk',
         employeeId: employee.id,
@@ -1475,7 +1558,7 @@ export function generateInsights(employees: Employee[] = EMPLOYEES): Insight[] {
       id: `growth-${employee.id}`,
       severity: 'opportunity',
       kind: 'growth-opportunity',
-      to: '/learning',
+      to: `/learning?person=${employee.id}`,
       payload: {
         kind: 'growth-opportunity',
         variant: 'growth',

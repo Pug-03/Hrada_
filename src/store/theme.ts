@@ -30,3 +30,13 @@ function apply(theme: Theme) {
 }
 apply(useTheme.getState().theme)
 useTheme.subscribe((state) => apply(state.theme))
+
+/** Changes every colour in one step instead of letting each one fade on its own. */
+export function switchTheme(theme: Theme) {
+  const root = document.documentElement
+  root.classList.add('theme-switching')
+  useTheme.getState().setTheme(theme)
+  // Reading a style makes the browser apply the new colours before transitions return.
+  void getComputedStyle(root).backgroundColor
+  requestAnimationFrame(() => root.classList.remove('theme-switching'))
+}

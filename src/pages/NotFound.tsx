@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom'
-
-import { Button } from '@/components/ui/Button'
+import { ButtonLink } from '@/components/ui/Button'
 import { useT } from '@/lib/i18n'
 import { homeFor, type Session } from '@/lib/permissions'
 import { useSession } from '@/store/session'
@@ -11,12 +9,12 @@ export default function NotFound() {
   const t = useT()
 
   return (
-    <div className="mx-auto max-w-lg py-16 text-center">
-      <h1 className="text-title font-semibold">{t('notFound.title')}</h1>
-      <p className="mt-2 text-body text-haze">{t('notFound.body')}</p>
-      <Link to={homeFor(session)} className="mt-6 inline-block">
-        <Button variant="primary">{t('denied.home')}</Button>
-      </Link>
+    <div className="max-w-2xl py-12 sm:py-20">
+      <h1 className="text-display leading-[1.2] font-semibold tracking-[-0.02em]">{t('notFound.title')}</h1>
+      <p className="mt-4 text-body text-haze">{t('notFound.body')}</p>
+      <ButtonLink variant="primary" to={homeFor(session)} className="mt-8 min-h-12 px-6 text-body">
+        {t('denied.home')}
+      </ButtonLink>
     </div>
   )
 }

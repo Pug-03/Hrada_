@@ -1,31 +1,12 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/**
- * §5 — empty states are never static: the icon breathes gently, and the copy
- * says what to do next rather than reporting that there is nothing here.
- */
-export function EmptyState({
-  icon: Icon,
-  title,
-  action,
-}: {
-  icon: LucideIcon
-  title: string
-  action: ReactNode
-}) {
-  const reduced = useReducedMotion()
+/** Says what to do next rather than reporting that there is nothing here. */
+export function EmptyState({ icon: Icon, title, action }: { icon: LucideIcon; title: string; action: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-[1.25rem] bg-panel px-6 py-14 text-center">
-      <motion.span
-        className="grid size-11 place-items-center rounded-full bg-panel-raised text-haze"
-        animate={reduced ? {} : { scale: [1, 1.06, 1], opacity: [0.75, 1, 0.75] }}
-        transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <Icon size={18} />
-      </motion.span>
-      <p className="max-w-sm text-body text-text">{title}</p>
+    <div className="flex flex-col items-center gap-3 rounded-card bg-panel px-6 py-16 text-center">
+      <Icon size={28} aria-hidden className="text-haze" />
+      <p className="max-w-sm text-section leading-snug font-semibold">{title}</p>
       <div className="text-small text-haze">{action}</div>
     </div>
   )

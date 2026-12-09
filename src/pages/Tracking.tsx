@@ -1,16 +1,20 @@
-import { PageHeader } from '@/components/PageHeader'
-import { useMemo, useState } from 'react'
+import { useMemo, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
-import { SkillHistoryLineChart } from '@/components/charts/LazyCharts'
 import { EmployeePicker } from '@/components/EmployeePicker'
+import { PageHeader } from '@/components/PageHeader'
+import { SkillGrowth } from '@/components/SkillGrowth'
+import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
+import { Figure, Figures } from '@/components/ui/Figure'
 import { NumericText } from '@/components/ui/NumericText'
 import { Num } from '@/components/ui/Num'
-import { Tooltip } from '@/components/ui/Tooltip'
-import { HISTORY_MONTHS } from '@/data/employees'
 import { skillName } from '@/data/skills'
-import type { Employee, SkillId } from '@/data/types'
+import type { Employee } from '@/data/types'
+import { useShortList } from '@/hooks/useShortList'
+import { cn } from '@/lib/cn'
 import { useI18n, useMessage, useName, useText, type TFunction } from '@/lib/i18n'
 import { canViewPerformance, visibleEmployees, type Session } from '@/lib/permissions'
 import {
@@ -22,65 +26,69 @@ import {
   calcSkillGap,
   calcTimeToCompetency,
   calcWorkforceHealth,
+  generateLearningPath,
   GROWTH_TREND_PER_MONTH,
   learningOutcomes,
   summariseTeam,
   targetRoleOf,
+  isOverloaded,
 } from '@/lib/scoring'
-import { seriesPalette } from '@/lib/theme'
 import { useLearning } from '@/store/learning'
 import { useSession } from '@/store/session'
 
 type Mode = 'individual' | 'team'
 
 /**
- * §11 Screen 7, carrying the full §10.11 KPI set. Where a metric genuinely
- * cannot be computed from this dataset — Time to Competency for a gap that is
- * still open — the screen says so instead of printing a number that would be
- * invented.
+ * How people and teams are developing. Where a figure cannot be worked out from
+ * the data, the screen says so instead of printing one. The address holds the
+ * view and the person, so the back button returns to the team.
  */
 export default function Tracking() {
   const session = useSession() as unknown as Session
   const isGuest = useSession((state) => state.isGuest)
   const { t } = useI18n()
   const employees = useMemo(() => visibleEmployees(session), [session])
-  const [mode, setMode] = useState<Mode>(employees.length > 1 ? 'team' : 'individual')
-  const [selectedId, setSelectedId] = useState(employees[0]?.id ?? '')
-  const employee = employees.find((e) => e.id === selectedId) ?? employees[0]
+  const [params, setParams] = useSearchParams()
+  const asked = employees.find((e) => e.id === params.get('person'))
+  const employee = asked ?? employees[0]
+  const mode: Mode = employees.length === 1 || asked ? 'individual' : 'team'
 
-  if (!employee) return <p className="text-small text-haze">{t('tracking.noData')}</p>
+  if (!employee) return <p className="text-body text-haze">{t('tracking.noData')}</p>
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <PageHeader
-            title={t('nav.tracking')}
-            feature="Tracking"
-            summary={t('tracking.hint')}
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          {employees.length > 1 ? (
-            <div className="flex rounded-full bg-panel p-1">
-              {(['individual', 'team'] as Mode[]).map((option) => (
-                <button
-                  key={option}
-                  onClick={() => setMode(option)}
-                  className={`pointer-coarse:min-h-11 rounded-full px-4 py-1.5 text-small font-semibold transition-colors duration-150 ${
-                    mode === option ? 'bg-lime text-on-lime' : 'text-haze hover:text-text'
-                  }`}
-                >
-                  {option === 'individual' ? t('tracking.individual') : t('tracking.team')}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {mode === 'individual' ? (
-            <EmployeePicker employees={employees} value={employee.id} onChange={setSelectedId} />
-          ) : null}
-        </div>
-      </div>
+    <div className="space-y-10">
+      <PageHeader
+        title={t('nav.tracking')}
+        summary={t('tracking.hint')}
+        action={
+          <div className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
+            {employees.length > 1 ? (
+              <div role="group" aria-label={t('tracking.view')} className="flex rounded-full bg-panel-raised p-1">
+                {(['team', 'individual'] as Mode[]).map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => setParams(option === 'team' ? {} : { person: employee.id })}
+                    aria-pressed={mode === option}
+                    className={cn(
+                      'min-h-11 rounded-full px-5 text-small font-semibold transition-colors duration-150',
+                      mode === option ? 'bg-panel text-text' : 'text-haze hover:text-text',
+                    )}
+                  >
+                    {option === 'individual' ? t('tracking.individual') : t('tracking.team')}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {mode === 'individual' ? (
+              <EmployeePicker
+                employees={employees}
+                value={employee.id}
+                onChange={(person) => setParams({ person }, { replace: true })}
+              />
+            ) : null}
+          </div>
+        }
+      />
 
       {isGuest ? <p className="text-small text-warn">{t('demo.example')}</p> : null}
 
@@ -101,25 +109,18 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
   const completedByEmployee = useLearning((s) => s.completed)
   const startedByEmployee = useLearning((s) => s.started)
 
-  const completion = calcSkillCompletionRate(employee, completedByEmployee[employee.id] ?? [])
-  const engagement = calcEngagementInDevelopmentPlan(employee, startedByEmployee[employee.id] ?? [])
+  const focus = useLearning((s) => s.focus[employee.id])
+
+  const path = generateLearningPath(employee, undefined, focus)
+  const completion = calcSkillCompletionRate(employee, completedByEmployee[employee.id] ?? [], path)
+  const engagement = calcEngagementInDevelopmentPlan(employee, startedByEmployee[employee.id] ?? [], path)
+  const ofPlan = (note: string) => (focus ? `${t('tracking.planFor', { skill: skillName(focus) })}: ${note}` : note)
   const timeToCompetency = calcTimeToCompetency(employee)
   const satisfaction = calcManagerSatisfaction(employee)
   const readiness = calcPromotionReadiness(employee)
   const gap = calcSkillGap(employee, targetRoleOf(employee))
   const outcomes = learningOutcomes(employee)
   const growth = avgMonthlyGrowth(employee)
-
-  const tracked = Object.keys(employee.skillHistory) as SkillId[]
-  const palette = seriesPalette
-  const chartData = HISTORY_MONTHS.map((month) => {
-    const row: Record<string, number | string> = { month: month.slice(5) }
-    for (const skillId of tracked) {
-      const point = employee.skillHistory[skillId]?.find((p) => p.month === month)
-      if (point) row[skillId] = point.level
-    }
-    return row
-  })
 
   const managerReviews = employee.skills.flatMap((s) =>
     s.evidence.filter((e) => e.kind === 'Manager Review').map((e) => ({ ...e, skillId: s.skillId })),
@@ -132,127 +133,144 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
   )
 
   return (
-    <>
-      <Card tone="flat">
+    <div className="space-y-12">
+      <Card>
         <CardHeader
           title={t('tracking.growthTitle')}
-          hint={
-            <NumericText>
-              {t('tracking.growthHint', { name: name(employee), rate: `+${growth.toFixed(2)}` })}
-            </NumericText>
-          }
+          hint={t('tracking.growthHint', { name: name(employee), rate: `+${growth.toFixed(2)}` })}
         />
-        <div className="px-3 pb-4">
-          <SkillHistoryLineChart
-            data={chartData}
-            series={tracked.map((skillId, i) => ({
-              key: skillId,
-              name: skillName(skillId),
-              color: palette[i % palette.length],
-            }))}
-          />
+        <div className="px-5 pb-6 sm:px-7">
+          <SkillGrowth employee={employee} />
         </div>
       </Card>
 
-      <Card tone="flat">
-        <CardHeader title={t('tracking.impactTitle')} hint={t('tracking.impactHint')} />
-        <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Kpi
+      <section aria-labelledby="impact">
+        <h2 id="impact" className="text-title font-semibold">
+          {t('tracking.impactTitle')}
+        </h2>
+        <p className="mt-1 mb-6 text-small text-haze">{t('tracking.impactHint')}</p>
+        <Figures>
+          <Figure
             label={t('learning.completionRate')}
-            value={completion.rate * 100}
-            suffix="%"
-            note={t('tracking.completionNote', {
-              completed: completion.completed,
-              assigned: completion.assigned,
-            })}
+            value={<Num value={completion.rate * 100} suffix="%" />}
+            note={ofPlan(t('tracking.completionNote', { completed: completion.completed, assigned: completion.assigned }))}
           />
-          <Kpi
+          <Figure
             label={t('tracking.engagement')}
-            value={engagement.rate * 100}
-            suffix="%"
-            note={t('tracking.engagementNote', {
-              started: engagement.started,
-              assigned: engagement.assigned,
-            })}
+            value={<Num value={engagement.rate * 100} suffix="%" />}
+            note={ofPlan(t('tracking.engagementNote', { started: engagement.started, assigned: engagement.assigned }))}
           />
-          <div className="rounded-2xl bg-panel-raised px-3.5 py-3">
-            <p className="text-micro text-haze">{t('tracking.timeToCompetency')}</p>
-            {timeToCompetency.averageMonths === null ? (
-              <>
-                <p className="mt-1 text-section text-haze">{t('tracking.notMeasurable')}</p>
-                <p className="mt-1 text-micro leading-relaxed text-haze">
-                  {t('tracking.notMeasurableNote')}
-                </p>
-              </>
-            ) : (
-              <>
-                <Num
-                  value={timeToCompetency.averageMonths}
-                  decimals={1}
-                  suffix={` ${t('common.monthsUnit')}`}
-                  className="mt-1 text-section text-sky"
-                />
-                <p className="mt-1 text-micro leading-relaxed text-haze">
-                  {timeToCompetency.perSkill
-                    .map((r) => t('tracking.perSkillMonths', { skill: r.skillName, months: r.months }))
-                    .join(' · ')}
-                </p>
-              </>
-            )}
-          </div>
-          <Tooltip content={<NumericText>{renderMsg(satisfaction.basis)}</NumericText>}>
-            <div className="w-full rounded-2xl bg-panel-raised px-3.5 py-3 text-left">
-              <p className="text-micro text-haze">{t('tracking.managerSatisfaction')}</p>
-              <Num value={satisfaction.score * 100} suffix="%" className="mt-1 text-section text-sky" />
-              <p className="mt-1 text-micro leading-relaxed text-haze">
-                <NumericText>{renderMsg(satisfaction.basis)}</NumericText>
-              </p>
-            </div>
-          </Tooltip>
-        </div>
+          {timeToCompetency.averageMonths === null ? (
+            <Figure
+              label={t('tracking.timeToCompetency')}
+              value={<span className="block pt-1 text-section leading-snug text-haze">{t('tracking.notMeasurable')}</span>}
+              note={t('tracking.notMeasurableNote')}
+            />
+          ) : (
+            <Figure
+              label={t('tracking.timeToCompetency')}
+              value={<Num value={timeToCompetency.averageMonths} decimals={1} suffix={` ${t('common.monthsUnit')}`} />}
+              note={timeToCompetency.perSkill
+                .map((r) => t('tracking.perSkillMonths', { skill: r.skillName, months: r.months }))
+                .join(', ')}
+            />
+          )}
+          <Figure
+            label={t('tracking.managerSatisfaction')}
+            value={<Num value={satisfaction.score * 100} suffix="%" />}
+            note={renderMsg(satisfaction.basis)}
+          />
+        </Figures>
 
-        <div className="border-t border-line/70 px-5 py-4">
-          <p className="text-micro text-haze">{t('tracking.improvement')}</p>
-          <ul className="mt-2 space-y-1.5 text-small">
-            {outcomes.length === 0 ? (
-              <li className="text-haze">{t('learning.noHistory')}</li>
-            ) : (
-              outcomes.map(({ record, outcome }) => (
-                <li key={record.title} className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span>
-                    {record.title} <span className="text-haze">· {skillName(record.targetSkill)}</span>
+        <h3 className="mt-10 text-section font-semibold">{t('tracking.improvement')}</h3>
+        {outcomes.length === 0 ? (
+          <p className="mt-2 text-small text-haze">{t('learning.noHistory')}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line border-y border-line">
+            {outcomes.map(({ record, outcome }) => (
+              <li key={record.title} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
+                <span className="min-w-0">
+                  <span className="block text-body leading-snug font-semibold">{record.title}</span>
+                  <span className="text-small text-haze">{skillName(record.targetSkill)}</span>
+                </span>
+                <span className="flex items-center gap-4">
+                  <span className="num text-small text-haze">
+                    {outcome.before.toFixed(2)} → {outcome.after.toFixed(2)}
                   </span>
-                  <span className="flex items-center gap-2">
-                    <span className="num text-haze">
-                      {outcome.before.toFixed(2)} → {outcome.after.toFixed(2)}
-                    </span>
-                    <Badge tone={outcome.lowOutcomeFlag ? 'warn' : 'sky'}>
-                      {outcome.lowOutcomeFlag ? t('tracking.notLanded') : t('tracking.landed')}{' '}
+                  <Badge tone={outcome.lowOutcomeFlag ? 'warn' : 'sky'}>
+                    {outcome.lowOutcomeFlag ? t('tracking.notLanded') : t('tracking.landed')}{' '}
+                    <span className="num">
                       {outcome.delta >= 0 ? '+' : ''}
-                      <span className="num">{outcome.delta.toFixed(2)}</span>
-                    </Badge>
-                  </span>
-                </li>
-              ))
-            )}
+                      {outcome.delta.toFixed(2)}
+                    </span>
+                  </Badge>
+                </span>
+              </li>
+            ))}
           </ul>
-        </div>
-      </Card>
+        )}
+      </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card tone="flat">
-          <CardHeader title={t('term.performance')} hint={t('tracking.performanceHint')} />
-          <div className="space-y-4 px-5 pb-4">
-            {canViewPerformance(session, employee.id) ? (
-              <div className="flex items-baseline justify-between">
-                <span className="text-small">{t('tracking.kpiTotal')}</span>
-                <Num value={employee.performance} decimals={1} suffix=" / 5.0" className="text-section text-sky" />
-              </div>
-            ) : null}
+      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-2">
+        <Card>
+          <CardHeader title={t('tracking.careerTitle')} hint={t('tracking.careerHint')} />
+          <dl className="divide-y divide-line px-5 pb-3 text-small sm:px-7">
+            <Row label={t('tracking.careerGoal')} value={readiness.roleTitle} />
+            <Row label={t('term.readiness')} value={<Num value={readiness.score * 100} suffix="%" />} />
+            <Row
+              label={t('tracking.gapReduction')}
+              value={
+                <NumericText>{t('tracking.gapPassed', { met: gap.metCount, total: gap.requiredCount })}</NumericText>
+              }
+            />
+            <Row label={t('term.mobility')} value={<InternalMobilityValue employeeId={employee.id} />} />
+            <Row
+              label={t('tracking.roleChanges')}
+              value={
+                <NumericText>
+                  {t('tracking.roleTenure', { years: employee.yearsInRole, total: employee.yearsExperience })}
+                </NumericText>
+              }
+            />
+            <div className="py-4">
+              <dt className="font-semibold">{t('tracking.stillMissing')}</dt>
+              <dd className="mt-2">
+                {readiness.missingSkills.length === 0 ? (
+                  <p className="text-haze">{t('tracking.allMet')}</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {readiness.missingSkills.map((item) => (
+                      <li key={item.skillId} className="flex justify-between gap-3">
+                        <span>{item.skillName}</span>
+                        <span className="num text-warn">
+                          {item.current.toFixed(1)} → {item.required.toFixed(1)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </dd>
+            </div>
+          </dl>
+        </Card>
 
+        <Card>
+          <CardHeader
+            title={t('term.performance')}
+            hint={t('tracking.performanceHint')}
+            right={
+              canViewPerformance(session, employee.id) ? (
+                <span className="text-right">
+                  <Num value={employee.performance} decimals={1} className="text-title leading-none text-sky" />
+                  <span className="block text-micro text-haze">{t('common.outOfFive')}</span>
+                </span>
+              ) : null
+            }
+          />
+          <div className="space-y-6 px-5 pb-6 sm:px-7">
             <EvidenceList
               label={t('tracking.projectOutcome')}
-              items={employee.projects.map((p) => `${p.name} — ${p.role} (${p.year})`)}
+              items={employee.projects.map((p) => `${p.name}, ${p.role} (${p.year})`)}
               t={t}
             />
             <EvidenceList
@@ -272,60 +290,8 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
             />
           </div>
         </Card>
-
-        <Card tone="flat">
-          <CardHeader title={t('tracking.careerTitle')} hint={t('tracking.careerHint')} />
-          <div className="space-y-3 px-5 pb-4 text-small">
-            <Row label={t('tracking.careerGoal')} value={readiness.roleTitle} />
-            <Row
-              label={t('term.readiness')}
-              value={<span className="num text-sky">{(readiness.score * 100).toFixed(0)}%</span>}
-            />
-            <Row
-              label={t('tracking.gapReduction')}
-              value={
-                <span className="num">
-                  <NumericText>
-                    {t('tracking.gapPassed', { met: gap.metCount, total: gap.requiredCount })}
-                  </NumericText>
-                </span>
-              }
-            />
-            <Row label={t('term.mobility')} value={<InternalMobilityValue employeeId={employee.id} />} />
-            <Row
-              label={t('tracking.roleChanges')}
-              value={
-                <span className="text-haze">
-                  <NumericText>
-                    {t('tracking.roleTenure', {
-                      years: employee.yearsInRole,
-                      total: employee.yearsExperience,
-                    })}
-                  </NumericText>
-                </span>
-              }
-            />
-            <div className="border-t border-line/70 pt-3">
-              <p className="text-micro text-haze">{t('tracking.stillMissing')}</p>
-              <ul className="mt-1.5 space-y-1">
-                {readiness.missingSkills.length === 0 ? (
-                  <li className="text-haze">{t('tracking.allMet')}</li>
-                ) : (
-                  readiness.missingSkills.map((item) => (
-                    <li key={item.skillId} className="flex justify-between gap-3">
-                      <span>{item.skillName}</span>
-                      <span className="num text-warn">
-                        {item.current.toFixed(1)} / {item.required.toFixed(1)}
-                      </span>
-                    </li>
-                  ))
-                )}
-              </ul>
-            </div>
-          </div>
-        </Card>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -346,132 +312,146 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
   const name = useName()
   const completed = useLearning((s) => s.completed)
   const started = useLearning((s) => s.started)
-  const rollup = summariseTeam(employees, { completed, started })
+  const focus = useLearning((s) => s.focus)
+  const rollup = summariseTeam(employees, { completed, started, focus })
+  const { shown, short, showAll } = useShortList(rollup.rows)
   // A column that is zero for everyone says nothing yet; it appears once learning starts.
   const showCompletion = rollup.rows.some((row) => row.completion.rate > 0)
   const showEngagement = rollup.rows.some((row) => row.engagement.rate > 0)
 
   return (
-    <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi
+    <div className="space-y-12">
+      <Figures>
+        <Figure
           label={t('dashboard.kpi.coverage')}
-          value={rollup.skillCoverage * 100}
-          suffix="%"
+          value={<Num value={rollup.skillCoverage * 100} suffix="%" />}
           note={t('tracking.coverageNote', { covered: rollup.coveredCount, total: rollup.demandCount })}
         />
-        <Kpi
+        <Figure
           label={t('tracking.avgReadiness')}
-          value={rollup.averageReadiness * 100}
-          suffix="%"
+          value={<Num value={rollup.averageReadiness * 100} suffix="%" />}
           note={t('tracking.highPotentialNote', { count: rollup.highPotentialCount })}
         />
-        <Kpi
+        <Figure
           label={t('tracking.avgCompletion')}
-          value={rollup.averageCompletionRate * 100}
-          suffix="%"
+          value={<Num value={rollup.averageCompletionRate * 100} suffix="%" />}
           note={t('tracking.avgCompletionNote')}
         />
-        <Kpi
+        <Figure
           label={t('tracking.mobilityRate')}
-          value={rollup.internalMobilityRate * 100}
-          suffix="%"
+          value={<Num value={rollup.internalMobilityRate * 100} suffix="%" />}
           note={t('tracking.mobilityNote', { count: rollup.mobileCount })}
         />
-      </div>
+      </Figures>
 
-      <Card tone="flat">
-        <CardHeader title={t('tracking.perPerson')} hint={t('tracking.perPersonHint')} />
-        <ul className="space-y-2 px-4 pb-4 lg:hidden">
-          {rollup.rows.map((row) => (
-            <li key={row.employee.id} className="rounded-2xl bg-panel-raised p-3">
-              <p className="text-body">{name(row.employee)}</p>
-              <p className="text-micro text-haze">{row.employee.title}</p>
-              <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-small">
-                <dt className="text-haze">{t('term.readiness')}</dt>
-                <dd className="num text-right text-sky">{(row.readiness.score * 100).toFixed(0)}%</dd>
-                {showCompletion ? (
-                  <>
-                    <dt className="text-haze">{t('tracking.col.completion')}</dt>
-                    <dd className="num text-right">{(row.completion.rate * 100).toFixed(0)}%</dd>
-                  </>
-                ) : null}
-                <dt className="text-haze">{t('tracking.col.growth')}</dt>
-                <dd className="num text-right">+{row.growth.toFixed(2)}</dd>
-                {showEngagement ? (
-                  <>
-                    <dt className="text-haze">{t('tracking.col.engagement')}</dt>
-                    <dd className="num text-right">{(row.engagement.rate * 100).toFixed(0)}%</dd>
-                  </>
-                ) : null}
-                <dt className="text-haze">{t('tracking.col.lowOutcome')}</dt>
-                <dd className="text-right">
-                  <NumericText>
-                    {row.lowOutcomeCount > 0 ? t('tracking.lowOutcomeCount', { count: row.lowOutcomeCount }) : '—'}
-                  </NumericText>
-                </dd>
-                <dt className="text-haze">{t('tracking.col.workload')}</dt>
-                <dd className={`num text-right ${row.employee.workload > 85 ? 'text-warn' : ''}`}>
-                  {row.employee.workload}%
-                </dd>
-              </dl>
+      <section aria-labelledby="per-person">
+        <h2 id="per-person" className="text-title font-semibold">
+          {t('tracking.perPerson')}
+        </h2>
+        <p className="mt-1 text-small text-haze">{t('tracking.perPersonHint')}</p>
+
+        <ul className="mt-4 divide-y divide-line border-y border-line @4xl:hidden">
+          {shown.map((row) => (
+            <li key={row.employee.id}>
+              <Link to={`/tracking?person=${row.employee.id}`} className="block py-5">
+                <span className="flex items-center gap-3">
+                  <Avatar person={row.employee} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body leading-snug font-semibold">{name(row.employee)}</span>
+                    <span className="block text-small leading-snug text-haze">{row.employee.title}</span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <Num value={row.readiness.score * 100} suffix="%" className="text-section leading-none text-sky" />
+                    <span className="block text-micro text-haze">{t('tracking.readyShort')}</span>
+                  </span>
+                </span>
+                <span className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-small text-haze">
+                  <Pair label={t('tracking.col.workload')} value={`${row.employee.workload}%`} warn={isOverloaded(row.employee)} />
+                  <Pair label={t('tracking.col.growth')} value={`+${row.growth.toFixed(2)}`} />
+                  {showCompletion ? (
+                    <Pair label={t('tracking.col.completion')} value={`${(row.completion.rate * 100).toFixed(0)}%`} />
+                  ) : null}
+                  {showEngagement ? (
+                    <Pair label={t('tracking.col.engagement')} value={`${(row.engagement.rate * 100).toFixed(0)}%`} />
+                  ) : null}
+                  {row.lowOutcomeCount > 0 ? (
+                    <Pair
+                      label={t('tracking.col.lowOutcome')}
+                      value={t('tracking.lowOutcomeCount', { count: row.lowOutcomeCount })}
+                      warn
+                    />
+                  ) : null}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
-        <div className="hidden overflow-x-auto px-5 pb-4 lg:block">
-          <table className="w-full min-w-180 text-left text-body">
+        {short ? (
+          <Button className="mt-4 w-full" onClick={showAll}>
+            <NumericText>{t('common.showPeople', { count: rollup.rows.length })}</NumericText>
+          </Button>
+        ) : null}
+
+        <div className="mt-4 hidden @4xl:block">
+          <table className="w-full text-left text-small">
             <thead>
-              <tr className="text-micro text-haze">
-                <th scope="col" className="pb-3 font-semibold">{t('tracking.col.name')}</th>
-                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('term.readiness')}</th>
-                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.growth')}</th>
+              <tr className="border-b border-line-strong align-bottom">
+                <th scope="col" className="py-3 font-semibold">{t('tracking.col.name')}</th>
+                <th scope="col" className="py-3 pl-5 text-right font-semibold">{t('term.readiness')}</th>
+                <th scope="col" className="py-3 pl-5 text-right font-semibold">{t('tracking.col.growth')}</th>
                 {showCompletion ? (
-                  <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.completion')}</th>
+                  <th scope="col" className="py-3 pl-5 text-right font-semibold">{t('tracking.col.completion')}</th>
                 ) : null}
                 {showEngagement ? (
-                  <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.engagement')}</th>
+                  <th scope="col" className="py-3 pl-5 text-right font-semibold">{t('tracking.col.engagement')}</th>
                 ) : null}
-                <th scope="col" className="pb-3 pl-3 text-right font-semibold">{t('tracking.col.workload')}</th>
-                <th scope="col" className="pb-3 pl-3 font-semibold">{t('tracking.col.lowOutcome')}</th>
+                <th scope="col" className="py-3 pl-5 text-right font-semibold">{t('tracking.col.workload')}</th>
+                <th scope="col" className="py-3 pl-5 text-right font-semibold">{t('tracking.col.lowOutcome')}</th>
               </tr>
             </thead>
             <tbody>
               {rollup.rows.map((row) => (
-                <tr key={row.employee.id} className="border-t border-line/60 hover:bg-panel-raised/60">
-                  <td className="py-3 pr-3 font-semibold">
-                    {name(row.employee)}
-                    <span className="block text-micro font-normal text-haze">{row.employee.title}</span>
+                // The link in the first cell covers the row, so the whole row can be pressed.
+                <tr
+                  key={row.employee.id}
+                  className="relative border-b border-line transition-colors duration-150 hover:bg-panel"
+                >
+                  <td className="py-3">
+                    <Link
+                      to={`/tracking?person=${row.employee.id}`}
+                      className="flex items-center gap-3 after:absolute after:inset-0"
+                    >
+                      <Avatar person={row.employee} />
+                      <span>
+                        <span className="block text-body leading-snug font-semibold">{name(row.employee)}</span>
+                        <span className="block leading-snug text-haze">{row.employee.title}</span>
+                      </span>
+                    </Link>
                   </td>
-                  <td className="py-3 pl-3 text-right">
-                    <span className="num text-sky">{(row.readiness.score * 100).toFixed(0)}%</span>
+                  <td className="num py-3 pl-5 text-right text-body font-semibold text-sky">
+                    {(row.readiness.score * 100).toFixed(0)}%
                   </td>
-                  <td className="py-3 pl-3 text-right">
-                    <span className={`num ${row.growth >= GROWTH_TREND_PER_MONTH ? 'text-sky' : 'text-haze'}`}>
-                      +{row.growth.toFixed(2)}
-                    </span>
+                  <td
+                    className={cn('num py-3 pl-5 text-right', row.growth < GROWTH_TREND_PER_MONTH && 'text-haze')}
+                  >
+                    +{row.growth.toFixed(2)}
                   </td>
                   {showCompletion ? (
-                    <td className="py-3 pl-3 text-right">
-                      <span className="num">{(row.completion.rate * 100).toFixed(0)}%</span>
-                    </td>
+                    <td className="num py-3 pl-5 text-right">{(row.completion.rate * 100).toFixed(0)}%</td>
                   ) : null}
                   {showEngagement ? (
-                    <td className="py-3 pl-3 text-right">
-                      <span className="num">{(row.engagement.rate * 100).toFixed(0)}%</span>
-                    </td>
+                    <td className="num py-3 pl-5 text-right">{(row.engagement.rate * 100).toFixed(0)}%</td>
                   ) : null}
-                  <td className="py-3 pl-3 text-right">
-                    <span className={`num ${row.employee.workload > 85 ? 'text-warn' : ''}`}>
-                      {row.employee.workload}%
-                    </span>
+                  <td className={cn('num py-3 pl-5 text-right', isOverloaded(row.employee) && 'font-semibold text-warn')}>
+                    {row.employee.workload}%
                   </td>
-                  <td className="py-3 pl-3">
+                  <td className="py-3 pl-5 text-right">
                     {row.lowOutcomeCount > 0 ? (
-                      <Badge tone="warn">
+                      <span className="font-semibold text-warn">
                         <NumericText>{t('tracking.lowOutcomeCount', { count: row.lowOutcomeCount })}</NumericText>
-                      </Badge>
+                      </span>
                     ) : (
-                      <span className="text-haze">—</span>
+                      <span className="text-haze">–</span>
                     )}
                   </td>
                 </tr>
@@ -479,55 +459,39 @@ function TeamTracking({ employees }: { employees: Employee[] }) {
             </tbody>
           </table>
         </div>
-      </Card>
-    </>
-  )
-}
-
-function Kpi({
-  label,
-  value,
-  suffix,
-  note,
-}: {
-  label: string
-  value: number
-  suffix?: string
-  note: string
-}) {
-  return (
-    <div className="rounded-2xl bg-panel-raised px-4 py-4">
-      <p className="text-small font-semibold">
-        <NumericText>{label}</NumericText>
-      </p>
-      <Num value={value} decimals={0} suffix={suffix} className="mt-1 block text-title leading-[1.15] text-sky" />
-      <p className="mt-1 text-micro leading-relaxed text-haze">
-        <NumericText>{note}</NumericText>
-      </p>
+      </section>
     </div>
   )
 }
 
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
+function Pair({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <span className="text-haze">{label}</span>
-      <span className="text-right">{value}</span>
+    <span>
+      {label} <span className={cn('num font-semibold', warn ? 'text-warn' : 'text-text')}>{value}</span>
+    </span>
+  )
+}
+
+function Row({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4">
+      <dt className="text-haze">{label}</dt>
+      <dd className="font-semibold">{value}</dd>
     </div>
   )
 }
 
 function EvidenceList({ label, items, t }: { label: string; items: string[]; t: TFunction }) {
   return (
-    <div>
-      <p className="text-micro text-haze">{label}</p>
+    <div className="text-small">
+      <h3 className="font-semibold">{label}</h3>
       {items.length === 0 ? (
-        <p className="mt-1 text-small text-haze">{t('common.noRecord')}</p>
+        <p className="mt-1 text-haze">{t('common.noRecord')}</p>
       ) : (
-        <ul className="mt-1 space-y-1 text-small">
+        <ul className="mt-1 space-y-1 text-haze">
           {items.map((item) => (
-            <li key={item} className="leading-relaxed">
-              · {item}
+            <li key={item}>
+              <NumericText>{item}</NumericText>
             </li>
           ))}
         </ul>

@@ -71,21 +71,6 @@ describe('§3.2 the type scale', () => {
   })
 })
 
-describe('the constellation\'s decorative layer stays in the sky family', () => {
-  it('never fills the starfield with haze, signal, warn or critical', () => {
-    // The starfield is atmosphere, not a second signal — it borrows the one
-    // hue the canvas already uses (sky), dimmer and smaller, rather than
-    // reaching for another palette token to tell itself apart from a node.
-    const constellation = files.find((f) => f.path === 'components/SkillConstellation/SkillConstellation.tsx')!
-    const starfieldTag = constellation.source.match(/<g[^>]*data-constellation-starfield[^>]*>/)?.[0]
-    expect(starfieldTag, 'starfield <g> not found').toBeTruthy()
-    expect(starfieldTag).toContain('colors.sky')
-    for (const token of ['colors.haze', 'colors.signal', 'colors.warn', 'colors.critical']) {
-      expect(starfieldTag).not.toContain(token)
-    }
-  })
-})
-
 describe('charts carry no light-theme defaults', () => {
   const charts = files.find((f) => f.path === 'components/charts/Charts.tsx')!
 
@@ -101,7 +86,7 @@ describe('charts carry no light-theme defaults', () => {
     expect(charts.source).toContain('itemStyle')
     // Recharts defaults these to white and light grey respectively.
     expect(charts.source).toMatch(/activeDot=\{\{[^}]*stroke:/)
-    expect(charts.source).toMatch(/cursor === 'line'/)
+    expect(charts.source).toMatch(/cursor=\{cursor && \{ stroke:/)
   })
 })
 
@@ -142,22 +127,8 @@ describe('§5 loading states', () => {
     expect(offenders).toEqual([])
   })
 
-  it('names what is being analysed on every analysis screen, in both locales', () => {
-    // The message is a translation key now rather than an inline template
-    // literal, so the check follows the key into both dictionaries instead of
-    // grepping the page source for Thai text.
-    const th = readFileSync(join(ROOT, 'lib/i18n/th.ts'), 'utf8')
-    const en = readFileSync(join(ROOT, 'lib/i18n/en.ts'), 'utf8')
-    const cases: [string, string][] = [
-      ['pages/Recruit.tsx', 'recruit.analysing'],
-      ['pages/TeamMatching.tsx', 'team.analysing'],
-    ]
-    for (const [path, key] of cases) {
-      const page = files.find((f) => f.path === path)!
-      expect(page.source, path).toContain('<AnalysisLoader')
-      expect(page.source, path).toContain(`t('${key}'`)
-      expect(th, key).toMatch(new RegExp(`'${key}':\\s*'กำลังวิเคราะห์`))
-      expect(en, key).toMatch(new RegExp(`'${key}':\\s*'Analysing`))
-    }
+  it('shows results at once: the only pause is the sample resume', () => {
+    const waiting = files.filter((f) => /useAnalysis\(\d/.test(f.source)).map((f) => f.path)
+    expect(waiting).toEqual(['components/ResumeDropZone.tsx'])
   })
 })

@@ -28,7 +28,7 @@ async function proposeSixForProductAnalytics() {
   for (let i = 0; i < 3; i++) {
     fireEvent.click(screen.getByRole('button', { name: /larger|increase|add/i }))
   }
-  await waitFor(() => expect(screen.getByText('Piya S.')).toBeTruthy(), { timeout: 5000 })
+  await waitFor(() => expect(screen.getByRole('heading', { name: /^Piya S\./ })).toBeTruthy(), { timeout: 5000 })
   return view
 }
 
@@ -37,7 +37,7 @@ describe('Team Matching for a Manager of another department', () => {
     useSession.getState().signInAsManager('Sales')
     const { container } = await proposeSixForProductAnalytics()
     const piya = getEmployee('emp-02')
-    const card = screen.getByText('Piya S.').closest('li')!
+    const card = screen.getByRole('heading', { name: /^Piya S\./ }).closest('li')!
 
     expect(card.textContent).not.toContain(`${piya.workload}%`)
     for (const item of piya.activeWork ?? []) {
@@ -49,7 +49,7 @@ describe('Team Matching for a Manager of another department', () => {
   it('still shows HR the same details', async () => {
     useSession.getState().signInAsHR()
     await proposeSixForProductAnalytics()
-    const card = screen.getByText('Piya S.').closest('li')!
+    const card = screen.getByRole('heading', { name: /^Piya S\./ }).closest('li')!
 
     expect(card.textContent).toContain(`${getEmployee('emp-02').workload}%`)
     expect(card.querySelector('button')).not.toBeNull()
@@ -68,7 +68,7 @@ describe('B4 no button leads to a screen the role cannot open', () => {
     useSession.getState().signInAsManager('Sales')
     const { container } = open('/team-matching')
     await waitFor(() => expect(container.textContent).toMatch(/Why this person|visible to HR/), { timeout: 4000 })
-    expect(container.querySelector('main a[href="/recruit"]')).toBeNull()
+    expect(container.querySelector('main a[href^="/recruit"]')).toBeNull()
   })
 
   it('offers a CEO no insight action they cannot follow', () => {

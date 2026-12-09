@@ -19,7 +19,7 @@ export function AnalysisLoader({ message, rows = 3 }: { message: string; rows?: 
   }, [reduced])
 
   return (
-    <div className="rounded-[1.25rem] bg-panel p-5" role="status" aria-live="polite">
+    <div className="rounded-card bg-panel p-5" role="status" aria-live="polite">
       <p className="text-small text-sky">
         <NumericText>{message}</NumericText>
         <span className="num">{'.'.repeat(reduced ? 3 : dots)}</span>

@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { SKILLS } from '@/data/skills'
 import type { Candidate } from '@/data/types'
 
-import { persistedStorage, restoreWhenValid } from './storage'
+import { isRecord, persistedStorage, restoreWhenValid } from './storage'
 
 /**
  * Candidates added through the resume drop-zone. Kept apart from CANDIDATES,
@@ -21,8 +22,15 @@ const isCandidate = (value: unknown): value is Candidate => {
   return (
     typeof c?.id === 'string' &&
     typeof c.appliedJobId === 'string' &&
+    typeof c.name === 'string' &&
+    typeof c.nameLatin === 'string' &&
+    typeof c.yearsExperience === 'number' &&
+    typeof c.assessmentScore === 'number' &&
+    isRecord(c.education) &&
     Array.isArray(c.skills) &&
+    c.skills.every((s) => SKILLS.some((known) => known.id === s?.skillId) && typeof s.level === 'number') &&
     Array.isArray(c.projects) &&
+    c.projects.every(isRecord) &&
     Array.isArray(c.certifications)
   )
 }

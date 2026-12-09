@@ -5,13 +5,12 @@
  */
 import { lazyChart } from './lazyChart'
 
-export const CoverageBarChart = lazyChart(
-  async () => ({ default: (await import('./Charts')).CoverageBarChart }),
-  220,
-)
+/** Fetches them while nothing else is happening, so opening a profile does not wait. */
+export const preloadCharts = () => void import('./Charts')
+
 export const SkillHistoryLineChart = lazyChart(
   async () => ({ default: (await import('./Charts')).SkillHistoryLineChart }),
-  240,
+  280,
 )
 export const SkillRadarChart = lazyChart(
   async () => ({ default: (await import('./Charts')).SkillRadarChart }),

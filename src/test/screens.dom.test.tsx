@@ -96,7 +96,7 @@ describe('Manager sees a team-scoped product', () => {
 
   it('renders the dashboard scoped to the department', () => {
     renderAt('/dashboard')
-    expect(screen.getByText(/ทีม Product เท่านั้น/)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'ตัวเลขของทีม' })).toBeTruthy()
     expectClean('/dashboard')
   })
 
@@ -177,13 +177,13 @@ describe('planted cases are visible on screen, not just in the data', () => {
 
   it('shows the AI Tools critical gap on Insights', () => {
     renderAt('/insights')
-    expect(screen.getByText(withText(/^ไม่มีใครทำ AI Tools ได้ถึงระดับ/))).toBeTruthy()
+    expect(screen.getByText(withText(/^ยังไม่มีใครเก่ง AI Tools/))).toBeTruthy()
   })
 
   it('shows Nicha’s low-outcome learning warning', () => {
     useSession.getState().signInAsEmployee('emp-08')
     renderAt('/learning')
-    expect(screen.getAllByText(withText(/ยังไม่เห็นผลที่วัดได้/)).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(withText(/ยังไม่เห็นผลชัด/)).length).toBeGreaterThan(0)
   })
 
 })
@@ -211,6 +211,7 @@ describe('Insights grouping (§11 Screen 8)', () => {
         ownerId: 'emp-02',
         ownerLevel: 4.7,
         secondBestId: 'emp-11',
+        growId: 'emp-11',
         secondBestLevel: 3.4 - i * 0.1,
         urgent: false,
         team: false,
@@ -238,14 +239,14 @@ describe('Insights grouping (§11 Screen 8)', () => {
     const health = calcWorkforceHealth()
     const expectedTop = health.atRiskSkills.slice(0, 5).map((s) => s.skillName)
     for (const skillName of expectedTop) {
-      expect(screen.getByText(withText(new RegExp(`^${skillName} มีคนเดียว`)))).toBeTruthy()
+      expect(screen.getByText(withText(new RegExp(`^มีคนเดียวที่ทำ ${skillName} ได้`)))).toBeTruthy()
     }
   })
 
   it('keeps Workload Risk visible instead of hiding it behind the At-Risk cap', () => {
     renderAt('/insights')
-    expect(screen.getByText(withText(/^ปิยะ ส\. รับงานอยู่ 92% /))).toBeTruthy()
-    expect(screen.getByText(withText(/^วิชัย พ\. รับงานอยู่ 88% /))).toBeTruthy()
+    expect(screen.getByText(withText(/^ปิยะ\sส\. รับงานอยู่ 92% /))).toBeTruthy()
+    expect(screen.getByText(withText(/^วิชัย\sพ\. รับงานอยู่ 88% /))).toBeTruthy()
   })
 })
 
@@ -255,7 +256,7 @@ describe('the type scale survives className merging', () => {
   it('keeps both the size and the tone on a rendered Badge', () => {
     // Badge composes a scale class with a tone colour through cn(). Before
     // tailwind-merge was taught the scale, the size was silently dropped.
-    const { container } = renderAt('/insights')
+    const { container } = renderAt('/recruit')
     const badges = [...container.querySelectorAll('span')].filter((el) =>
       el.className.includes('rounded-full') && el.className.includes('text-micro'),
     )
@@ -271,8 +272,8 @@ describe('the entry screen shows the product, not a description of it', () => {
 
   it('shows a real answer from the sample company beside the headline', () => {
     renderAt('/')
-    const example = screen.getByRole('figure', { name: /ตัวอย่างสิ่งที่ HRADA บอกคุณ/ })
-    expect(within(example).getAllByRole('listitem')).toHaveLength(2)
+    const example = screen.getByRole('region', { name: /ตัวอย่างจากบริษัทสมมติ/ })
+    expect(within(example).getAllByRole('listitem')).toHaveLength(3)
     expect(example.textContent).toContain('AI Tools')
   })
 })
@@ -282,16 +283,16 @@ describe('Tracking has two modes and both render (§11 Screen 7)', () => {
 
   it('defaults to the team view and switches to the individual view', () => {
     renderAt('/tracking')
-    expect(screen.getByText('สัดส่วนคนที่ผ่านเกณฑ์ตำแหน่งอื่น')).toBeTruthy()
+    expect(screen.getByText('คนที่ทักษะตรงกับตำแหน่งอื่น')).toBeTruthy()
 
     fireEvent.click(screen.getByText('รายบุคคล'))
     expect(screen.getByText('ผลของการเรียน')).toBeTruthy()
     expect(screen.getByText('เส้นทางอาชีพ')).toBeTruthy()
     // §10.11 — the four extra KPIs the brief insists on keeping.
-    expect(screen.getByText('อัตราทำแผนพัฒนาเสร็จ')).toBeTruthy()
-    expect(screen.getByText('การลงมือตามแผนพัฒนา')).toBeTruthy()
-    expect(screen.getByText('เวลาที่ใช้จนทำได้')).toBeTruthy()
-    expect(screen.getByText('ความพอใจของหัวหน้า')).toBeTruthy()
+    expect(screen.getByText('ทำแผนพัฒนาไปแล้ว')).toBeTruthy()
+    expect(screen.getByText('เริ่มทำตามแผนแล้ว')).toBeTruthy()
+    expect(screen.getByText(/^ใช้เวลากี่เดือนจึงทำ/)).toBeTruthy()
+    expect(screen.getByText('ความพอใจของหัวหน้า (ค่าประมาณ)')).toBeTruthy()
     expectClean('/tracking (individual)')
   })
 })

@@ -14,6 +14,18 @@ const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = { en, th }
 
 export type Params = Record<string, string | number>
 
+/**
+ * Browsers split Thai lines with a dictionary that does not know the first word
+ * and would break it in two, and that parts the second phrase where no reader
+ * would. Invisible joiners keep them whole.
+ */
+const keepWhole = (text: string) =>
+  text
+    .replaceAll('โปรเจกต์', 'โปร\u2060เจ\u2060กต์')
+    .replaceAll('ได้ถึงระดับ', 'ได้\u2060ถึง\u2060ระดับ')
+    .replaceAll('ไม่ต้องใช้อีเมล', 'ไม่\u2060ต้อง\u2060ใช้\u2060อีเมล')
+    .replaceAll('ถ้าจะเป็น', 'ถ้า\u2060จะ\u2060เป็น')
+
 const PLACEHOLDER = /\{(\w+)\}/g
 
 /**
@@ -25,7 +37,7 @@ const PLACEHOLDER = /\{(\w+)\}/g
  * screen instead of silently blank.
  */
 export function translate(locale: Locale, key: TranslationKey, params?: Params): string {
-  const template = DICTIONARIES[locale][key] ?? DICTIONARIES.en[key] ?? key
+  const template = keepWhole(DICTIONARIES[locale][key] ?? DICTIONARIES.en[key] ?? key)
   if (!params) return template
   return template.replace(PLACEHOLDER, (whole, name: string) =>
     name in params ? String(params[name]) : whole,
@@ -138,4 +150,18 @@ export function nameOf(id: string, locale: Locale): string {
 export function useNameResolver(): (id: string) => string {
   const locale = useLocale()
   return (id) => nameOf(id, locale)
+}
+
+const DATE_LOCALE: Record<Locale, string> = { th: 'th-TH-u-ca-gregory-nu-latn', en: 'en-GB' }
+
+/** "2026-03-20" as a person would write it; "2026-03" as a short month name. */
+export function formatDate(iso: string, locale: Locale): string {
+  const monthOnly = iso.length === 7
+  return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
+    ...(monthOnly ? {} : { day: 'numeric', year: 'numeric' }),
+    month: 'short',
+    timeZone: 'UTC',
+  })
+    .format(new Date(monthOnly ? `${iso}-01` : iso))
+    .replaceAll(' ', '\u00a0')
 }

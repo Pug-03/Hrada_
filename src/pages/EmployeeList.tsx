@@ -1,140 +1,148 @@
-import { NumericText } from '@/components/ui/NumericText'
-import { PageHeader } from '@/components/PageHeader'
+import { Search, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, Users } from 'lucide-react'
 
-import { Badge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { PageHeader } from '@/components/PageHeader'
+import { Avatar, carryAvatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { Num } from '@/components/ui/Num'
+import { Meter } from '@/components/ui/Meter'
+import { NumericText } from '@/components/ui/NumericText'
+import { skillName } from '@/data/skills'
+import { useShortList } from '@/hooks/useShortList'
+import { cn } from '@/lib/cn'
 import { useI18n, useName } from '@/lib/i18n'
 import { visibleEmployees, type Session } from '@/lib/permissions'
-import { classifyTalent, calcPromotionReadiness } from '@/lib/scoring'
-import { departmentColor, talentColor } from '@/lib/theme'
+import { calcPromotionReadiness, classifyTalent } from '@/lib/scoring'
 import { useSession } from '@/store/session'
 
-/** §11 Screen 3 — pick a person. Scope follows §8, so the list itself differs per role. */
+/** Pick a person. Which people are here at all depends on the role. */
 export default function EmployeeList() {
   const session = useSession() as unknown as Session
   const { t } = useI18n()
   const name = useName()
   const [query, setQuery] = useState('')
-  const [params] = useSearchParams()
-  const [department, setDepartment] = useState(params.get('department'))
+  const [params, setParams] = useSearchParams()
   const employees = useMemo(() => visibleEmployees(session), [session])
 
   const departments = [...new Set(employees.map((e) => e.department))]
+  const department = departments.find((d) => d === params.get('department')) ?? null
+  const setDepartment = (next: string | null) => setParams(next ? { department: next } : {}, { replace: true })
+
+  const q = query.trim().toLowerCase()
   const filtered = employees.filter(
     (e) =>
       (!department || e.department === department) &&
-      `${e.name} ${e.nameLatin} ${e.title} ${e.department}`.toLowerCase().includes(query.toLowerCase()),
+      // People look for "who can do SQL" as often as for a name.
+      `${e.name} ${e.nameLatin} ${e.title} ${e.department} ${e.skills
+        .filter((s) => s.level >= 3)
+        .map((s) => skillName(s.skillId))
+        .join(' ')}`
+        .toLowerCase()
+        .includes(q),
   )
 
+  const { shown, short, showAll } = useShortList(filtered, q !== '')
+
   return (
-    <div className="space-y-4">
-      <div>
-        <PageHeader
-          title={t('nav.employees')}
-          feature="Employee Skill Profile"
-          summary={session.role === 'Employee'
+    <div className="space-y-6">
+      <PageHeader
+        title={t('nav.employees')}
+        summary={
+          session.role === 'Employee'
             ? t('employees.hint.self')
             : session.role === 'Manager'
               ? t('employees.hint.team', { department: session.managerDepartment ?? '' })
-              : t('employees.hint.all')}
-        />
+              : t('employees.hint.all')
+        }
+      />
+
+      <div className="flex flex-col gap-3">
+        <label className="focus-ring-within flex items-center gap-3 rounded-full border border-line-strong bg-panel px-5 transition-[border-color,box-shadow] duration-150">
+          <Search size={20} aria-hidden className="shrink-0 text-haze" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label={t('employees.search')}
+            placeholder={t('employees.search')}
+            className="h-13 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-haze"
+          />
+        </label>
+
+        {departments.length > 1 ? (
+          <div className="flex flex-wrap gap-2">
+            {[null, ...departments].map((option) => (
+              <button
+                key={option ?? 'all'}
+                onClick={() => setDepartment(option)}
+                aria-pressed={department === option}
+                className={cn(
+                  'min-h-11 rounded-full px-5 text-small font-semibold transition-[background-color,color,scale] duration-150 active:scale-[0.97]',
+                  department === option ? 'bg-brand text-on-brand' : 'bg-panel-raised hover:bg-line',
+                )}
+              >
+                {option ?? t('employees.all')}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
-      <label className="focus-ring-within flex items-center gap-2 rounded-xl border border-haze/50 bg-panel px-4 py-2">
-        <Search size={15} className="text-haze" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label={t('employees.search')}
-          placeholder={t('employees.search')}
-          className="w-full bg-transparent text-small outline-none placeholder:text-haze/70"
-        />
-      </label>
-
-      {departments.length > 1 ? (
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setDepartment(null)}
-            aria-pressed={department === null}
-            className={`min-h-11 rounded-full px-4 text-small font-semibold transition-colors duration-150 ${
-              department === null ? 'bg-brand text-on-brand' : 'bg-panel hover:bg-panel-raised'
-            }`}
-          >
-            {t('employees.all')}
-          </button>
-          {departments.map((option) => (
-            <button
-              key={option}
-              onClick={() => setDepartment(department === option ? null : option)}
-              aria-pressed={department === option}
-              className={`min-h-11 rounded-full px-4 text-small font-semibold transition-colors duration-150 ${
-                department === option ? 'bg-brand text-on-brand' : 'bg-panel hover:bg-panel-raised'
-              }`}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      ) : null}
       <p className="text-small text-haze" aria-live="polite">
         <NumericText>{t('common.people', { count: filtered.length })}</NumericText>
       </p>
 
       {filtered.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={t('employees.empty.title', { query })}
-          action={t('employees.empty.action')}
-        />
+        <EmptyState icon={Users} title={t('employees.empty.title', { query })} action={t('employees.empty.action')} />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((employee) => {
+        <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+          {shown.map((employee) => {
             const talent = classifyTalent(employee)
             const readiness = calcPromotionReadiness(employee)
+            const best = [...employee.skills].sort((a, b) => b.level - a.level)[0]
             return (
-              <Link key={employee.id} to={`/employees/${employee.id}`}>
-                <Card tone="flat" interactive className="h-full p-5">
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden
-                      className="grid size-11 shrink-0 place-items-center rounded-full text-body font-bold text-panel"
-                      style={{ backgroundColor: departmentColor(employee.department) }}
-                    >
-                      {name(employee).slice(0, 1)}
+              <li key={employee.id}>
+                <Link
+                  to={`/employees/${employee.id}`}
+                  onClick={(e) => carryAvatar(e.currentTarget)}
+                  className="flex h-full flex-col rounded-card bg-panel p-5 transition-[box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-float"
+                >
+                  <span className="flex items-center gap-3">
+                    <Avatar person={employee} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-body leading-snug font-semibold">{name(employee)}</span>
+                      <span className="block text-small leading-snug text-haze">{employee.title}</span>
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-body font-semibold">{name(employee)}</p>
-                      <p className="line-clamp-2 text-small text-haze">{employee.title}</p>
-                    </div>
-                    <Badge tone="muted">{employee.department}</Badge>
-                  </div>
-                  <p
-                    className="mt-3 text-micro font-semibold"
-                    style={{ color: talent.qualified ? talentColor[talent.type] : undefined }}
-                  >
-                    {talent.qualified ? t(`talent.type.${talent.type}`) : t('employees.unclassified')}
-                  </p>
-                  <div className="mt-3 flex items-baseline justify-between text-micro text-haze">
-                    <span>{t('term.readiness')}</span>
-                    <Num value={readiness.score * 100} decimals={0} suffix="%" className="text-sky" />
-                  </div>
-                  <div className="mt-1.5 h-2 w-full rounded-full bg-panel-raised">
-                    <div
-                      className="h-full rounded-full bg-sky"
-                      style={{ width: `${readiness.score * 100}%` }}
-                    />
-                  </div>
-                </Card>
-              </Link>
+                  </span>
+                  <span className="mt-5 flex items-baseline justify-between gap-3">
+                    <span className="text-small font-semibold">{skillName(best.skillId)}</span>
+                    <span className="num text-section font-semibold text-sky">{best.level.toFixed(1)}</span>
+                  </span>
+                  <span className="mt-auto pt-4">
+                    <span className="mb-2 flex items-baseline justify-between gap-3 text-micro text-haze">
+                      {t('term.readiness')}
+                      <span className="num text-text">{Math.round(readiness.score * 100)}%</span>
+                    </span>
+                    <Meter value={readiness.score} />
+                    <span className="mt-3 flex items-center justify-between gap-2 text-micro text-haze">
+                      <span>{employee.department}</span>
+                      <span className={talent.qualified ? 'font-semibold text-text' : undefined}>
+                        {talent.qualified ? t(`talent.type.${talent.type}`) : t('employees.unclassified')}
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
+      {short ? (
+        <Button className="mt-4 w-full" onClick={showAll}>
+          <NumericText>{t('common.showPeople', { count: filtered.length })}</NumericText>
+        </Button>
+      ) : null}
     </div>
   )
 }

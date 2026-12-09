@@ -32,7 +32,7 @@ describe('what a resume sample says about itself', () => {
   it('says the visitor’s file was not read, in the panel too', async () => {
     open('/recruit')
     fireEvent.click(screen.getByRole('button', { name: 'Try a sample resume' }))
-    const added = await screen.findByText('Kanokwan T.', {}, { timeout: 5000 })
+    const added = await screen.findByRole('heading', { name: /Kanokwan T\./ }, { timeout: 5000 })
     fireEvent.click(within(added.closest('li')!).getByRole('button', { name: 'Why this match?' }))
     expect(screen.getByRole('dialog').textContent).toContain('No file was read')
   })

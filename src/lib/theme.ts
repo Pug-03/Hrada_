@@ -1,59 +1,61 @@
 /**
  * Design tokens, mirrored from the @theme block in src/index.css so TypeScript
- * (charts, SVG, canvas) can reach the same values Tailwind uses.
- *
- * The palette is closed — §3.1 lists these ten colours and nothing else ships.
- * `sky` carries meaning rather than style: it marks a number a scoring function
- * produced. Using it to make something look nice breaks the association the
- * whole interface depends on, so growth and positive movement use it too
- * (never green), and decoration uses none of it.
+ * (charts, SVG) can reach the same values Tailwind uses. The palette is closed.
  */
 export const palettes = {
   light: {
-    ink: '#F1F5F2',
+    ink: '#F4F7FB',
     panel: '#FFFFFF',
-    'panel-raised': '#E5EDE8',
-    line: '#D3DED8',
-    signal: '#0B5D43',
+    'panel-raised': '#E9EFF7',
+    line: '#D3DCE9',
+    'line-strong': '#74839B',
+    signal: '#1D4FA8',
     'on-signal': '#FFFFFF',
-    sky: '#0A6447',
-    haze: '#4A5D55',
-    text: '#10231C',
-    warn: '#9A4D00',
-    critical: '#B3261E',
-    brand: '#0B5D43',
+    sky: '#1D56C0',
+    haze: '#4A5A73',
+    text: '#0F1B33',
+    warn: '#8A5200',
+    critical: '#9B1035',
+    brand: '#14294F',
     'on-brand': '#FFFFFF',
-    'brand-muted': '#DCEBE4',
-    lime: '#D7F25A',
-    'on-lime': '#10231C',
-    'dept-1': '#C2410C',
-    'dept-2': '#1D4ED8',
-    'dept-3': '#7C3AED',
-    'dept-4': '#0F766E',
-    'dept-5': '#BE185D',
+    'brand-muted': '#C6D5EF',
+    'brand-raised': '#213A68',
+    dot: '#3D64A8',
+    amber: '#FFC766',
+    accent: '#BFD7FF',
+    'on-accent': '#0F1B33',
+    'dept-1': '#1D56C0',
+    'dept-2': '#14294F',
+    'dept-3': '#5B4BC4',
+    'dept-4': '#0B6B7D',
+    'dept-5': '#5A6A84',
   },
   dark: {
-    ink: '#0C1411',
-    panel: '#14201B',
-    'panel-raised': '#1B2A23',
-    line: '#2A3A32',
-    signal: '#D7F25A',
-    'on-signal': '#10231C',
-    sky: '#7FDDB4',
-    haze: '#9DB3A9',
-    text: '#E8F1EC',
-    warn: '#F2B053',
-    critical: '#FF8F86',
-    brand: '#1C4A3C',
+    ink: '#0B1220',
+    panel: '#121C2E',
+    'panel-raised': '#1B2840',
+    line: '#2C3B56',
+    'line-strong': '#7587A8',
+    signal: '#9CC2FF',
+    'on-signal': '#0B1220',
+    sky: '#9CC2FF',
+    haze: '#A6B4CC',
+    text: '#E8EEF8',
+    warn: '#FFC766',
+    critical: '#FF8A80',
+    brand: '#16284C',
     'on-brand': '#FFFFFF',
-    'brand-muted': '#CFE3D9',
-    lime: '#D7F25A',
-    'on-lime': '#10231C',
-    'dept-1': '#FB923C',
-    'dept-2': '#7AA2FF',
-    'dept-3': '#C4A1FF',
-    'dept-4': '#4FD1C5',
-    'dept-5': '#F472B6',
+    'brand-muted': '#C6D5EF',
+    'brand-raised': '#24406F',
+    dot: '#3D64A8',
+    amber: '#FFC766',
+    accent: '#BFD7FF',
+    'on-accent': '#0B1220',
+    'dept-1': '#7FB0FF',
+    'dept-2': '#C6D5EF',
+    'dept-3': '#B3A6FF',
+    'dept-4': '#5FC9DC',
+    'dept-5': '#9FB0CB',
   },
 } as const
 
@@ -73,7 +75,7 @@ export const colors = {
 
 /** §3.2 — the only type sizes in the system. */
 export const typeScale = {
-  display: 52,
+  display: 56,
   title: 36,
   section: 22,
   body: 17,
@@ -135,5 +137,5 @@ export const talentColor = {
   'Developing Talent': colors.haze,
 } as const
 
-/** Multi-series charts: brand green first, then two department hues that differ in lightness. */
-export const seriesPalette = [colors.signal, 'var(--color-dept-1)', 'var(--color-dept-2)'] as const
+/** Multi-series charts: brand blue first, then two hues that differ in lightness. */
+export const seriesPalette = [colors.sky, 'var(--color-dept-4)', 'var(--color-dept-3)'] as const

@@ -26,7 +26,7 @@ export function EmployeePicker({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         // 16px on phones so iOS does not zoom into the field.
-        className="focus-ring max-w-full min-w-0 appearance-none rounded-full border border-transparent bg-panel py-2 pr-10 pl-4 text-body font-semibold outline-none transition-colors duration-150 hover:bg-panel-raised sm:text-small"
+        className="focus-ring max-w-full min-w-0 appearance-none min-h-11 rounded-full border border-line-strong bg-panel py-2 pr-10 pl-5 text-small font-semibold text-ellipsis outline-none transition-colors duration-150 hover:bg-panel-raised"
       >
         {employees.map((employee) => (
           <option key={employee.id} value={employee.id} className="bg-panel">

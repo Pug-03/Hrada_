@@ -8,7 +8,8 @@ import { isRecord, persistedStorage, restoreWhenValid } from './storage'
  * §12 forbids the product deciding anything about a person, so every value in
  * this store arrives from a human pressing a button.
  */
-export type CandidateDecision = 'interview' | 'pass' | 'reject'
+const DECISIONS = ['interview', 'pass', 'reject'] as const
+export type CandidateDecision = (typeof DECISIONS)[number]
 
 interface DecisionState {
   decisions: Record<string, CandidateDecision>
@@ -34,7 +35,9 @@ export const useDecisions = create<DecisionState>()(
     {
       name: 'hrada-decisions',
       storage: persistedStorage<DecisionState>(),
-      merge: restoreWhenValid<DecisionState>({ decisions: isRecord }),
+      merge: restoreWhenValid<DecisionState>({
+        decisions: (v) => isRecord(v) && Object.values(v as object).every((d) => DECISIONS.includes(d)),
+      }),
     },
   ),
 )

@@ -40,11 +40,11 @@ describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
     expect(contrast(palette['on-signal'], palette.signal)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('reads on the brand field and the lime button', () => {
+  it('reads on the brand field and the accent button', () => {
     expect(contrast(palette['on-brand'], palette.brand)).toBeGreaterThanOrEqual(7)
     expect(contrast(palette['brand-muted'], palette.brand)).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(palette.lime, palette.brand)).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(palette['on-lime'], palette.lime)).toBeGreaterThanOrEqual(7)
+    expect(contrast(palette.accent, palette.brand)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(palette['on-accent'], palette.accent)).toBeGreaterThanOrEqual(7)
   })
 })
 

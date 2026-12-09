@@ -1,20 +1,20 @@
 import { Moon, Sun } from 'lucide-react'
 
 import { useT } from '@/lib/i18n'
-import { useTheme } from '@/store/theme'
+import { switchTheme, useTheme } from '@/store/theme'
 
 export function ThemeSwitcher() {
-  const { theme, setTheme } = useTheme()
+  const theme = useTheme((s) => s.theme)
   const t = useT()
   const next = theme === 'light' ? 'dark' : 'light'
 
   return (
     <button
-      onClick={() => setTheme(next)}
+      onClick={() => switchTheme(next)}
       aria-label={t(next === 'dark' ? 'theme.toDark' : 'theme.toLight')}
-      className="grid size-10 shrink-0 place-items-center rounded-full bg-panel text-haze transition-colors duration-150 hover:text-text pointer-coarse:size-11"
+      className="grid size-11 shrink-0 place-items-center rounded-full text-haze transition-colors duration-150 hover:bg-panel-raised hover:text-text"
     >
-      {theme === 'light' ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}
+      {theme === 'light' ? <Moon size={20} aria-hidden /> : <Sun size={20} aria-hidden />}
     </button>
   )
 }

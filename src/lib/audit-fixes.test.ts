@@ -61,7 +61,7 @@ describe('B9 and B16 the critical gap explains each source', () => {
 
   it('states the level each source asks for', () => {
     const text = renderInsight(critical, th, 'th').computedFrom
-    expect(text).toContain('Senior Data Analyst 3.5')
+    expect(text).toContain('Senior Data Analyst ต้องการระดับ 3.5')
   })
   it('joins the sources in the active language', () => {
     expect(renderInsight(critical, th, 'th').computedFrom).not.toContain(' and ')

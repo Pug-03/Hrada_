@@ -1,13 +1,15 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronDown, Search } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { EMPLOYEES, ORG } from '@/data/employees'
 import type { Department, Employee } from '@/data/types'
 import { useName, useT } from '@/lib/i18n'
+import { menuEdge } from '@/lib/menuEdge'
 import { homeFor } from '@/lib/permissions'
 import { useSession } from '@/store/session'
+
+import { Menu } from './ui/Dialog'
 
 /** Names are cheap to precompute once; the popover re-filters on every keystroke. */
 const EMPLOYEES_BY_DEPARTMENT: Record<Department, Employee[]> = ORG.departments.reduce(
@@ -31,7 +33,7 @@ export function RoleSwitcher() {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [expandedDept, setExpandedDept] = useState<Department | null>(null)
-  const reduced = useReducedMotion()
+  const button = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
   const session = useSession()
   const t = useT()
@@ -57,13 +59,6 @@ export function RoleSwitcher() {
         ? `Employee · ${name(EMPLOYEES.find((e) => e.id === session.employeeId) ?? EMPLOYEES[0])}`
         : (session.role ?? t('role.choose'))
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
-
   const go = (fn: () => void) => {
     fn()
     setOpen(false)
@@ -72,28 +67,22 @@ export function RoleSwitcher() {
   }
 
   return (
-    <div className="relative">
+    <>
       <button
-        onClick={() => setOpen((o) => !o)}
-        className="pointer-coarse:min-h-11 flex min-h-10 items-center gap-2 rounded-full bg-panel px-4 py-1.5 text-small font-semibold transition-colors duration-150 hover:bg-panel-raised"
-        aria-expanded={open}
+        ref={button}
+        onClick={() => {
+          menuEdge(button.current)
+          setOpen(true)
+        }}
+        aria-haspopup="dialog"
+        className="flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-panel px-4 text-small font-semibold transition-colors duration-150 hover:bg-panel-raised"
       >
-        <span className="text-haze max-sm:sr-only">{t('role.switch')}</span>
-        <span className="max-w-16 truncate min-[400px]:max-w-24 sm:max-w-56">{label}</span>
-        <ChevronDown size={14} className="text-haze" />
+        <span className="sr-only">{t('role.switch')}</span>
+        <span className="max-w-24 truncate sm:max-w-56">{label}</span>
+        <ChevronDown size={16} aria-hidden className="shrink-0 text-haze" />
       </button>
 
-      <AnimatePresence>
-        {open ? (
-          <>
-            <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-            <motion.div
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute right-0 z-40 mt-2 max-h-[75dvh] w-75 overflow-y-auto rounded-2xl border border-line bg-panel p-2 shadow-xl shadow-black/15 max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto"
-            >
+      <Menu open={open} onClose={() => setOpen(false)} label={t('role.choose')}>
               <Group label={t('role.groupOrg')}>
                 <Item onClick={() => go(useSession.getState().signInAsHR)}>{t('role.hr')}</Item>
                 <Item onClick={() => go(useSession.getState().signInAsCEO)}>{t('role.ceo')}</Item>
@@ -109,19 +98,19 @@ export function RoleSwitcher() {
                 ))}
               </Group>
               <Group label={t('role.groupEmployee')}>
-                <label className="focus-ring-within mx-2 mb-1.5 flex items-center gap-1.5 rounded-lg border border-haze/50 bg-panel px-2 py-1">
-                  <Search size={12} className="shrink-0 text-haze" />
+                <label className="focus-ring-within mx-1 mb-2 flex items-center gap-2 rounded-full border border-line-strong bg-panel px-4">
+                  <Search size={16} aria-hidden className="shrink-0 text-haze" />
                   <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    aria-label={t('employees.search')}
-                    placeholder={t('employees.search')}
-                    className="w-full bg-transparent text-micro outline-none placeholder:text-haze/70"
+                    aria-label={t('register.search')}
+                    placeholder={t('register.search')}
+                    className="h-11 w-full bg-transparent text-small outline-none placeholder:text-haze/70"
                   />
                 </label>
 
                 {matches ? (
-                  <div className="max-h-64 overflow-y-auto">
+                  <div>
                     {matches.length === 0 ? (
                       <p className="px-2 py-2 text-micro text-haze">
                         {t('role.noMatches', { query })}
@@ -146,7 +135,7 @@ export function RoleSwitcher() {
                     )}
                   </div>
                 ) : (
-                  <div className="max-h-64 overflow-y-auto">
+                  <div>
                     {ORG.departments.map((department) => {
                       const members = EMPLOYEES_BY_DEPARTMENT[department]
                       const isExpanded = expandedDept === department
@@ -154,7 +143,7 @@ export function RoleSwitcher() {
                         <div key={department}>
                           <button
                             onClick={() => setExpandedDept(isExpanded ? null : department)}
-                            className="pointer-coarse:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-small transition-colors duration-150 hover:bg-panel-raised"
+                            className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-small transition-colors duration-150 hover:bg-panel-raised"
                             aria-expanded={isExpanded}
                           >
                             <span>{department}</span>
@@ -179,7 +168,7 @@ export function RoleSwitcher() {
                               ))}
                             </div>
                           ) : (
-                            <p className="truncate px-2 pb-1 text-micro text-haze">
+                            <p className="truncate px-3 pb-2 text-micro text-haze">
                               {members
                                 .slice(0, SAMPLE_SIZE)
                                 .map((e) => name(e))
@@ -195,18 +184,15 @@ export function RoleSwitcher() {
                   </div>
                 )}
               </Group>
-            </motion.div>
-          </>
-        ) : null}
-      </AnimatePresence>
-    </div>
+      </Menu>
+    </>
   )
 }
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-b border-line/70 py-1.5 last:border-0">
-      <p className="px-2 py-1 text-micro text-haze">{label}</p>
+    <div className="border-b border-line py-2 last:border-0">
+      <p className="px-3 py-1 text-micro font-semibold text-haze">{label}</p>
       {children}
     </div>
   )
@@ -216,7 +202,7 @@ function Item({ children, onClick }: { children: React.ReactNode; onClick: () =>
   return (
     <button
       onClick={onClick}
-      className="pointer-coarse:min-h-11 block w-full truncate rounded-md px-2 py-1.5 text-left text-small transition-colors duration-150 hover:bg-panel-raised"
+      className="block min-h-11 w-full truncate rounded-xl px-3 py-2 text-left text-small transition-colors duration-150 hover:bg-panel-raised"
     >
       {children}
     </button>

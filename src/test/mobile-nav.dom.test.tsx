@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -46,15 +46,16 @@ describe('the five groups', () => {
   })
   it('offers the other screens of the group as tabs', () => {
     renderAt('/tracking')
-    const tabs = within(screen.getByRole('navigation', { name: 'In this section' }))
+    const tabs = within(screen.getAllByRole('navigation', { name: 'In this section' })[0])
     expect(tabs.getByRole('link', { name: 'Development plan' })).toBeTruthy()
   })
   it('keeps language, theme and role switches in the header on every width (B21)', () => {
     renderAt('/dashboard')
     const header = within(screen.getByRole('banner'))
     expect(header.getByRole('group', { name: 'Language' })).toBeTruthy()
-    expect(header.getByRole('button', { name: 'Switch to dark theme' })).toBeTruthy()
     expect(header.getByRole('button', { name: /HR/ })).toBeTruthy()
+    fireEvent.click(header.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByRole('button', { name: 'Switch to dark theme' })).toBeTruthy()
   })
   it('has no bottom bar before anyone has signed in', () => {
     session().signOut()

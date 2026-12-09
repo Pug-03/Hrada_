@@ -21,7 +21,7 @@ export function SkillLevelLegend() {
                 {band.min.toFixed(1)}–{band.max.toFixed(1)}
               </span>
             </td>
-            <td className="py-2 pr-3 whitespace-nowrap">{band.name}</td>
+            <td className="py-2 pr-3 whitespace-nowrap">{t(`bandName.${band.name}`)}</td>
             <td className="py-2 leading-relaxed text-haze">{t(`band.${band.name}`)}</td>
           </tr>
         ))}

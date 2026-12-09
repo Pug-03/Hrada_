@@ -1,10 +1,16 @@
-import { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { Fragment, useMemo, useState, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
+import { Dialog } from '@/components/ui/Dialog'
 import { NumericText } from '@/components/ui/NumericText'
-import { useI18n, type TranslationKey } from '@/lib/i18n'
+import { EMPLOYEES } from '@/data/employees'
+import { skillName } from '@/data/skills'
+import type { Employee } from '@/data/types'
+import { cn } from '@/lib/cn'
+import { useI18n, useName, type TranslationKey } from '@/lib/i18n'
 import { renderInsight } from '@/lib/i18n/insights'
 import { generateInsights } from '@/lib/scoring'
 import { enterAsGuest } from '@/store/demo'
@@ -18,11 +24,20 @@ const STEPS: { title: TranslationKey; body: TranslationKey }[] = [
   { title: 'nav.tracking', body: 'entry.step.tracking' },
 ]
 
+/** Where each sample person sits around the headline. The last two wait for a wide screen. */
+const PLACES: { id: string; style: CSSProperties; className?: string }[] = [
+  { id: 'emp-02', style: { left: '0%', top: '6%', rotate: '-5deg' } },
+  { id: 'emp-01', style: { right: '1%', top: '3%', rotate: '4deg' } },
+  { id: 'emp-09', style: { left: '3%', bottom: '8%', rotate: '3deg' } },
+  { id: 'emp-11', style: { right: '0%', bottom: '10%', rotate: '-4deg' } },
+  { id: 'emp-07', style: { left: '-5%', top: '41%', rotate: '2deg' }, className: 'max-xl:hidden' },
+  { id: 'emp-10', style: { right: '-5%', top: '43%', rotate: '-2deg' }, className: 'max-xl:hidden' },
+]
+
 /**
- * The first screen answers two things before anything is asked of the visitor:
- * what this does, and how to see it. One press goes in; registering is second.
- * Beside the headline sits a real answer from the sample company, so the
- * product shows itself instead of being described.
+ * What this does, and one press to see it. Around the headline stand people
+ * from the sample company with the skill each is best at, because knowing that
+ * is the whole product.
  */
 export default function Entry() {
   const navigate = useNavigate()
@@ -30,7 +45,11 @@ export default function Entry() {
   const [asking, setAsking] = useState(false)
   const hasWork = useDecisions((s) => Object.keys(s.decisions).length > 0)
   const hasResumes = useResumes((s) => s.candidates.length > 0)
-  const examples = useMemo(() => generateInsights().slice(0, 2), [])
+  const examples = useMemo(() => generateInsights().slice(0, 3), [])
+  const people = PLACES.flatMap((place) => {
+    const person = EMPLOYEES.find((e) => e.id === place.id)
+    return person ? [{ ...place, person }] : []
+  })
 
   const go = () => {
     enterAsGuest()
@@ -38,92 +57,142 @@ export default function Entry() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <section className="grid gap-8 overflow-hidden rounded-[2rem] bg-brand px-6 py-10 text-on-brand sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:px-14 lg:py-16">
-        <div>
-          <p className="text-small font-bold text-lime">HRADA</p>
-          <h1 className="mt-4 text-[2.25rem] leading-[1.3] font-bold sm:text-[2.75rem] lg:text-[3.5rem]">
-            {t('entry.title')}
-          </h1>
-          <p className="mt-5 max-w-xl text-body leading-relaxed text-brand-muted sm:text-[1.1875rem]">
-            {t('entry.lede')}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button
-              onClick={() => (hasWork || hasResumes ? setAsking(true) : go())}
-              className="inline-flex min-h-14 items-center gap-2 rounded-full bg-lime px-8 text-section font-bold text-on-lime transition-[filter,transform] duration-150 hover:brightness-105 active:translate-y-px"
-            >
-              {t('entry.try')}
-              <ArrowRight size={22} aria-hidden />
-            </button>
-            <Link
-              to="/register"
-              className="inline-flex min-h-12 items-center rounded-full px-5 text-body font-semibold text-on-brand ring-1 ring-on-brand/40 ring-inset transition-colors duration-150 hover:bg-on-brand/10"
-            >
-              {t('entry.register')}
-            </Link>
-          </div>
-          {asking ? (
-            <div
-              role="alertdialog"
-              aria-label={t('reset.button')}
-              className="mt-4 max-w-md rounded-2xl bg-panel p-4 text-text"
-            >
-              <p className="text-small">{t('entry.askClear')}</p>
-              <div className="mt-3 flex justify-end gap-2">
-                <Button autoFocus variant="ghost" onClick={() => setAsking(false)}>
-                  {t('reset.cancel')}
-                </Button>
-                <Button variant="danger" onClick={go}>
-                  {t('reset.confirm')}
-                </Button>
-              </div>
-            </div>
-          ) : null}
-          <p className="mt-4 text-small text-brand-muted">
-            <NumericText>{t('entry.tryNote')}</NumericText>
-          </p>
+    <div className="space-y-20 pb-8 sm:space-y-28">
+      <section className="relative mx-auto flex min-h-[min(44rem,calc(100dvh-6rem))] max-w-6xl flex-col items-center justify-center py-12 text-center">
+        <div aria-hidden className="max-lg:hidden">
+          {people.map(({ person, style, className }, i) => (
+            <PersonCard
+              key={person.id}
+              person={person}
+              className={`absolute ${className ?? ''}`}
+              style={{ ...style, animation: `rise 700ms var(--ease-out) ${120 + i * 70}ms both` }}
+            />
+          ))}
         </div>
 
-        <figure className="rounded-[1.5rem] bg-panel p-5 text-text sm:p-6" aria-labelledby="entry-example">
-          <figcaption id="entry-example" className="text-small font-semibold text-haze">
-            {t('entry.example')}
-          </figcaption>
-          <ul className="mt-4 space-y-3">
-            {examples.map((insight) => {
-              const rendered = renderInsight(insight, t, locale)
-              return (
-                <li key={insight.id} className="rounded-2xl bg-panel-raised px-4 py-4">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-micro font-semibold ${
-                      insight.severity === 'critical' ? 'bg-critical/12 text-critical' : 'bg-warn/12 text-warn'
-                    }`}
-                  >
-                    {t(`kind.${insight.kind}`)}
-                  </span>
-                  <p className="mt-2 text-body leading-snug font-semibold">
-                    <NumericText>{rendered.title}</NumericText>
-                  </p>
-                </li>
-              )
-            })}
-          </ul>
-        </figure>
+        <h1
+          className={cn(
+            'relative font-semibold tracking-[-0.025em] text-balance',
+            // English lines are longer, and must stay clear of the cards beside them.
+            locale === 'th'
+              ? 'max-w-3xl text-[clamp(2.375rem,1.4rem+4.2vw,4.5rem)]'
+              : 'max-w-xl text-[clamp(2.25rem,1.5rem+2.6vw,3.5rem)]',
+            // After the size, which would otherwise replace it.
+            'leading-[1.18]',
+          )}
+        >
+          {locale === 'th'
+            ? // Thai has spaces only between phrases, so each phrase stays whole.
+              t('entry.title')
+                .split(' ')
+                .map((phrase, i) => (
+                  <Fragment key={phrase}>
+                    {i ? ' ' : ''}
+                    <span className="inline-block">{phrase}</span>
+                  </Fragment>
+                ))
+            : t('entry.title')}
+        </h1>
+        <p className="relative mt-6 max-w-xl text-body text-haze sm:text-[1.1875rem]">{t('entry.lede')}</p>
+        <div className="relative mt-9 flex flex-wrap items-center justify-center gap-3">
+          <button
+            onClick={() => (hasWork || hasResumes ? setAsking(true) : go())}
+            className="group inline-flex min-h-14 items-center gap-3 rounded-full bg-brand px-8 text-section font-semibold text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-raised active:scale-[0.97] dark:bg-signal dark:text-on-signal dark:hover:bg-accent"
+          >
+            {t('entry.try')}
+            <ArrowRight
+              size={22}
+              aria-hidden
+              className="transition-[translate] duration-200 ease-out group-hover:translate-x-1"
+            />
+          </button>
+          <Link
+            to="/register"
+            className="inline-flex min-h-14 items-center rounded-full bg-panel px-7 text-body font-semibold transition-colors duration-150 hover:bg-panel-raised"
+          >
+            {t('entry.register')}
+          </Link>
+        </div>
+        <p className="relative mt-5 text-small text-haze">
+          <NumericText>{t('entry.tryNote')}</NumericText>
+        </p>
+
+        <div aria-hidden className="mt-10 grid w-full max-w-md gap-3 min-[350px]:grid-cols-2 lg:hidden">
+          {people.slice(0, 4).map(({ person }) => (
+            <PersonCard key={person.id} person={person} />
+          ))}
+        </div>
       </section>
 
-      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map(({ title, body }, i) => (
-          <li key={title} className="rounded-[1.25rem] bg-panel px-5 py-5">
-            <span className="num text-[1.75rem] leading-none font-bold text-sky" aria-hidden>
-              {i + 1}
-            </span>
-            <p className="mt-3 text-body font-bold">{t(title)}</p>
-            <p className="mt-1 text-small leading-relaxed text-haze">{t(body)}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="mx-auto max-w-2xl text-center text-micro leading-relaxed text-haze">{t('entry.honest')}</p>
+      <section
+        aria-labelledby="entry-example"
+        className="on-brand mx-auto max-w-6xl rounded-stage bg-brand px-6 py-10 text-on-brand sm:px-12 sm:py-16"
+      >
+        <h2 id="entry-example" className="max-w-xl text-title leading-snug font-semibold">
+          {t('entry.example')}
+        </h2>
+        <ul className="mt-8 divide-y divide-on-brand/20 border-t border-on-brand/20">
+          {examples.map((insight) => {
+            const rendered = renderInsight(insight, t, locale)
+            return (
+              <li key={insight.id} className="grid gap-2 py-6 lg:grid-cols-[3fr_2fr] lg:gap-12">
+                <p className="text-section leading-snug font-semibold">
+                  <NumericText>{rendered.title}</NumericText>
+                </p>
+                <p className="text-small text-brand-muted">
+                  <NumericText>{rendered.computedFrom}</NumericText>
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section className="mx-auto max-w-6xl">
+        <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(({ title, body }) => (
+            <li key={title} className="border-t-2 border-text pt-4">
+              <h2 className="text-section font-semibold">{t(title)}</h2>
+              <p className="mt-2 text-body text-haze">{t(body)}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mx-auto mt-20 max-w-2xl text-center text-small text-haze">{t('entry.honest')}</p>
+      </section>
+
+      <Dialog open={asking} onClose={() => setAsking(false)} label={t('entry.try')} className="ask-box">
+        <div className="p-6">
+          <p className="text-body">{t('entry.askClear')}</p>
+          <div className="mt-6 flex justify-end gap-2">
+            <Button autoFocus variant="ghost" onClick={() => setAsking(false)}>
+              {t('reset.cancel')}
+            </Button>
+            <Button variant="danger" onClick={go}>
+              {t('reset.confirm')}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </div>
+  )
+}
+
+function PersonCard({ person, className = '', style }: { person: Employee; className?: string; style?: CSSProperties }) {
+  const name = useName()
+  const best = [...person.skills].sort((a, b) => b.level - a.level)[0]
+  return (
+    <div className={`w-full rounded-card bg-panel p-4 text-left shadow-float lg:w-52 ${className}`} style={style}>
+      <div className="flex items-center gap-3">
+        <Avatar person={person} />
+        <div className="min-w-0">
+          <p className="truncate text-small font-semibold">{name(person)}</p>
+          <p className="truncate text-micro text-haze">{person.title}</p>
+        </div>
+      </div>
+      <p className="mt-4 flex items-end justify-between gap-2">
+        <span className="text-small leading-tight font-semibold">{skillName(best.skillId)}</span>
+        <span className="num text-title leading-none font-semibold text-sky">{best.level.toFixed(1)}</span>
+      </p>
     </div>
   )
 }

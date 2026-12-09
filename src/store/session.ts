@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 
 import { persistedStorage, restoreWhenValid } from './storage'
 
+import { ORG } from '@/data/employees'
 import type { Department, UserRole } from '@/data/types'
 
 interface SessionState {
@@ -50,7 +51,7 @@ export const useSession = create<SessionState>()(
       storage: persistedStorage<SessionState>(),
       merge: restoreWhenValid<SessionState>({
         role: (v) => v === null || ['HR', 'Manager', 'Employee', 'CEO'].includes(v as string),
-        managerDepartment: (v) => v === null || typeof v === 'string',
+        managerDepartment: (v) => v === null || ORG.departments.includes(v as Department),
         employeeId: (v) => v === null || typeof v === 'string',
         isGuest: (v) => typeof v === 'boolean',
         nickname: (v) => typeof v === 'string',

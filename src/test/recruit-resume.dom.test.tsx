@@ -36,22 +36,22 @@ afterEach(cleanup)
 describe('the resume drop-zone, wired into Recruit', () => {
   it('adds the simulated candidate to the ranked Match Score list', async () => {
     renderRecruit()
-    expect(screen.queryByText('Kanokwan T.')).toBeNull()
+    expect(screen.queryByRole('heading', { name: /Kanokwan T\./ })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Try a sample resume' }))
     expect(screen.getByText(/Analysing resume/)).toBeTruthy()
 
     // Kanokwan T. is the first job's (Senior Data Analyst) first draw.
-    await waitFor(() => expect(screen.getByText('Kanokwan T.')).toBeTruthy(), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Kanokwan T\./ })).toBeTruthy(), { timeout: 5000 })
     expect(screen.getByText(/Added Kanokwan T\. to the candidate list/)).toBeTruthy()
   })
 
   it('opens the same "Why this match?" panel, with an Extracted from Resume section the other 8 candidates never show', async () => {
     renderRecruit()
     fireEvent.click(screen.getByRole('button', { name: 'Try a sample resume' }))
-    await waitFor(() => expect(screen.getByText('Kanokwan T.')).toBeTruthy(), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Kanokwan T\./ })).toBeTruthy(), { timeout: 5000 })
 
-    const card = screen.getByText('Kanokwan T.').closest('li')!
+    const card = screen.getByRole('heading', { name: /Kanokwan T\./ }).closest('li')!
     fireEvent.click(within(card).getByText('Why this match?'))
 
     expect(screen.getByText('Extracted from the resume')).toBeTruthy()
@@ -65,22 +65,22 @@ describe('the resume drop-zone, wired into Recruit', () => {
   it('draws a different sample on a second resume for the same job', async () => {
     renderRecruit()
     fireEvent.click(screen.getByRole('button', { name: 'Try a sample resume' }))
-    await waitFor(() => expect(screen.getByText('Kanokwan T.')).toBeTruthy(), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Kanokwan T\./ })).toBeTruthy(), { timeout: 5000 })
 
     fireEvent.click(screen.getByRole('button', { name: 'Try a sample resume' }))
-    await waitFor(() => expect(screen.getByText('Somchai R.')).toBeTruthy(), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Somchai R\./ })).toBeTruthy(), { timeout: 5000 })
 
     // Both stay on the list — nothing gets replaced.
-    expect(screen.getByText('Kanokwan T.')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /Kanokwan T\./ })).toBeTruthy()
   })
 
   it('B15 keeps the candidate after leaving the screen, with the decision made about them', async () => {
     const first = renderRecruit()
     fireEvent.click(screen.getByRole('button', { name: 'Try a sample resume' }))
-    await waitFor(() => expect(screen.getByText('Kanokwan T.')).toBeTruthy(), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Kanokwan T\./ })).toBeTruthy(), { timeout: 5000 })
     first.unmount()
 
     renderRecruit()
-    await waitFor(() => expect(screen.getByText('Kanokwan T.')).toBeTruthy(), { timeout: 5000 })
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Kanokwan T\./ })).toBeTruthy(), { timeout: 5000 })
   })
 })

@@ -3,9 +3,10 @@ import { useRef, useState } from 'react'
 
 import { AnalysisLoader } from '@/components/ui/AnalysisLoader'
 import { Button } from '@/components/ui/Button'
-import { pickResumeSample } from '@/data/resumeSamples'
+import { pickResumeSample, RESUME_SAMPLES } from '@/data/resumeSamples'
 import type { Candidate } from '@/data/types'
 import { useAnalysis } from '@/hooks/useAnalysis'
+import { useToast } from '@/store/toast'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/cn'
 
@@ -19,9 +20,8 @@ let nextResumeCandidateId = 1
  * funnel into the same simulated analysis, which always resolves to one of
  * resumeSamples.ts's fixed outcomes for whichever job is selected right now.
  *
- * `draw` is owned by the caller (Recruit.tsx) and incremented on every use,
- * so two resumes dropped in a row for the same job draw different samples
- * rather than showing the identical result twice.
+ * `draw` is how many were already added for this job, so each one is a
+ * different sample. Once they have all been used, nothing more can be added.
  */
 export function ResumeDropZone({
   jobId,
@@ -37,8 +37,17 @@ export function ResumeDropZone({
   const [dragOver, setDragOver] = useState(false)
   const { running, run } = useAnalysis(950)
 
+  const pushToast = useToast((s) => s.push)
+  const used = draw >= RESUME_SAMPLES.filter((s) => s.targetJobId === jobId).length
+
+  const accept = (files: FileList | null) => {
+    if (!files?.length) return
+    if (/\.(pdf|docx?)$/i.test(files[0].name)) analyse()
+    else pushToast(t('recruit.dropzone.wrongType'))
+  }
+
   const analyse = () => {
-    if (running) return
+    if (running || used) return
     run(() => {
       const sample = pickResumeSample(jobId, draw)
       const candidate: Candidate = {
@@ -54,6 +63,8 @@ export function ResumeDropZone({
     <div>
       {running ? (
         <AnalysisLoader message={t('recruit.dropzone.analysing')} rows={1} />
+      ) : used ? (
+        <p className="text-small">{t('recruit.dropzone.used')}</p>
       ) : (
         <div
           role="button"
@@ -73,35 +84,37 @@ export function ResumeDropZone({
           onDrop={(e) => {
             e.preventDefault()
             setDragOver(false)
-            analyse()
+            accept(e.dataTransfer.files)
           }}
           aria-label={t('recruit.dropzone.label')}
           className={cn(
-            'cursor-pointer rounded-xl border-2 border-dashed px-5 py-6 text-center transition-colors duration-150',
-            dragOver ? 'border-sky bg-sky/5' : 'border-line hover:border-haze',
+            'cursor-pointer rounded-field border-2 border-dashed px-4 py-6 text-center transition-colors duration-150',
+            dragOver ? 'border-sky bg-sky/5' : 'border-line-strong hover:border-sky',
           )}
         >
           <FileUp size={20} className="mx-auto text-haze" aria-hidden />
-          <p className="mt-2 text-small">{t('recruit.dropzone.label')}</p>
-          <p className="mt-0.5 text-micro text-haze">{t('recruit.dropzone.accept')}</p>
+          <p className="mt-2 text-small font-semibold">{t('recruit.dropzone.label')}</p>
+          <p className="mt-0.5 text-small text-haze">{t('recruit.dropzone.accept')}</p>
           <input
             ref={inputRef}
             type="file"
             accept=".pdf,.doc,.docx"
             className="hidden"
             onChange={(e) => {
-              if (e.target.files?.length) analyse()
+              accept(e.target.files)
               e.target.value = ''
             }}
           />
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="ghost" onClick={analyse} disabled={running}>
-          {t('recruit.dropzone.sample')}
-        </Button>
-        <p className="text-micro leading-relaxed text-haze">{t('recruit.dropzone.disclaimer')}</p>
+      <div className="mt-3">
+        {used ? null : (
+          <Button className="w-full" onClick={analyse} disabled={running}>
+            {t('recruit.dropzone.sample')}
+          </Button>
+        )}
+        <p className="mt-3 text-small text-haze">{t('recruit.dropzone.disclaimer')}</p>
       </div>
     </div>
   )

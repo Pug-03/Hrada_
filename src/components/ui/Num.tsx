@@ -1,5 +1,4 @@
 import { cn } from '@/lib/cn'
-import { useCountUp } from '@/hooks/useCountUp'
 
 interface NumProps {
   value: number
@@ -7,8 +6,6 @@ interface NumProps {
   suffix?: string
   prefix?: string
   className?: string
-  /** Count up on mount. Off by default — only KPI headlines animate (§5). */
-  animate?: boolean
 }
 
 /**
@@ -21,14 +18,11 @@ export function Num({
   suffix = '',
   prefix = '',
   className,
-  animate = false,
 }: NumProps) {
-  const animated = useCountUp(value)
-  const shown = animate ? animated : value
   return (
     <span className={cn('num font-semibold', className)}>
       {prefix}
-      {shown.toFixed(decimals)}
+      {value.toFixed(decimals)}
       {suffix}
     </span>
   )
