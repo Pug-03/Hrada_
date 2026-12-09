@@ -39,7 +39,12 @@ export function Avatar({
         className,
       )}
       style={{
-        backgroundColor: person.department ? departmentColor(person.department) : 'var(--color-haze)',
+        // A cut-out face sits on a quiet disc; an initial keeps its department colour.
+        backgroundColor: photo
+          ? 'var(--color-panel-raised)'
+          : person.department
+            ? departmentColor(person.department)
+            : 'var(--color-haze)',
         viewTransitionName: travels ? 'person' : undefined,
       }}
     >
