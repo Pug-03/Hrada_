@@ -93,10 +93,19 @@ export default function EmployeeList() {
         <NumericText>{t('common.people', { count: filtered.length })}</NumericText>
       </p>
 
+      <dl className="-mt-2 flex flex-wrap gap-x-6 gap-y-1 text-small">
+        {(['Core Expert', 'Bridge Member', 'Developing Talent'] as const).map((type) => (
+          <div key={type} className="flex gap-1.5">
+            <dt className="font-semibold">{t(`talent.type.${type}`)}</dt>
+            <dd className="text-haze">{t(`talent.short.${type}`)}</dd>
+          </div>
+        ))}
+      </dl>
+
       {filtered.length === 0 ? (
         <EmptyState icon={Users} title={t('employees.empty.title', { query })} action={t('employees.empty.action')} />
       ) : (
-        <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+        <ul className="ruled grid [--rule-row:1.25rem] @xl:grid-cols-2 @4xl:grid-cols-3">
           {shown.map((employee) => {
             const talent = classifyTalent(employee)
             const readiness = calcPromotionReadiness(employee)
@@ -106,7 +115,7 @@ export default function EmployeeList() {
                 <Link
                   to={`/employees/${employee.id}`}
                   onClick={(e) => carryAvatar(e.currentTarget)}
-                  className="flex h-full flex-col rounded-card bg-panel p-5 transition-[box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-float"
+                  className="flex h-full flex-col border-t border-line-strong py-5 transition-[border-color] duration-200 ease-out hover:border-text"
                 >
                   <span className="flex items-center gap-3">
                     <Avatar person={employee} />

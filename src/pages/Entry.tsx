@@ -101,7 +101,7 @@ export default function Entry() {
         <div className="relative mt-9 flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={() => (hasWork || hasResumes ? setAsking(true) : go())}
-            className="group inline-flex min-h-14 items-center gap-3 rounded-full bg-brand px-8 text-section font-semibold text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-raised active:scale-[0.97] dark:bg-signal dark:text-on-signal dark:hover:bg-accent"
+            className="group inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-text bg-brand px-8 text-section font-semibold text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-raised active:scale-[0.97] dark:bg-signal dark:text-on-signal dark:hover:bg-accent"
           >
             {t('entry.try')}
             <ArrowRight
@@ -112,7 +112,7 @@ export default function Entry() {
           </button>
           <Link
             to="/register"
-            className="inline-flex min-h-14 items-center rounded-full bg-panel px-7 text-body font-semibold transition-colors duration-150 hover:bg-panel-raised"
+            className="inline-flex min-h-14 items-center rounded-full border-2 border-text bg-panel px-7 text-body font-semibold transition-[background-color,scale] duration-150 hover:bg-panel-raised active:scale-[0.97]"
           >
             {t('entry.register')}
           </Link>

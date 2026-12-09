@@ -28,7 +28,12 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // The browser would focus the first item and ring it even after a click;
+      // the dialog itself takes focus, and Tab still reaches the first item.
+      dialog.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -36,6 +41,7 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-label={label}
+      tabIndex={-1}
       // Also what makes Android's back gesture close it.
       {...{ closedby: 'any' }}
       className={className}

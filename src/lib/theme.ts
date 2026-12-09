@@ -126,16 +126,5 @@ export function departmentSwatch(department: string): string {
   return departmentColor(department, 0.95)
 }
 
-/**
- * Talent badges, drawn from the palette rather than a new set of hues:
- * sky for evidenced depth, signal for reach across the org, haze for someone
- * still on the way up.
- */
-export const talentColor = {
-  'Core Expert': colors.sky,
-  'Bridge Member': colors.text,
-  'Developing Talent': colors.haze,
-} as const
-
 /** Multi-series charts: brand blue first, then two hues that differ in lightness. */
 export const seriesPalette = [colors.sky, 'var(--color-dept-4)', 'var(--color-dept-3)'] as const

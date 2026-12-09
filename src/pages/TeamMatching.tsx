@@ -94,8 +94,8 @@ export default function TeamMatching() {
         ))}
       </Choices>
 
-      <section className="on-brand rounded-stage bg-brand p-5 text-on-brand @2xl:p-8">
-        <div className="grid gap-x-12 gap-y-8 @4xl:grid-cols-2">
+      <section className="on-brand unboxed border-t border-line-strong pt-6 text-on-brand @2xl:pt-8">
+        <div className="ruled grid @4xl:grid-cols-2 [--rule-gap:3rem] [--rule-row:2rem]">
           <div>
             <h2 aria-live="polite" className="text-title leading-snug font-semibold">
               <NumericText>
@@ -214,7 +214,7 @@ export default function TeamMatching() {
           </p>
         ) : null}
 
-        <ul className="mt-5 grid gap-4 @3xl:grid-cols-2">
+        <ul className="ruled mt-5 grid @3xl:grid-cols-2 [--rule-row:1.25rem]">
           <AnimatePresence initial={false} mode="popLayout">
             {team.members.map((member, index) => {
               const { employee } = member
@@ -229,7 +229,7 @@ export default function TeamMatching() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={reduced ? { duration: 0.12 } : motionTokens.reorder}
-                  className="flex flex-col rounded-card bg-panel p-5 @2xl:p-6"
+                  className="flex flex-col border-t border-line-strong py-5 @2xl:py-6"
                 >
                   <div className="flex items-start gap-3">
                     <Avatar person={employee} />
