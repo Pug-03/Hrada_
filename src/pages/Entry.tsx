@@ -65,7 +65,11 @@ export default function Entry() {
               key={person.id}
               person={person}
               className={`absolute ${className ?? ''}`}
-              style={{ ...style, animation: `rise 700ms var(--ease-out) ${120 + i * 70}ms both` }}
+              style={{
+                ...style,
+                // Arrives, then drifts on its own beat so the cards never move in step.
+                animation: `rise 700ms var(--ease-out) ${120 + i * 70}ms both, drift ${5.5 + (i % 3) * 0.9}s ease-in-out ${-i * 1.3}s infinite alternate`,
+              }}
             />
           ))}
         </div>
@@ -181,7 +185,7 @@ function PersonCard({ person, className = '', style }: { person: Employee; class
   const name = useName()
   const best = [...person.skills].sort((a, b) => b.level - a.level)[0]
   return (
-    <div className={`w-full rounded-card bg-panel p-4 text-left shadow-float lg:w-52 ${className}`} style={style}>
+    <div className={`w-full rounded-card bg-panel p-4 text-left shadow-float transition-[scale,box-shadow] duration-300 ease-(--ease-out) hover:scale-[1.04] lg:w-52 ${className}`} style={style}>
       <div className="flex items-center gap-3">
         <Avatar person={person} />
         <div className="min-w-0">

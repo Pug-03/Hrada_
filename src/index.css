@@ -438,6 +438,16 @@ dialog.menu::backdrop {
   }
 }
 
+/* The sample people around the entry headline float, a few pixels at a time. */
+@keyframes drift {
+  from {
+    translate: 0 -5px;
+  }
+  to {
+    translate: 0 6px;
+  }
+}
+
 @keyframes dot-in {
   from {
     opacity: 0;
