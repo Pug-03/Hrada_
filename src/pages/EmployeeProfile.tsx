@@ -101,7 +101,7 @@ export default function EmployeeProfile() {
         <div className="flex flex-col gap-5 @2xl:flex-row @2xl:items-center @2xl:gap-6">
           <Avatar person={employee} size="lg" travels />
           <div className="min-w-0">
-            <h1 className="text-display leading-[1.2] font-semibold tracking-[-0.02em]">{name(employee)}</h1>
+            <h1 className="text-display leading-[1.2] font-medium tracking-[-0.01em]">{name(employee)}</h1>
             <p className="mt-1 text-body text-haze">
               {employee.title} · {employee.department} · {t(`employment.${employee.employmentType}`)} · {secondaryName(employee, locale)}
             </p>

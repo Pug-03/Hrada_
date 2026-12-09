@@ -72,7 +72,7 @@ export default function Entry() {
 
         <h1
           className={cn(
-            'relative font-semibold tracking-[-0.025em] text-balance',
+            'relative font-medium tracking-[-0.015em] text-balance',
             // English lines are longer, and must stay clear of the cards beside them.
             locale === 'th'
               ? 'max-w-3xl text-[clamp(2.375rem,1.4rem+4.2vw,4.5rem)]'
@@ -88,10 +88,10 @@ export default function Entry() {
                 .map((phrase, i) => (
                   <Fragment key={phrase}>
                     {i ? ' ' : ''}
-                    <span className="inline-block">{phrase}</span>
+                    <span className="inline-block">{emphasise(phrase)}</span>
                   </Fragment>
                 ))
-            : t('entry.title')}
+            : emphasise(t('entry.title'))}
         </h1>
         <p className="relative mt-6 max-w-xl text-body text-haze sm:text-[1.1875rem]">{t('entry.lede')}</p>
         <div className="relative mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -195,4 +195,9 @@ function PersonCard({ person, className = '', style }: { person: Employee; class
       </p>
     </div>
   )
+}
+
+/** Words between asterisks in a headline are the ones that carry it. */
+function emphasise(text: string) {
+  return text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))
 }

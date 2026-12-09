@@ -99,7 +99,7 @@ export const en = {
   'common.scopeTeam': 'Scope: the {department} team only',
 
   // ── entry ────────────────────────────────────────────────────────────────
-  'entry.title': 'Know what your people are good at, where they fit, and what to grow',
+  'entry.title': 'Know what your people are *good at*, where they *fit*, and what to *grow*',
   'entry.lede': 'HRADA keeps each person’s skills and the evidence for them in one place, then recommends with reasons. You decide.',
   'entry.example': 'What HRADA tells you, from the sample company',
   'entry.try': 'Try it now',

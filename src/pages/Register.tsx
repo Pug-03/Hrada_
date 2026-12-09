@@ -59,7 +59,7 @@ export default function Register() {
   return (
     <div className="mx-auto max-w-3xl space-y-12 py-6 sm:py-10">
       <header>
-        <h1 className="text-display leading-[1.2] font-semibold tracking-[-0.02em]">{t('register.title')}</h1>
+        <h1 className="text-display leading-[1.2] font-medium tracking-[-0.01em]">{t('register.title')}</h1>
         <p className="mt-3 text-body text-haze">{t('register.simulated')}</p>
         <label htmlFor="nickname" className="mt-8 block text-small font-semibold">
           {t('register.nickname')}

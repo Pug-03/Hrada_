@@ -41,7 +41,6 @@ export function Layout() {
   const roomy = useMediaQuery('(min-width: 1280px)')
   const spacious = useMediaQuery('(min-width: 1440px)')
   const { open, setOpen, turns } = useChat()
-  const touring = useGuide((s) => s.step !== null)
   useDocumentTitle()
 
   const signedIn = session.role !== null
@@ -157,7 +156,7 @@ export function Layout() {
           tabIndex={-1}
           className={cn(
             '@container mx-auto w-full max-w-320 flex-1 px-4 pt-2 pb-16 sm:px-8 sm:pt-4',
-            signedIn && 'max-md:pb-40',
+            signedIn && 'max-md:pb-28',
           )}
         >
           {signedIn ? <SubNav groups={groups} className="mb-6 md:hidden" /> : null}
@@ -188,16 +187,7 @@ export function Layout() {
 
       {signedIn ? (
         <>
-          <BottomNav groups={groups} />
-          {touring ? null : (
-            <button
-              onClick={() => setOpen(true)}
-              className="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 flex h-14 items-center gap-2 rounded-full bg-signal px-6 text-body font-semibold text-on-signal shadow-float transition-[opacity,scale] duration-200 ease-(--ease-out) active:scale-95 md:hidden starting:scale-90 starting:opacity-0"
-            >
-              <MessageCircle size={20} aria-hidden />
-              {t('ask.open')}
-            </button>
-          )}
+          <BottomNav groups={groups} onAsk={() => setOpen(true)} asking={asking && !roomy} />
           <Guide />
         </>
       ) : null}
