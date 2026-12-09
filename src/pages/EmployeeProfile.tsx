@@ -161,6 +161,9 @@ export default function EmployeeProfile() {
             value={
               <span className="block pt-1 text-section leading-snug">
                 {talent.qualified ? t(`talent.type.${talent.type}`) : t('employees.unclassified')}
+                {talent.qualified ? (
+                  <span className="mt-0.5 block text-small font-normal text-haze">{t(`talent.short.${talent.type}`)}</span>
+                ) : null}
               </span>
             }
             note={renderMsg(talent.reason)}
@@ -168,7 +171,7 @@ export default function EmployeeProfile() {
         ) : null}
       </Figures>
 
-      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="ruled grid grid-cols-1 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
           <CardHeader
             title={t('profile.skills.title')}
@@ -179,7 +182,7 @@ export default function EmployeeProfile() {
               </Button>
             }
           />
-          <ul className="divide-y divide-line px-5 pb-4 sm:px-7">
+          <ul className="divide-y divide-line pb-4">
             {sortedSkills.map((skill, i) => {
               const required = requiredById.get(skill.skillId)
               return (
@@ -228,7 +231,7 @@ export default function EmployeeProfile() {
           </ul>
         </Card>
 
-        <div className="space-y-4">
+        <div className="space-y-10">
           <Card>
             <CardHeader title={t('profile.radar.title')} hint={t('profile.radar.hint', { role: role.title })} />
             <div className="px-2">
@@ -238,7 +241,7 @@ export default function EmployeeProfile() {
                 targetLabel={t('profile.radar.target')}
               />
             </div>
-            <div className="px-5 pb-6 sm:px-7">
+            <div className="pb-6">
               {readiness && readiness.missingSkills.length > 0 ? (
                 <>
                   <h3 className="text-small font-semibold">{t('profile.readiness.missing')}</h3>
@@ -265,7 +268,7 @@ export default function EmployeeProfile() {
                 title={t('profile.workload.title')}
                 hint={t('profile.workload.hint', { workload: employee.workload })}
               />
-              <div className="px-5 pb-6 sm:px-7">
+              <div className="pb-6">
                 <WorkloadBreakdown items={employee.activeWork} />
               </div>
             </Card>
@@ -275,7 +278,7 @@ export default function EmployeeProfile() {
 
       <Card>
         <CardHeader title={t('profile.growth.title')} hint={t('profile.growth.hint')} />
-        <div className="px-5 pb-6 sm:px-7">
+        <div className="pb-6">
           <SkillGrowth employee={employee} />
         </div>
       </Card>

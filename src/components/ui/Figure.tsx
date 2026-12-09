@@ -6,7 +6,7 @@ import { NumericText } from './NumericText'
 export function Figures({ children }: { children: ReactNode }) {
   return (
     <div>
-      <dl className="-mb-8 grid grid-cols-2 gap-x-5 @2xl:gap-x-10 @4xl:grid-cols-4">{children}</dl>
+      <dl className="-mb-8 ruled grid grid-cols-2 [--rule-gap:1.25rem] [--rule-row:2rem] @2xl:[--rule-gap:2.5rem] @4xl:grid-cols-4">{children}</dl>
     </div>
   )
 }

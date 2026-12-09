@@ -122,9 +122,9 @@ export default function Recruit() {
       ) : null}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="ruled grid grid-cols-1 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
-          <ul className="space-y-4">
+          <ul className="divide-y divide-line border-t border-line-strong">
             <AnimatePresence initial={false}>
               {ranked.map(({ candidate, match }, index) => {
                 const decision = decisions[candidate.id]
@@ -137,7 +137,7 @@ export default function Recruit() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="rounded-card bg-panel p-5 @2xl:p-7"
+                    className="py-6 @2xl:py-7"
                   >
                     <div className="flex items-start justify-between gap-5">
                       <div className="min-w-0 pt-1">
@@ -254,15 +254,15 @@ export default function Recruit() {
           <p className="mt-5 text-small text-haze">{t('recruit.noAutoReject')}</p>
         </div>
 
-        <div className="space-y-4">
-          <Card className="p-5">
+        <div className="space-y-10">
+          <Card className="pt-5 pb-2">
             <h2 className="text-body font-semibold">{t('recruit.dropzone.title')}</h2>
             <div className="mt-3">
               <ResumeDropZone jobId={job.id} draw={resumeDraw} onResult={onResumeResult} />
             </div>
           </Card>
 
-          <Card className="p-5">
+          <Card className="pt-5 pb-2">
             <h2 className="text-body font-semibold">{t('recruit.jobDetails')}</h2>
             <p className="mt-1 text-small text-haze">{text(job.description)}</p>
             <div className="mt-5 space-y-5 text-small">

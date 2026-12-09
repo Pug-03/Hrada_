@@ -140,13 +140,13 @@ export default function Learning() {
         />
       </Figures>
 
-      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="ruled grid grid-cols-1 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
           <CardHeader title={t('learning.pathTitle')} hint={renderMsg(path.method)} />
-          <div className="px-5 pb-5 sm:px-7">
+          <div className="pb-5">
             <Meter value={completion.rate} />
             {completion.assigned > 0 && completion.completed === completion.assigned ? (
-              <div role="status" className="mt-5 rounded-field bg-panel-raised p-5">
+              <div role="status" className="mt-5">
                 <p className="text-body font-semibold">{t('learning.done')}</p>
                 <Link
                   to={`/tracking?person=${employee.id}`}
@@ -222,7 +222,7 @@ export default function Learning() {
           <div data-guide="5" className="scroll-mt-20">
             <Card>
               <CardHeader title={t('learning.outcomeTitle')} hint={t('learning.outcomeHint')} />
-              <div className="divide-y divide-line px-5 pb-3 sm:px-7">
+              <div className="divide-y divide-line pb-3">
                 {outcomes.length === 0 ? (
                   <p className="pb-4 text-small text-haze">{t('learning.noHistory')}</p>
                 ) : (
@@ -264,7 +264,7 @@ export default function Learning() {
 
           <Card>
             <CardHeader title={t('learning.gapTitle')} hint={t('learning.gapHint', { role: role.title })} />
-            <ul className="space-y-5 px-5 pb-6 sm:px-7">
+            <ul className="space-y-5 pb-6">
               {gap.gaps.map((item) => (
                 <li key={item.skillId}>
                   <div className="flex items-baseline justify-between gap-3 text-small">

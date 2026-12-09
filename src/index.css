@@ -414,6 +414,18 @@ dialog.menu::backdrop {
   transition-delay: 80ms;
 }
 
+/* The skill map stands on the page itself, so the colours it was drawn with
+   for a navy panel are mapped back to the page's own. */
+.unboxed {
+  --color-on-brand: var(--color-text);
+  --color-brand-muted: var(--color-haze);
+  --color-brand-raised: var(--color-panel-raised);
+  --color-brand: var(--color-ink);
+  --color-accent: var(--color-sky);
+  --color-on-accent: var(--color-on-signal);
+  --color-amber: var(--color-warn);
+}
+
 /* ── Moving between screens: only the page changes, the frame around it stays put ── */
 
 .page-enter {
@@ -487,4 +499,42 @@ dialog.menu::backdrop {
   .meter > * {
     background: CanvasText !important;
   }
+}
+
+/* A grid ruled like a table: a hairline down the middle of each column gap,
+   and every section's top rule carried across the gap so the lines meet.
+   Rows sit flush (no row gap) and space comes from padding instead, so a
+   column line runs straight into the next row's top rule. Lines that would
+   poke past the grid's outer edge are clipped. */
+.ruled {
+  --rule-gap: 2.5rem;
+  column-gap: var(--rule-gap);
+  row-gap: 0;
+  overflow-x: clip;
+}
+.ruled > * {
+  position: relative;
+  align-self: stretch;
+  padding-bottom: var(--rule-row, 2.5rem);
+}
+.ruled > *::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: 0;
+  inset-inline-start: calc(var(--rule-gap) / -2);
+  border-inline-start: 1px solid var(--color-line-strong);
+  pointer-events: none;
+}
+.ruled > *::after,
+.rule-top::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  inset-inline: calc(var(--rule-gap, 0px) / -2);
+  border-top: inherit;
+  pointer-events: none;
+}
+.rule-top {
+  position: relative;
 }

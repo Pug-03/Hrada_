@@ -336,11 +336,13 @@ function evidenceDetail(kind: EvidenceKind, skillLabel: string) {
 
 // ──────────────────────────────────────────────────────────── one employee ──
 
-function buildSkillHistory(rng: Rng, level: number): SkillHistoryPoint[] {
+function buildSkillHistory(rng: Rng, level: number, tier: Tier): SkillHistoryPoint[] {
   // A gentle, mostly-rising trend that lands exactly on the current level —
-  // the same shape every hand-authored series uses.
+  // the same shape every hand-authored series uses. Juniors climb faster, as
+  // new people do, so some of them read as Developing Talent. The draw is
+  // scaled rather than redrawn so every later random number stays the same.
   const monthsBack = HISTORY_MONTHS.length
-  const startDrop = rng.float(0.15, 0.6)
+  const startDrop = rng.float(0.15, 0.6) * (tier === 'junior' ? 2.6 : 1)
   const start = Math.max(0.5, level - startDrop)
   const points: number[] = []
   for (let i = 0; i < monthsBack; i++) {
@@ -415,7 +417,7 @@ function generateEmployee(index: number, department: Department, rng: Rng): Empl
   const topSkills = [...skills].sort((a, b) => b.level - a.level).slice(0, 3)
   const skillHistory: Employee['skillHistory'] = {}
   for (const skill of topSkills) {
-    skillHistory[skill.skillId] = buildSkillHistory(rng, skill.level)
+    skillHistory[skill.skillId] = buildSkillHistory(rng, skill.level, tier)
   }
 
   const projectCount = rng.int(1, 3)
@@ -436,7 +438,8 @@ function generateEmployee(index: number, department: Department, rng: Rng): Empl
       role: tier === 'senior' ? 'Lead' : rng.chance(0.5) ? 'Contributor' : 'Owner',
       year: rng.chance(0.6) ? 2025 : 2026,
       skillsUsed: [...new Set(skillsUsed)],
-      crossDepartment: rng.chance(0.25),
+      // Mid-level people are the ones most often lent across teams.
+      crossDepartment: rng.chance(tier === 'mid' ? 0.75 : 0.25),
     })
   }
 

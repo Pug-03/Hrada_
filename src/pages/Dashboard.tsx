@@ -198,9 +198,9 @@ export default function Dashboard() {
             ? t('common.scopeTeam', { department: session.managerDepartment ?? '' })
             : t('common.scopeOrg')}
         </p>
-        <dl className="mt-8 grid gap-x-10 gap-y-12 @lg:grid-cols-2 @4xl:grid-cols-3">
+        <dl className="ruled mt-8 grid [--rule-row:3rem] @lg:grid-cols-2 @4xl:grid-cols-3">
           {kpis.map((kpi) => (
-            <div key={kpi.label} className="flex flex-col">
+            <div key={kpi.label} className="flex flex-col border-t border-line-strong pt-4">
               <dt className="order-2 mt-2 text-body font-semibold">
                 <NumericText>{kpi.label}</NumericText>
                 {kpi.note ? (
@@ -224,7 +224,7 @@ export default function Dashboard() {
         </dl>
       </section>
 
-      <section aria-labelledby="coverage" className="rounded-stage bg-panel p-5 @2xl:p-8">
+      <section aria-labelledby="coverage" className="border-t border-line-strong pt-6 @2xl:pt-8">
         <h2 id="coverage" className="text-title leading-tight font-semibold">
           {t('dashboard.coverage.title')}
         </h2>

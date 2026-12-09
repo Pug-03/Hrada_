@@ -139,7 +139,7 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
           title={t('tracking.growthTitle')}
           hint={t('tracking.growthHint', { name: name(employee), rate: `+${growth.toFixed(2)}` })}
         />
-        <div className="px-5 pb-6 sm:px-7">
+        <div className="pb-6">
           <SkillGrowth employee={employee} />
         </div>
       </Card>
@@ -211,10 +211,10 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
         )}
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-2">
+      <div className="ruled grid grid-cols-1 @4xl:grid-cols-2">
         <Card>
           <CardHeader title={t('tracking.careerTitle')} hint={t('tracking.careerHint')} />
-          <dl className="divide-y divide-line px-5 pb-3 text-small sm:px-7">
+          <dl className="divide-y divide-line pb-3 text-small">
             <Row label={t('tracking.careerGoal')} value={readiness.roleTitle} />
             <Row label={t('term.readiness')} value={<Num value={readiness.score * 100} suffix="%" />} />
             <Row
@@ -267,7 +267,7 @@ function IndividualTracking({ employee, session }: { employee: Employee; session
               ) : null
             }
           />
-          <div className="space-y-6 px-5 pb-6 sm:px-7">
+          <div className="space-y-6 pb-6">
             <EvidenceList
               label={t('tracking.projectOutcome')}
               items={employee.projects.map((p) => `${p.name}, ${p.role} (${p.year})`)}

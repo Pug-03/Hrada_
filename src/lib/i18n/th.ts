@@ -27,9 +27,12 @@ export const th: Record<TranslationKey, string> = {
   'term.levelScale': 'แต่ละระดับหมายถึงอะไร',
   'term.performance': 'ผลงาน',
   'term.mobility': 'ตำแหน่งอื่นที่ทักษะตรง',
-  'talent.type.Core Expert': 'ผู้เชี่ยวชาญ',
-  'talent.type.Bridge Member': 'ตัวเชื่อมทีม',
-  'talent.type.Developing Talent': 'กำลังเติบโต',
+  'talent.type.Core Expert': 'Core Expert',
+  'talent.type.Bridge Member': 'Bridge Member',
+  'talent.type.Developing Talent': 'Developing Talent',
+  'talent.short.Core Expert': 'เก่งลึกเรื่องเดียว มีหลักฐานชัด',
+  'talent.short.Bridge Member': 'รู้กว้าง ทำงานข้ามทีมได้',
+  'talent.short.Developing Talent': 'ยังไม่ถึง แต่โตเร็ว',
   'score.required': 'ทักษะที่ต้องมี',
   'score.preferred': 'ทักษะเสริม',
   'score.experience': 'ประสบการณ์',
@@ -259,7 +262,7 @@ export const th: Record<TranslationKey, string> = {
   'team.size': 'ขนาดทีม',
   'team.sizeDown': 'ลดขนาดทีม',
   'team.sizeUp': 'เพิ่มขนาดทีม',
-  'team.sizeNote': 'เปลี่ยนขนาดทีมแล้วระบบคำนวณใหม่ทันที ทีมตั้งแต่ 4 คนขึ้นไปจะพยายามมีคนที่กำลังเติบโตอย่างน้อย 1 คน',
+  'team.sizeNote': 'เปลี่ยนขนาดทีมแล้วระบบคำนวณใหม่ทันที ทีมตั้งแต่ 4 คนขึ้นไปจะพยายามมีคนกลุ่ม Developing Talentอย่างน้อย 1 คน',
   'team.steps': 'ดูวิธีคิดที่ระบบใช้เลือก',
   'team.unclassified': 'ยังไม่จัดกลุ่ม',
   'team.workloadRisk': 'งานล้นมือ: {name} รับงานอยู่แล้ว {workload}%',
@@ -390,7 +393,7 @@ export const th: Record<TranslationKey, string> = {
     'ทำได้ระดับ 3.2 ขึ้นไปใน {categories} ด้าน และเคยทำโปรเจกต์ข้ามแผนก {projects} โปรเจกต์',
   'talent.developing': 'ยังมีส่วนที่ขาดสำหรับตำแหน่ง {role} ({skill} ขาด {gap}) และโตเฉลี่ย {growth} ระดับต่อเดือนใน 6 เดือนล่าสุด',
   'talent.unqualified':
-    'ยังไม่เข้ากลุ่มใด ระดับทักษะเพิ่มเฉลี่ย {growth} ต่อเดือน เกณฑ์ของกลุ่มกำลังเติบโตคือ {threshold}',
+    'ยังไม่เข้ากลุ่มใด ระดับทักษะเพิ่มเฉลี่ย {growth} ต่อเดือน เกณฑ์ของกลุ่ม Developing Talentคือ {threshold}',
 
   'team.step.start': 'เริ่มจาก {count} ทักษะที่ต้องมี: {list}',
   'team.step.pick': 'เลือก {employee} เพราะทำได้ถึงระดับ {count} ทักษะที่ทีมยังขาด: {list}',
@@ -399,8 +402,8 @@ export const th: Record<TranslationKey, string> = {
   'team.step.gaps': 'ทีมนี้ยังไม่ถึงเกณฑ์ใน {list} — ต้องตัดสินใจว่าจะพัฒนาคนในทีมหรือเปิดรับสมัคร',
   'team.reason.cover': 'ช่วยเติม {count} ทักษะที่ทีมยังขาด ({list}) และเหมาะกับโปรเจกต์ {fit}%',
   'team.reason.fill': 'เหมาะกับโปรเจกต์มากที่สุด ({fit}%) ในกลุ่มคนที่ยังรับงานได้มากกว่า 20%',
-  'team.reason.swap': 'ทีม {size} คนควรมีคนที่กำลังเติบโต จึงให้มาแทนคนที่เหมาะน้อยที่สุด โดยทีมไม่เสียทักษะที่ต้องมี',
-  'team.swap.reason': 'ทีม 4 คนขึ้นไปควรมีคนที่กำลังเติบโต จึงให้ {swappedIn} มาแทน {swappedOut} (เหมาะ {fit}%)',
+  'team.reason.swap': 'ทีม {size} คนควรมีคนกลุ่ม Developing Talent จึงให้มาแทนคนที่เหมาะน้อยที่สุด โดยทีมไม่เสียทักษะที่ต้องมี',
+  'team.swap.reason': 'ทีม 4 คนขึ้นไปควรมีคนกลุ่ม Developing Talent จึงให้ {swappedIn} มาแทน {swappedOut} (เหมาะ {fit}%)',
 
   'path.method':
     'เรียงจากง่ายไปยาก แล้วปิดท้ายด้วยงานจริงและการประเมินจากหัวหน้าเสมอ เพราะทักษะจะขยับจริงตอนได้ใช้กับงานจริง ไม่ใช่ตอนเรียนจบ',
@@ -432,14 +435,14 @@ export const th: Record<TranslationKey, string> = {
   'insight.growth.title': '{employee} เก่งขึ้นเร็ว',
   'insight.growth.computed':
     'ใน 6 เดือน (มี.ค.–ส.ค. 2026) ระดับทักษะเพิ่มเฉลี่ย {growth} ต่อเดือน เกณฑ์คือ {threshold}',
-  'insight.growth.formula': 'โอกาส = คนที่กำลังเติบโตและโตเฉลี่ยตั้งแต่ +0.15 ระดับต่อเดือน',
+  'insight.growth.formula': 'โอกาส = คนกลุ่ม Developing Talentและโตเฉลี่ยตั้งแต่ +0.15 ระดับต่อเดือน',
   'insight.growth.action': 'ดูแผนพัฒนา',
   'insight.promotion.title': '{employee} มีความพร้อมเลื่อนตำแหน่ง {percent}% สำหรับ {role}',
   'insight.promotion.formula':
     'ความพร้อมเลื่อนตำแหน่ง = ทักษะที่ผ่าน 70 คะแนน + ผลงาน 20 คะแนน + เวลาในตำแหน่ง 10 คะแนน (เต็มที่ 3 ปี)',
   'insight.promotion.action': 'ดูโปรไฟล์',
 
-  'team.step.noDeveloping': 'ทีมนี้ยังไม่มีคนที่กำลังเติบโต เพราะไม่มีการสลับที่ทำได้โดยยังครบทักษะที่ต้องใช้',
+  'team.step.noDeveloping': 'ทีมนี้ยังไม่มีคนกลุ่ม Developing Talent เพราะไม่มีการสลับที่ทำได้โดยยังครบทักษะที่ต้องใช้',
   'insight.critical.titleTeam': 'ในทีมของคุณยังไม่มีใครเก่ง {skill} ถึงระดับที่งานต้องการ',
   'insight.critical.computedTeam': '{sources} แต่ในทีม {headcount} คนยังไม่มีใครถึงระดับ {level}',
   'insight.atRisk.computedAloneTeam': '{owner} อยู่ที่ {level} และไม่มีคนอื่นในทีมที่ทำทักษะนี้ได้เลย',
