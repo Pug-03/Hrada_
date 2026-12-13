@@ -270,11 +270,17 @@ describe('the type scale survives className merging', () => {
 describe('the entry screen shows the product, not a description of it', () => {
   beforeEach(() => useSession.getState().signOut())
 
-  it('shows a real answer from the sample company beside the headline', () => {
+  it('answers real questions from the sample company', () => {
     renderAt('/')
-    const example = screen.getByRole('region', { name: /ตัวอย่างจากบริษัทสมมติ/ })
-    expect(within(example).getAllByRole('listitem')).toHaveLength(3)
-    expect(example.textContent).toContain('AI Tools')
+    const asked = screen.getByRole('region', { name: /คำถามที่ HR ถูกถามทุกสัปดาห์/ })
+    expect(within(asked).getAllByRole('article')).toHaveLength(3)
+    expect(asked.textContent).toContain('SQL')
+  })
+
+  it('previews the skill map in three groups', () => {
+    renderAt('/')
+    const map = screen.getByRole('region', { name: /เลือกทักษะเดียว/ })
+    for (const group of ['ถึงแล้ว', 'ใกล้แล้ว', 'ยังห่าง']) expect(map.textContent).toContain(group)
   })
 })
 

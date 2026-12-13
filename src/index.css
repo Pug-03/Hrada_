@@ -542,3 +542,38 @@ dialog.menu::backdrop {
 .ruled :focus-visible {
   outline-offset: -2px;
 }
+
+/* The sheet an entry button becomes, folding into a paper plane. Drawn on top of everything. */
+.paper-sheet {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgb(15 27 51 / 0.2));
+  will-change: transform, opacity;
+}
+.paper-plane {
+  position: fixed;
+  z-index: 61;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 14px rgb(15 27 51 / 0.22));
+  will-change: transform, opacity;
+}
+
+/* Faces on the entry page's map preview settle into their groups as it scrolls in. */
+@keyframes gather {
+  from {
+    translate: var(--gx) var(--gy);
+    rotate: var(--gr);
+    scale: 0.6;
+    opacity: 0.25;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gather {
+      animation: gather linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+  }
+}

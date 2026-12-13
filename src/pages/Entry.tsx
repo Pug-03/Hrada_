@@ -1,18 +1,18 @@
 import { ArrowRight } from 'lucide-react'
-import { Fragment, useMemo, useState, type CSSProperties } from 'react'
+import { Fragment, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+import { MapPreview, Phrases, Questions } from '@/components/EntryStory'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { NumericText } from '@/components/ui/NumericText'
 import { EMPLOYEES } from '@/data/employees'
 import { skillName } from '@/data/skills'
-import type { Employee } from '@/data/types'
+import type { Employee, SkillId } from '@/data/types'
 import { cn } from '@/lib/cn'
 import { useI18n, useName, type TranslationKey } from '@/lib/i18n'
-import { renderInsight } from '@/lib/i18n/insights'
-import { generateInsights } from '@/lib/scoring'
+import { launchFrom } from '@/lib/launch'
 import { enterAsGuest } from '@/store/demo'
 import { useDecisions } from '@/store/decisions'
 import { useResumes } from '@/store/resumes'
@@ -43,21 +43,23 @@ export default function Entry() {
   const navigate = useNavigate()
   const { t, locale } = useI18n()
   const [asking, setAsking] = useState(false)
+  const pageRef = useRef<HTMLDivElement>(null)
   const hasWork = useDecisions((s) => Object.keys(s.decisions).length > 0)
   const hasResumes = useResumes((s) => s.candidates.length > 0)
-  const examples = useMemo(() => generateInsights().slice(0, 3), [])
   const people = PLACES.flatMap((place) => {
     const person = EMPLOYEES.find((e) => e.id === place.id)
     return person ? [{ ...place, person }] : []
   })
 
-  const go = () => {
+  const go = (to = '/dashboard') => {
     enterAsGuest()
-    navigate('/dashboard')
+    navigate(to)
   }
+  const tryIt = (button: HTMLElement, to?: string) =>
+    hasWork || hasResumes ? setAsking(true) : launchFrom(button, pageRef.current, () => go(to))
 
   return (
-    <div className="space-y-20 pb-8 sm:space-y-28">
+    <div ref={pageRef} className="space-y-20 pb-8 sm:space-y-28">
       <section className="relative mx-auto flex min-h-[min(44rem,calc(100dvh-6rem))] max-w-6xl flex-col items-center justify-center py-12 text-center">
         <div aria-hidden className="max-lg:hidden">
           {people.map(({ person, style, className }, i) => (
@@ -100,7 +102,7 @@ export default function Entry() {
         <p className="relative mt-6 max-w-xl text-body text-haze sm:text-[1.1875rem]">{t('entry.lede')}</p>
         <div className="relative mt-9 flex flex-wrap items-center justify-center gap-3">
           <button
-            onClick={() => (hasWork || hasResumes ? setAsking(true) : go())}
+            onClick={(e) => tryIt(e.currentTarget)}
             className="group inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-text bg-brand px-8 text-section font-semibold text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-raised active:scale-[0.97] dark:bg-signal dark:text-on-signal dark:hover:bg-accent"
           >
             {t('entry.try')}
@@ -112,6 +114,12 @@ export default function Entry() {
           </button>
           <Link
             to="/register"
+            onClick={(e) => {
+              // A new tab or window is the browser's job.
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+              e.preventDefault()
+              launchFrom(e.currentTarget, pageRef.current, () => navigate('/register'))
+            }}
             className="inline-flex min-h-14 items-center rounded-full border-2 border-text bg-panel px-7 text-body font-semibold transition-[background-color,scale] duration-150 hover:bg-panel-raised active:scale-[0.97]"
           >
             {t('entry.register')}
@@ -128,32 +136,12 @@ export default function Entry() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="entry-example"
-        className="on-brand mx-auto max-w-6xl rounded-stage bg-brand px-6 py-10 text-on-brand sm:px-12 sm:py-16"
-      >
-        <h2 id="entry-example" className="max-w-xl text-title leading-snug font-semibold">
-          {t('entry.example')}
-        </h2>
-        <ul className="mt-8 divide-y divide-on-brand/20 border-t border-on-brand/20">
-          {examples.map((insight) => {
-            const rendered = renderInsight(insight, t, locale)
-            return (
-              <li key={insight.id} className="grid gap-2 py-6 lg:grid-cols-[3fr_2fr] lg:gap-12">
-                <p className="text-section leading-snug font-semibold">
-                  <NumericText>{rendered.title}</NumericText>
-                </p>
-                <p className="text-small text-brand-muted">
-                  <NumericText>{rendered.computedFrom}</NumericText>
-                </p>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+      <MapPreview onOpen={(skill: SkillId) => go(`/dashboard?skill=${skill}`)} />
+
+      <Questions />
 
       <section className="mx-auto max-w-6xl">
-        <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="ruled grid sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ title, body }) => (
             <li key={title} className="border-t-2 border-text pt-4">
               <h2 className="text-section font-semibold">{t(title)}</h2>
@@ -161,7 +149,23 @@ export default function Entry() {
             </li>
           ))}
         </ul>
-        <p className="mx-auto mt-20 max-w-2xl text-center text-small text-haze">{t('entry.honest')}</p>
+        <div className="mt-24 flex flex-col items-center gap-6 border-t border-line-strong pt-16 text-center">
+          <h2 className="font-display text-[clamp(1.75rem,1.2rem+2vw,2.75rem)] leading-[1.2] font-medium">
+            <Phrases text={t('entry.cta.title')} />
+          </h2>
+          <button
+            onClick={(e) => tryIt(e.currentTarget)}
+            className="group inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-text bg-brand px-8 text-section font-semibold text-on-brand transition-[background-color,scale] duration-150 hover:bg-brand-raised active:scale-[0.97] dark:bg-signal dark:text-on-signal dark:hover:bg-accent"
+          >
+            {t('entry.cta.button')}
+            <ArrowRight
+              size={22}
+              aria-hidden
+              className="transition-[translate] duration-200 ease-out group-hover:translate-x-1"
+            />
+          </button>
+        </div>
+        <p className="mx-auto mt-16 max-w-2xl text-center text-small text-haze">{t('entry.honest')}</p>
       </section>
 
       <Dialog open={asking} onClose={() => setAsking(false)} label={t('entry.try')} className="ask-box">
@@ -171,7 +175,7 @@ export default function Entry() {
             <Button autoFocus variant="ghost" onClick={() => setAsking(false)}>
               {t('reset.cancel')}
             </Button>
-            <Button variant="danger" onClick={go}>
+            <Button variant="danger" onClick={() => go()}>
               {t('reset.confirm')}
             </Button>
           </div>
