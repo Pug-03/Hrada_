@@ -12,7 +12,8 @@ import { askEn } from './ask'
 export const en = {
   ...askEn,
   // ── chrome ───────────────────────────────────────────────────────────────
-  'app.principle': 'HRADA analyses, recommends and explains its reasoning — a person always decides',
+  'app.principle': 'HRADA analyses, recommends and explains why.',
+  'app.decides': 'A person always decides.',
   'app.headcount': '{count} people',
   'error.page.title': 'This screen could not be shown',
   'error.page.body': 'Something went wrong while drawing it. Reload to try again, or go back to your home screen.',

@@ -8,7 +8,7 @@ export function Choices({ label, children }: { label: string; children: ReactNod
     <div
       role="group"
       aria-label={label}
-      className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] @2xl:mx-0 @2xl:flex-wrap @2xl:overflow-visible @2xl:px-0"
+      className="chip-slide -mx-4 flex snap-x [--slide-bg:var(--color-brand)] [--slide-radius:var(--radius-field)] gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] @2xl:mx-0 @2xl:flex-wrap @2xl:overflow-visible @2xl:px-0"
     >
       {children}
     </div>
@@ -31,7 +31,7 @@ export function Choice({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'min-h-16 shrink-0 snap-start scroll-mx-4 rounded-field px-5 py-3 text-left transition-[background-color,color,scale] duration-150 active:scale-[0.98]',
+        'min-h-16 shrink-0 snap-start scroll-mx-4 rounded-field border-[1.5px] border-text px-5 py-3 text-left transition-[background-color,color,scale] duration-150 active:scale-[0.98]',
         selected ? 'bg-brand text-on-brand' : 'bg-panel hover:bg-panel-raised',
       )}
     >

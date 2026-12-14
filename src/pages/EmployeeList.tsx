@@ -71,14 +71,14 @@ export default function EmployeeList() {
         </label>
 
         {departments.length > 1 ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="chip-slide flex flex-wrap gap-2 [--slide-bg:var(--color-brand)]">
             {[null, ...departments].map((option) => (
               <button
                 key={option ?? 'all'}
                 onClick={() => setDepartment(option)}
                 aria-pressed={department === option}
                 className={cn(
-                  'min-h-11 rounded-full px-5 text-small font-semibold transition-[background-color,color,scale] duration-150 active:scale-[0.97]',
+                  'min-h-11 rounded-full border-[1.5px] border-text px-5 text-small font-semibold transition-[background-color,color,scale] duration-150 active:scale-[0.97]',
                   department === option ? 'bg-brand text-on-brand' : 'bg-panel-raised hover:bg-line',
                 )}
               >

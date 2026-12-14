@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { AlertTriangle, Undo2 } from 'lucide-react'
+import { AlertTriangle, Check, Undo2, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
@@ -61,6 +61,8 @@ export default function Recruit() {
   const decide = useDecisions((s) => s.decide)
   const undo = useDecisions((s) => s.undo)
   const pushToast = useToast((s) => s.push)
+  // The candidate just decided or undone: only their row animates, not every row on load.
+  const [touched, setTouched] = useState<string | null>(null)
 
   const job = JOBS.find((j) => j.id === params.get('job')) ?? JOBS[0]
 
@@ -80,6 +82,7 @@ export default function Recruit() {
 
   const onDecide = (candidate: Candidate, decision: CandidateDecision) => {
     decide(candidate.id, decision)
+    setTouched(candidate.id)
     focusActions(candidate.id)
     pushToast(`${name(candidate)}: ${t(DECISION_DONE[decision])}`)
   }
@@ -221,12 +224,23 @@ export default function Recruit() {
                       </p>
                     ) : null}
 
-                    <div id={`decide-${candidate.id}`} className="mt-4 flex flex-wrap items-center gap-2">
+                    <div
+                      id={`decide-${candidate.id}`}
+                      className={cn('mt-4 flex flex-wrap items-center gap-2', touched === candidate.id && 'decide-in')}
+                    >
                       {decision ? (
                         <>
-                          <Badge tone={decision === 'reject' ? 'critical' : 'sky'}>{t(DECISION_DONE[decision])}</Badge>
+                          <Badge tone={decision === 'reject' ? 'critical' : 'sky'} className="decide-badge">
+                            {decision === 'reject' ? (
+                              <X size={14} strokeWidth={3} aria-hidden className="decide-tick" />
+                            ) : (
+                              <Check size={14} strokeWidth={3} aria-hidden className="decide-tick" />
+                            )}
+                            {t(DECISION_DONE[decision])}
+                          </Badge>
                           <Button variant="ghost" icon={<Undo2 size={18} aria-hidden />} onClick={() => {
                               undo(candidate.id)
+                              setTouched(candidate.id)
                               focusActions(candidate.id)
                             }}>
                             {t('recruit.undo')}

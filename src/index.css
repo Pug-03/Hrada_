@@ -129,8 +129,12 @@
     color: var(--color-sky);
   }
 
-  :lang(en) h1 em {
+  /* In English they stand out a size up, in the serif's italic. Asked of the
+     words themselves, not the page: the entry page lays the other language
+     out unseen, and that copy must be measured in its own language's style. */
+  h1 em:lang(en) {
     font-style: italic;
+    font-size: 1.12em;
   }
 
   body {
@@ -428,13 +432,323 @@ dialog.menu::backdrop {
 
 /* ── Moving between screens: only the page changes, the frame around it stays put ── */
 
-.page-enter {
+.page-enter[data-dir='none'] {
   animation: page-in 200ms var(--ease-out);
+}
+
+/* Coming from elsewhere in the menu, the page's parts arrive one after another
+   from the direction you moved. Transform, not translate, so a part's own
+   translate stays its own. */
+/* A part sliding in from the side must not widen the page while it does:
+   on a phone that shifts the whole screen. The page's <main> clips it (so
+   sticky parts still stick), at its padding edge, so focus rings and shadows
+   on the page's own edge still show. */
+.page-enter:not([data-dir='none']) > * > * {
+  animation: var(--enter) 460ms var(--ease-out) backwards;
+}
+.page-enter > * > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.page-enter > * > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.page-enter > * > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.page-enter > * > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+.page-enter[data-dir='next-group'] {
+  --enter: enter-from-below;
+}
+.page-enter[data-dir='prev-group'] {
+  --enter: enter-from-above;
+}
+.page-enter[data-dir='next-tab'] {
+  --enter: enter-from-right;
+}
+.page-enter[data-dir='prev-tab'] {
+  --enter: enter-from-left;
+}
+/* A phone's menu runs across the bottom, so there a new section comes sideways. */
+@media (width < 48rem) {
+  .page-enter[data-dir='next-group'] {
+    --enter: enter-from-right;
+  }
+  .page-enter[data-dir='prev-group'] {
+    --enter: enter-from-left;
+  }
+}
+@keyframes enter-from-below {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes enter-from-above {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@keyframes enter-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes enter-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+/* The current item's highlight in the side and bottom menus slides to the item
+   you pick instead of jumping. Without anchor positioning, the item keeps its
+   own background. */
+@supports (position-anchor: --menu-current) {
+  /* The menu's own sticky or fixed position holds the highlight; items sit above it. */
+  .menu-slide > * {
+    position: relative;
+    z-index: 1;
+    /* The label turns light as the highlight arrives under it, not before. */
+    transition:
+      color 340ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+  }
+  .menu-slide > [aria-current='page'] {
+    anchor-name: --menu-current;
+    background-color: transparent;
+  }
+  .menu-slide::before {
+    content: '';
+    position: absolute;
+    position-anchor: --menu-current;
+    inset-block-start: anchor(self-start);
+    inset-block-end: anchor(self-end);
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    border-radius: var(--slide-radius, var(--radius-field));
+    background: var(--slide-bg, var(--color-brand));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-slide::before {
+      transition: inset 340ms var(--ease-out);
+    }
+  }
+  @media (forced-colors: active) {
+    .menu-slide::before {
+      background: Highlight;
+    }
+  }
+}
+
+/* The chosen skill's pill slides along the row to the chip you press. */
+@supports (position-anchor: --chip-current) {
+  /* The pill passes over the chips on its way, a solid thing moving, and the
+     chosen chip's label sits above it. */
+  .chip-slide {
+    position: relative;
+    isolation: isolate;
+  }
+  .chip-slide > * {
+    position: relative;
+    z-index: 1;
+    transition:
+      color 300ms var(--ease-out),
+      background-color 150ms var(--ease-out),
+      scale 150ms var(--ease-out);
+  }
+  .chip-slide > [aria-pressed='true'],
+  .chip-slide > [data-picked] {
+    anchor-name: --chip-current;
+    z-index: 3;
+    background-color: transparent;
+  }
+  .chip-slide::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    position-anchor: --chip-current;
+    inset-block-start: anchor(self-start);
+    inset-block-end: anchor(self-end);
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    border-radius: var(--slide-radius, 9999px);
+    /* Outlined like the buttons on the first page, so it covers the chip's own outline. */
+    border: 1.5px solid var(--color-text);
+    background: var(--slide-bg, var(--color-accent));
+    box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--color-accent) 70%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chip-slide::before {
+      transition: inset 380ms cubic-bezier(0.3, 1.25, 0.4, 1);
+    }
+  }
+  @media (forced-colors: active) {
+    .chip-slide::before {
+      background: Highlight;
+    }
+  }
+}
+
+/* Outlined chips take their focus ring flush against the outline, in blue: a ring
+   one gap away read as a stray white line round the chosen chip. */
+.chip-slide :focus-visible {
+  outline-color: var(--color-sky);
+  outline-offset: 0;
+}
+
+/* The language buttons are tall tap targets round two small letters: a ring
+   at their edge drew a big oval round "EN". Drawn inside, it hugs the letters. */
+.lang-slide > :focus-visible {
+  outline-width: 2px;
+  outline-offset: -5px;
+}
+
+/* The line under the chosen language slides across to the other one. */
+@supports (position-anchor: --lang-current) {
+  .lang-slide {
+    position: relative;
+  }
+  .lang-slide > [aria-pressed='true'] {
+    anchor-name: --lang-current;
+    text-decoration: none;
+  }
+  .lang-slide::after {
+    content: '';
+    position: absolute;
+    position-anchor: --lang-current;
+    inset-block-start: calc(anchor(center) + 0.6rem);
+    inset-inline-start: calc(anchor(self-start) + 0.5rem);
+    inset-inline-end: calc(anchor(self-end) + 0.5rem);
+    block-size: 2px;
+    border-radius: 1px;
+    background: var(--color-text);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lang-slide::after {
+      transition: inset 300ms cubic-bezier(0.3, 1.25, 0.4, 1);
+    }
+  }
+  @media (forced-colors: active) {
+    .lang-slide::after {
+      background: CanvasText;
+    }
+  }
+}
+
+/* Every disclosure in the app slides open and shut instead of jumping. Without
+   interpolate-size (Safari, Firefox) it still fades; the size then jumps. */
+details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+  /* Rows inside may reach a little past the text (a hover fill, a focus ring):
+     the clip that hides the content while it slides sits that much further out. */
+  padding-inline: 1.25rem;
+  margin-inline: -1.25rem;
+}
+details:not([open])::details-content {
+  block-size: 0;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    transition:
+      block-size 320ms var(--ease-out),
+      opacity 240ms var(--ease-out),
+      content-visibility 320ms allow-discrete;
+  }
+}
+
+/* While the layout itself is moving, the sliding highlights keep up with it
+   rather than gliding behind (see useStillWhileResizing). */
+:root[data-resizing] :is(.menu-slide, .chip-slide)::before,
+:root[data-resizing] .lang-slide::after {
+  transition: none;
+}
+
+/* A decision on a candidate: the buttons give way to a stamped result, with
+   its mark drawn in; undoing it brings the buttons back one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .decide-in > * {
+    animation: rise 300ms var(--ease-out) both;
+  }
+  .decide-in > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .decide-in > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .decide-in > .decide-badge {
+    animation: stamp 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+  .decide-in .decide-tick {
+    stroke-dasharray: 30;
+    animation: tick 360ms 160ms var(--ease-out) both;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+
+/* A new title or count rises in when the chosen skill changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .swap-in {
+    animation: rise 280ms var(--ease-out);
+  }
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 180ms;
+}
+
+/* Changing language: the page's words lift away and the new ones settle in,
+   while the menus and header simply cross-fade in place. */
+html:active-view-transition-type(locale) main {
+  view-transition-name: locale-page;
+}
+/* The header and the phone's bottom bar get their own layers too, above the
+   page's, or the page's moving words would pass over them. */
+html:active-view-transition-type(locale) [data-locale-keep='top'] {
+  view-transition-name: locale-top;
+}
+html:active-view-transition-type(locale) [data-locale-keep='bottom'] {
+  view-transition-name: locale-bottom;
+}
+html:active-view-transition-type(locale)::view-transition-group(locale-page) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-out);
+}
+html:active-view-transition-type(locale)::view-transition-old(locale-page) {
+  animation: locale-out 160ms var(--ease-out) both;
+}
+html:active-view-transition-type(locale)::view-transition-new(locale-page) {
+  animation: locale-in 340ms 70ms var(--ease-out) both;
+}
+@keyframes locale-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes locale-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 /* The person you pressed travels to the top of their own page. */
@@ -530,7 +844,10 @@ dialog.menu::backdrop {
 .rule-top::after {
   content: '';
   position: absolute;
-  top: -1px;
+  /* Sits exactly on the section's own top border, whatever its width:
+     the box is only as tall as the border, so -100% lifts it by that much. */
+  top: 0;
+  translate: 0 -100%;
   inset-inline: calc(var(--rule-gap, 0px) / -2);
   border-top: inherit;
   pointer-events: none;
@@ -543,20 +860,113 @@ dialog.menu::backdrop {
   outline-offset: -2px;
 }
 
-/* The sheet an entry button becomes, folding into a paper plane. Drawn on top of everything. */
-.paper-sheet {
-  position: fixed;
-  z-index: 60;
-  pointer-events: none;
-  filter: drop-shadow(0 8px 12px rgb(15 27 51 / 0.2));
-  will-change: transform, opacity;
+/* The entry page's "scroll for more": the arrow nods downward, and the hint
+   fades once the page starts to move. */
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-hint-arrow {
+    animation: nod 1.8s var(--ease-out) infinite;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-hint {
+      animation: hint-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+  }
 }
+@keyframes nod {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 6px;
+  }
+}
+@keyframes hint-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* On the skill map, the lines from the person pointed at run out to the
+   people they share a skill with, then a current flows along them. */
+.reach-line {
+  stroke-dasharray: var(--len);
+}
+.reach-flow {
+  stroke-dasharray: 0.01 14;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reach-line {
+    animation: reach-out 420ms var(--ease-out) var(--delay) backwards;
+  }
+  .reach-flow {
+    opacity: 1;
+    animation:
+      reach-in 300ms ease-out calc(var(--delay) + 360ms) backwards,
+      reach-flow 0.9s linear calc(var(--delay) + 360ms) infinite;
+  }
+}
+@keyframes reach-out {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+}
+@keyframes reach-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reach-flow {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The paper plane an entry button folds into. Drawn on top of everything. */
 .paper-plane {
   position: fixed;
   z-index: 61;
   pointer-events: none;
   filter: drop-shadow(0 12px 14px rgb(15 27 51 / 0.22));
   will-change: transform, opacity;
+}
+
+/* The entry page's last band: the people strong in the skill on show light up,
+   a few at a time, and the rest step back. */
+/* The finale's faces glide to how close each sits to the role in the middle,
+   and the lines to the closest three draw in once they have settled. */
+.finale-face {
+  transition: opacity 300ms var(--ease-out);
+}
+.finale-face[data-lead] {
+  z-index: 5;
+  box-shadow:
+    0 0 0 2px var(--color-brand),
+    0 0 0 4px var(--color-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finale-face {
+    transition:
+      transform 1100ms cubic-bezier(0.3, 1.2, 0.4, 1),
+      opacity 600ms var(--ease-out);
+    transition-delay: var(--d, 0ms);
+  }
+  .finale-late {
+    animation: finale-late 500ms var(--ease-out) 900ms both;
+  }
+}
+@keyframes finale-late {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Faces on the entry page's map preview settle into their groups as it scrolls in. */

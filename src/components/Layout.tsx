@@ -4,10 +4,11 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useStillWhileResizing } from '@/hooks/useStillWhileResizing'
 import { cn } from '@/lib/cn'
 import { useT } from '@/lib/i18n'
 import { arrivedByCarry, NavigationKind } from '@/lib/navigation'
-import { navGroupsFor, type Session } from '@/lib/permissions'
+import { navGroupsFor, type NavGroup, type Session } from '@/lib/permissions'
 import { useChat } from '@/store/chat'
 import { useGuide } from '@/store/guide'
 import { useSession } from '@/store/session'
@@ -42,6 +43,7 @@ export function Layout() {
   const spacious = useMediaQuery('(min-width: 1440px)')
   const { open, setOpen, turns } = useChat()
   useDocumentTitle()
+  useStillWhileResizing(() => document.getElementById('content'))
 
   const signedIn = session.role !== null
   // Until the visitor decides, it stands open where there is room to spare,
@@ -115,7 +117,7 @@ export function Layout() {
       {signedIn ? <SideNav groups={groups} compact={docked} /> : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 bg-ink/90 backdrop-blur-md">
+        <header data-locale-keep="top" className="sticky top-0 z-20 bg-ink/90 backdrop-blur-md">
           <div className="mx-auto flex h-16 w-full max-w-320 items-center gap-2 px-4 sm:px-8">
             <Link
               to="/"
@@ -155,7 +157,7 @@ export function Layout() {
           id="content"
           tabIndex={-1}
           className={cn(
-            '@container mx-auto w-full max-w-320 flex-1 px-4 pt-2 pb-16 sm:px-8 sm:pt-4',
+            '@container mx-auto w-full max-w-320 flex-1 overflow-x-clip px-4 pt-2 pb-16 sm:px-8 sm:pt-4',
             signedIn && 'max-md:pb-28',
           )}
         >
@@ -164,7 +166,7 @@ export function Layout() {
             <p className="mb-2 text-small text-haze">{t('app.hello', { name: nickname })}</p>
           ) : null}
           <ErrorBoundary key={pathname} fallback={<PageError />}>
-            <PageEnter>
+            <PageEnter groups={signedIn ? groups : []} pathname={pathname}>
               <Outlet />
             </PageEnter>
           </ErrorBoundary>
@@ -196,9 +198,32 @@ export function Layout() {
   )
 }
 
-/** Each new page eases in, unless it arrived inside the avatar's own transition. */
-function PageEnter({ children }: { children: ReactNode }) {
+/** Where the last page sat in the menu, so the next one knows which way it came from. */
+let lastPlace: { group: number; item: number } | null = null
+
+/**
+ * Each new page comes in from the way you moved: from below or above when you
+ * go down or up the side menu (sideways on a phone, whose menu runs across),
+ * from the side when you change tab within a section. Its parts arrive one
+ * after another. A page reached inside the avatar's own transition just appears.
+ */
+function PageEnter({ children, groups, pathname }: { children: ReactNode; groups: NavGroup[]; pathname: string }) {
   // Decided once per page: a later render must not start the entrance.
-  const [eases] = useState(() => !arrivedByCarry())
-  return <div className={eases ? 'page-enter' : undefined}>{children}</div>
+  const [dir] = useState(() => {
+    if (arrivedByCarry()) return null
+    const section = `/${pathname.split('/')[1]}`
+    const group = groups.findIndex((g) => g.items.some((item) => item.to === section))
+    const place = group < 0 ? null : { group, item: groups[group].items.findIndex((item) => item.to === section) }
+    const from = lastPlace
+    lastPlace = place
+    if (!place || !from) return 'none'
+    if (place.group !== from.group) return place.group > from.group ? 'next-group' : 'prev-group'
+    if (place.item !== from.item) return place.item > from.item ? 'next-tab' : 'prev-tab'
+    return 'none'
+  })
+  return (
+    <div className={dir ? 'page-enter' : undefined} data-dir={dir ?? undefined}>
+      {children}
+    </div>
+  )
 }

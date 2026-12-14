@@ -14,7 +14,8 @@ import type { TranslationKey } from './en'
  */
 export const th: Record<TranslationKey, string> = {
   ...askTh,
-  'app.principle': 'HRADA ช่วยวิเคราะห์ แนะนำ และบอกเหตุผล ส่วนคนเป็นผู้ตัดสินใจ',
+  'app.principle': 'HRADA ช่วยวิเคราะห์ แนะนำ และบอกเหตุผล',
+  'app.decides': 'ส่วนคนเป็นผู้ตัดสินใจ',
   'app.headcount': '{count} คน',
   'error.page.title': 'แสดงหน้านี้ไม่ได้',
   'error.page.body': 'เกิดข้อผิดพลาดระหว่างแสดงหน้า ลองโหลดใหม่ หรือกลับไปหน้าหลักของบทบาทนี้',
@@ -107,7 +108,7 @@ export const th: Record<TranslationKey, string> = {
   'entry.lede': 'HRADA รวมทักษะและหลักฐานของแต่ละคนไว้ที่เดียว แล้วแนะนำพร้อมเหตุผล คุณเป็นคนตัดสินใจ',
   'entry.example': 'ตัวอย่างจากบริษัทสมมติ',
   'entry.try': 'ทดลองใช้เลย',
-  'entry.tryNote': 'ไม่ต้องกรอกอะไร ใช้ข้อมูลสมมติ มีไกด์พาดูประมาณ 2 นาที',
+  'entry.tryNote': 'ไม่ต้องกรอกอะไร\u00a0ใช้ข้อมูลสมมติ มีไกด์พาดูประมาณ\u00a02\u00a0นาที',
   'entry.register': 'ลงทะเบียน',
   'entry.step.hiring': 'ดูว่าผู้สมัครคนไหนตรงกับงาน และยังขาดอะไร',
   'entry.step.teams': 'เลือกคนที่เติมทักษะที่โปรเจกต์ยังขาด',

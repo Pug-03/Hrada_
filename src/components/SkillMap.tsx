@@ -1,5 +1,13 @@
 import { ChevronDown } from 'lucide-react'
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { SKILLS, skillName } from '@/data/skills'
@@ -23,6 +31,69 @@ import { carryAvatar, initialOf, Portrait } from './ui/Avatar'
 import { NumericText } from './ui/NumericText'
 
 const round1 = (n: number) => Math.round(n * 10) / 10
+
+/**
+ * The lines from the person pointed at to everyone who shares a skill with
+ * them: each one runs out from that person, nearest first, then a current of
+ * light keeps flowing along it toward the others.
+ */
+function Reach({
+  from,
+  edges,
+  spots,
+}: {
+  from: string
+  edges: { a: string; b: string }[]
+  spots: Map<string, { x: number; y: number }>
+}) {
+  const start = spots.get(from)
+  if (!start) return null
+  const lines = edges
+    .filter((edge) => edge.a === from || edge.b === from)
+    .map((edge) => {
+      const to = spots.get(edge.a === from ? edge.b : edge.a)!
+      return {
+        id: edge.a === from ? edge.b : edge.a,
+        to,
+        length: Math.hypot(to.x - start.x, to.y - start.y),
+      }
+    })
+  const far = Math.max(1, ...lines.map((line) => line.length))
+  return (
+    <g>
+      {lines.map(({ id, to, length }) => {
+        const style = {
+          '--len': `${length.toFixed(1)}`,
+          '--delay': `${Math.round((length / far) * 180)}ms`,
+        } as CSSProperties
+        return (
+          <g key={id} style={style}>
+            <line
+              className="reach-line"
+              x1={start.x}
+              y1={start.y}
+              x2={to.x}
+              y2={to.y}
+              stroke="var(--color-accent)"
+              strokeWidth={1.5}
+              opacity={0.6}
+            />
+            <line
+              className="reach-flow"
+              x1={start.x}
+              y1={start.y}
+              x2={to.x}
+              y2={to.y}
+              stroke="var(--color-accent)"
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
 
 /** Within this much of the level the work needs counts as close. */
 const NEAR = 0.5
@@ -53,23 +124,39 @@ export function SkillMap({
   const coarse = useCoarsePointer()
   const field = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
+  // While the map is being resized (the question panel opening, a window
+  // dragged), dots keep up with it; they glide only when what they show changes.
+  const [resizing, setResizing] = useState(false)
   const [active, setActive] = useState<string | null>(null)
   const [cursor, setCursor] = useState(0)
 
   useLayoutEffect(() => {
     const node = field.current
     if (!node) return
-    const measure = () => setWidth(node.clientWidth)
-    measure()
-    const observer = new ResizeObserver(measure)
+    let settle = 0
+    let last = node.clientWidth
+    setWidth(last)
+    const observer = new ResizeObserver(() => {
+      const next = node.clientWidth
+      if (next === last) return
+      last = next
+      setResizing(true)
+      setWidth(next)
+      window.clearTimeout(settle)
+      settle = window.setTimeout(() => setResizing(false), 200)
+    })
     observer.observe(node)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(settle)
+    }
   }, [])
 
   const shown = skill
   const space = width || 880
   const health = useMemo(() => calcWorkforceHealth(employees), [employees])
   const edges = useMemo(() => sharedSkillEdges(employees), [employees])
+  const busiest = employees.find(isOverloaded)
   const layout = useMemo(() => byDepartment(employees, space), [employees, space])
 
   // A skill no job or project asks for is drawn against the level at which a
@@ -156,26 +243,29 @@ export function SkillMap({
   return (
     <section aria-labelledby="skill-map" className="on-brand unboxed text-on-brand">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 id="skill-map" className="text-section leading-tight font-semibold">
+        <h2 key={shown ?? ''} id="skill-map" className="swap-in text-section leading-tight font-semibold">
           {shown ? skillName(shown) : t('map.title')}
         </h2>
         <p className="text-small text-brand-muted" aria-live="polite">
-          <NumericText>
-            {!shown
-              ? t('map.hint')
-              : wanted === undefined
-                ? t('map.idle', { count: passing, level: needed.toFixed(1) })
-                : passing
-                  ? t('map.pass', { count: passing })
-                  : t('map.nobody')}
-          </NumericText>
+          {/* The live region stays put so it announces; only its text is replaced. */}
+          <span key={shown ?? ''} className="swap-in inline-block">
+            <NumericText>
+              {!shown
+                ? t('map.hint')
+                : wanted === undefined
+                  ? t('map.idle', { count: passing, level: needed.toFixed(1) })
+                  : passing
+                    ? t('map.pass', { count: passing })
+                    : t('map.nobody')}
+            </NumericText>
+          </span>
         </p>
       </div>
 
       <div
         role="group"
         aria-label={t('map.pick')}
-        className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] @xl:mx-0 @xl:flex-wrap @xl:overflow-visible @xl:px-0"
+        className="chip-slide -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] @xl:mx-0 @xl:flex-wrap @xl:overflow-visible @xl:px-0"
       >
         <Chip pressed={skill === null} onClick={() => onSkill(null)}>
           {t('map.all')}
@@ -186,8 +276,9 @@ export function SkillMap({
           </Chip>
         ))}
         <label
+          data-picked={skill && !choices.includes(skill) ? '' : undefined}
           className={cn(
-            'relative inline-flex shrink-0 items-center rounded-full',
+            'relative inline-flex shrink-0 items-center rounded-full border-[1.5px] border-text',
             skill && !choices.includes(skill) ? 'bg-accent text-on-accent' : 'bg-brand-raised text-on-brand',
           )}
         >
@@ -225,7 +316,13 @@ export function SkillMap({
           <NumericText>{t('map.legend.dot')}</NumericText>
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-5 rounded-full bg-dot ring-2 ring-amber ring-offset-1 ring-offset-brand" />
+          {/* Drawn the way the map draws it: a face inside a gold ring. */}
+          <span
+            aria-hidden
+            className="ml-1 grid size-5 place-items-center overflow-hidden rounded-full bg-dot ring-2 ring-amber ring-offset-2 ring-offset-brand"
+          >
+            {photoOf(busiest?.id) ? <Portrait src={photoOf(busiest?.id)!} /> : null}
+          </span>
           <NumericText>{t('map.legend.over')}</NumericText>
         </li>
         {shown ? null : <li className="max-[480px]:hidden">{t(coarse ? 'map.legend.tap' : 'map.legend.hover')}</li>}
@@ -240,12 +337,7 @@ export function SkillMap({
         onClick={() => coarse && setActive(null)}
       >
         {/* Who shares a skill with whom, while people stand with their department. */}
-        <svg
-          aria-hidden
-          width={space}
-          height={layout.height}
-          className="pointer-events-none absolute inset-0"
-        >
+        <svg aria-hidden width={space} height={layout.height} className="pointer-events-none absolute inset-0">
           {edges.map((edge) => {
             const a = layout.spots.get(edge.a)!
             const b = layout.spots.get(edge.b)!
@@ -258,11 +350,13 @@ export function SkillMap({
                 x2={b.x}
                 y2={b.y}
                 stroke="var(--color-accent)"
-                strokeWidth={lit ? 1.5 : 1}
-                opacity={lit ? 0.75 : active ? 0.02 : 0.07}
+                strokeWidth={1}
+                // A lit line is drawn again below, growing out from the person.
+                opacity={lit ? 0 : active ? 0.02 : 0.07}
               />
             )
           })}
+          {active ? <Reach key={active} from={active} edges={edges} spots={layout.spots} /> : null}
         </svg>
 
         {layout.labels.map((label) => (
@@ -304,7 +398,8 @@ export function SkillMap({
                   navigate(`/employees/${e.id}`)
                 }}
                 className={cn(
-                  'absolute top-0 left-0 animate-[dot-in_420ms_var(--ease-out)_backwards] rounded-full transition-[transform,opacity] duration-600 ease-out',
+                  'absolute top-0 left-0 animate-[dot-in_420ms_var(--ease-out)_backwards] rounded-full duration-600 ease-out',
+                  resizing ? 'transition-opacity' : 'transition-[transform,opacity]',
                   e.id === active && 'z-10',
                 )}
                 style={{
@@ -354,9 +449,7 @@ export function SkillMap({
               {person.title} · {person.department}
             </p>
             <p className={cn('mt-1 text-micro', isOverloaded(person) ? 'text-warn' : 'text-haze')}>
-              <NumericText>
-                {t('ask.load', { workload: person.workload })}
-              </NumericText>
+              <NumericText>{t('ask.load', { workload: person.workload })}</NumericText>
             </p>
             {linked ? (
               <p className="text-micro text-haze">
@@ -429,15 +522,23 @@ export function SkillMap({
                                 <span
                                   className={cn(
                                     'block text-micro leading-snug',
-                                    grow?.id === e.id ? 'font-semibold text-accent' : isOverloaded(e) ? 'text-amber' : 'text-brand-muted',
+                                    grow?.id === e.id
+                                      ? 'font-semibold text-accent'
+                                      : isOverloaded(e)
+                                        ? 'text-amber'
+                                        : 'text-brand-muted',
                                   )}
                                 >
                                   <NumericText>
                                     {grow?.id === e.id && short > 0
-                                      ? t('map.tag.grow', { gap: short.toFixed(1) })
+                                      ? t('map.tag.grow', {
+                                          gap: short.toFixed(1),
+                                        })
                                       : ranked[0]?.id === e.id
                                         ? `${t('map.tag.best')} · ${t('ask.load', { workload: e.workload })}`
-                                        : t('ask.load', { workload: e.workload })}
+                                        : t('ask.load', {
+                                            workload: e.workload,
+                                          })}
                                   </NumericText>
                                 </span>
                               </span>
@@ -454,7 +555,9 @@ export function SkillMap({
                         <li
                           key={e.id}
                           className="animate-[dot-in_420ms_var(--ease-out)_backwards]"
-                          style={{ animationDelay: `${Math.min(i, 20) * 20}ms` }}
+                          style={{
+                            animationDelay: `${Math.min(i, 20) * 20}ms`,
+                          }}
                         >
                           <button
                             data-person={e.id}
@@ -504,10 +607,18 @@ export function SkillMap({
 function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: string }) {
   return (
     <button
-      onClick={onClick}
+      onClick={(e) => {
+        onClick()
+        // On a phone the row scrolls sideways: bring the chosen chip into view.
+        e.currentTarget.scrollIntoView({
+          block: 'nearest',
+          inline: 'nearest',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        })
+      }}
       aria-pressed={pressed}
       className={cn(
-        'min-h-11 shrink-0 rounded-full px-5 text-small font-semibold transition-[background-color,color,scale] duration-150 active:scale-[0.97]',
+        'min-h-11 shrink-0 rounded-full border-[1.5px] border-text px-5 text-small font-semibold transition-[background-color,color,scale] duration-150 active:scale-[0.97]',
         pressed ? 'bg-accent text-on-accent' : 'bg-brand-raised text-on-brand hover:bg-dot',
       )}
     >

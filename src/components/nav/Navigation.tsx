@@ -41,7 +41,7 @@ export function SideNav({ groups, compact }: { groups: NavGroup[]; compact: bool
       >
         HRADA
       </Link>
-      <nav aria-label={t('nav.main')} className="mt-6 flex flex-col gap-1">
+      <nav aria-label={t('nav.main')} className="menu-slide mt-6 flex flex-col gap-1">
         {groups.map((group) => {
           const Icon = ICON[group.key]
           const current = active.isGroup(group)
@@ -69,7 +69,11 @@ export function SideNav({ groups, compact }: { groups: NavGroup[]; compact: bool
         <p>
           <NumericText>{t('app.headcount', { count: ORG.totalHeadcount })}</NumericText>
         </p>
-        <p className="mt-3 [@media(max-height:760px)]:hidden">{t('app.principle')}</p>
+        {/* Two short sentences, each on its own line, rather than one that wraps at random. */}
+        <p className="mt-3 [@media(max-height:760px)]:hidden">
+          {t('app.principle')}
+          <span className="block">{t('app.decides')}</span>
+        </p>
       </div>
     </div>
   )
@@ -91,7 +95,9 @@ export function BottomNav({
   return (
     <nav
       aria-label={t('nav.main')}
-      className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 flex gap-0.5 rounded-card bg-panel p-1.5 shadow-float md:hidden"
+      data-locale-keep="bottom"
+      // Icons only: six words side by side crowd a phone. Each keeps its name for screen readers.
+      className="menu-slide fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 flex gap-0.5 rounded-card bg-panel p-1.5 shadow-float [--slide-radius:1.125rem] md:hidden dark:[--slide-bg:var(--color-accent)]"
     >
       {groups.map((group) => {
         const Icon = ICON[group.key]
@@ -102,12 +108,13 @@ export function BottomNav({
             to={group.items[0].to}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.125rem] text-center text-[0.8125rem] leading-tight transition-colors duration-150',
-              current ? 'bg-brand font-semibold text-on-brand' : 'text-haze',
+              'flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-[1.125rem] transition-colors duration-150',
+              // Without names under the icons, the navy highlight was too faint on a dark panel.
+              current ? 'bg-brand text-on-brand dark:bg-accent dark:text-on-accent' : 'text-haze',
             )}
           >
-            <Icon size={20} aria-hidden />
-            {t(group.labelKey)}
+            <Icon size={22} aria-hidden />
+            <span className="sr-only">{t(group.labelKey)}</span>
           </Link>
         )
       })}
@@ -117,12 +124,12 @@ export function BottomNav({
         aria-haspopup="dialog"
         aria-expanded={asking}
         className={cn(
-          'flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.125rem] text-center text-[0.8125rem] leading-tight transition-colors duration-150',
+          'flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-[1.125rem] transition-colors duration-150',
           asking ? 'bg-signal font-semibold text-on-signal' : 'text-sky',
         )}
       >
-        <MessageCircle size={20} aria-hidden />
-        {t('ask.open')}
+        <MessageCircle size={22} aria-hidden />
+        <span className="sr-only">{t('ask.open')}</span>
       </button>
     </nav>
   )
